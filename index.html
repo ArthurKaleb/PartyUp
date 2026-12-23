@@ -33,6 +33,7 @@ button:disabled{opacity:.45;cursor:default}
 .btn-turq{background:var(--turq);color:var(--ink)}
 .btn-lime{background:var(--lime);color:var(--ink)}
 .btn-orange{background:var(--orange);color:var(--ink)}
+.btn-violet{background:var(--violet);color:#fff}
 .btn-ghost{background:transparent;box-shadow:none;border-color:transparent;text-decoration:underline}
 input[type=text]{font-family:'VT323',monospace;font-size:28px;background:#fff;color:var(--ink);
   border:4px solid var(--ink);box-shadow:var(--shadow);padding:8px 14px;width:100%;text-align:center;outline:none}
@@ -46,7 +47,7 @@ label.lab{line-height:1.7;display:block;font-family:'Press Start 2P',monospace;f
 #toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
 
 /* ---------- MENU ---------- */
-#scr-menu{justify-content:center;padding:20px 16px;gap:0}
+#scr-menu{justify-content:safe center;padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:0}
 .logo{text-align:center;user-select:none;margin-bottom:6px}
 .logo .l1{font-family:'Press Start 2P',monospace;font-size:clamp(38px,10vw,84px);color:var(--cream);
   text-shadow:5px 5px 0 var(--pink),10px 10px 0 var(--ink);letter-spacing:4px;
@@ -61,6 +62,30 @@ label.lab{line-height:1.7;display:block;font-family:'Press Start 2P',monospace;f
 .menu-btns{display:flex;flex-direction:column;gap:16px;width:min(430px,92vw);margin-top:30px}
 .menu-btns button{font-size:15px;padding:18px}
 .menu-btns small{display:block;font-family:'VT323',monospace;font-size:20px;opacity:.85;margin-top:4px;letter-spacing:0}
+#m-customize{display:flex;align-items:center;gap:14px;text-align:left;font-size:13px}
+@media (max-width:520px){#m-customize{font-size:10px;gap:10px}#menu-hero{width:52px;height:52px}}
+#menu-hero{width:64px;height:64px;flex:none;margin:-8px 0 -8px -4px;image-rendering:pixelated}
+#m-customize .mc-txt{flex:1;min-width:0}
+@media (max-height:980px){
+  .logo .l1{font-size:clamp(34px,8vw,66px)}
+  .logo .l2{font-size:clamp(46px,12vw,96px)}
+  .menu-btns{gap:13px;margin-top:24px}
+  .menu-btns button{padding:15px 16px}
+  #menu-heroes{width:min(540px,94vw);margin-top:16px}
+}
+@media (max-height:840px){
+  .logo .l1{font-size:clamp(32px,7vw,56px)}
+  .logo .l2{font-size:clamp(44px,11vw,82px);margin-top:8px}
+  .logo .tag{margin-top:9px}
+  .menu-btns{gap:12px;margin-top:20px}
+  .menu-btns button{padding:13px 16px}
+  #menu-heroes{width:min(500px,94vw);margin-top:14px}
+}
+@media (max-height:660px){
+  #menu-heroes{display:none}
+  .logo .tag{font-size:19px}
+  .menu-btns small{font-size:18px}
+}
 
 /* ---------- ESCOLHA DE JOGOS (grid estilo party) ---------- */
 #scr-pick{padding:14px 18px 0;overflow:hidden}
@@ -138,11 +163,45 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
   #pick-confirm{font-size:14px;padding:16px 14px;width:100%}
 }
 
-/* ---------- JOIN / CUSTOMIZE ---------- */
+/* ---------- PERSONALIZAR (só na tela inicial) ---------- */
+#scr-customize{padding:18px 16px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.custom-wrap{width:min(1020px,100%);margin:0 auto}
+.custom-head{display:flex;align-items:center;gap:14px}
+#custom-back{flex:none;padding:12px 14px;font-size:11px}
+.custom-head .spacer{flex:none;width:118px}
+.custom-title{flex:1;text-align:center;min-width:0}
+.custom-title h2{font-size:clamp(16px,3.6vw,28px);color:var(--lime);
+  text-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--ink);line-height:1.6;margin:0}
+.custom-title p{font-size:23px;color:var(--turq);margin:4px 0 0;line-height:1.15}
+.custom-grid{display:grid;grid-template-columns:330px 1fr;gap:22px;margin-top:20px;align-items:start}
+.custom-stage{position:sticky;top:0;text-align:center;padding:16px 14px 12px;
+  background:linear-gradient(180deg,var(--panel2),var(--panel))}
+#custom-preview{display:block;width:min(240px,72vw);height:auto;margin:0 auto;image-rendering:pixelated}
+.custom-floor{height:18px;margin:2px -14px -12px;border-top:4px solid var(--ink);
+  background:repeating-conic-gradient(var(--pink) 0% 25%,var(--violet) 0% 50%) 0 0/36px 36px;opacity:.85}
+.custom-opts{padding:4px 20px 20px}
+.custom-opts .lab:first-child{margin-top:14px}
+.custom-opts .pick{width:58px;height:58px}
+.custom-opts .pick img{width:46px;height:46px}
+#custom-done{width:100%;font-size:16px;padding:18px;margin-top:20px}
+@media (max-width:820px){
+  .custom-head .spacer{display:none}
+  .custom-title{text-align:left}
+  .custom-title h2{font-size:15px}
+  .custom-title p{font-size:20px}
+  .custom-grid{grid-template-columns:1fr;gap:16px;margin-top:14px}
+  .custom-stage{top:0;z-index:3;padding:8px 12px 6px}
+  #custom-preview{width:148px}
+  .custom-floor{margin:0 -12px -6px}
+  .custom-opts{padding:2px 14px 16px}
+}
+
+/* ---------- JOIN (só nome + código; herói já vem pronto) ---------- */
 #scr-join{padding:22px 16px 40px}
 .join-wrap{width:min(480px,94vw)}
 .join-wrap h2{font-size:clamp(16px,4.6vw,22px);text-align:center;color:var(--lime);text-shadow:3px 3px 0 var(--ink);line-height:1.7;margin:6px 0 4px}
-#hero-preview{display:block;margin:6px auto 0;image-rendering:pixelated}
+#hero-preview{display:block;width:150px;height:auto;margin:6px auto 0;image-rendering:pixelated}
+.join-ready{font-size:23px;color:var(--turq);text-align:center;line-height:1.2;margin-top:2px}
 .pick-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .pick{width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--panel2);box-shadow:4px 4px 0 var(--ink)}
 .pick img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
@@ -186,9 +245,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
 #emote-row{position:absolute;right:14px;top:64px;z-index:5;display:flex;flex-direction:column;gap:8px}
 #emote-row button{padding:8px 10px;font-size:10px;min-height:44px;min-width:64px;background:var(--panel2)}
 #emote-row button:active{background:var(--lime);color:var(--ink)}
-#pad-custom{position:absolute;right:16px;top:12px;z-index:6;padding:8px 12px;font-size:10px;min-height:44px}
-#pad-sheet{position:fixed;inset:0;z-index:40;background:rgba(18,3,31,.9);display:none;overflow-y:auto;padding:20px 16px 40px}
-#pad-sheet.on{display:block}
+#pad-leave{position:absolute;right:14px;top:12px;z-index:6;padding:8px 12px;font-size:10px;min-height:44px}
 .net-dot{display:inline-block;width:12px;height:12px;border:2px solid var(--ink);background:var(--lime);vertical-align:middle}
 .net-dot.bad{background:var(--red)}
 
@@ -287,8 +344,33 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
     <button class="btn-pink" id="m-host">CRIAR SALA NA TV<small>escolha os jogos e chame a galera pelo celular</small></button>
     <button class="btn-turq" id="m-join">ENTRAR COM CÓDIGO<small>usar este aparelho como controle</small></button>
     <button class="btn-lime" id="m-solo">TREINAR SOZINHO<small>você contra os bots</small></button>
+    <button class="btn-violet" id="m-customize"><canvas id="menu-hero" width="128" height="128" aria-hidden="true"></canvas><span class="mc-txt">PERSONALIZAR PERSONAGEM<small>seu herói já entra pronto</small></span></button>
   </div>
   <canvas id="menu-heroes" width="640" height="110" aria-hidden="true"></canvas>
+</section>
+
+<!-- PERSONALIZAR PERSONAGEM (único lugar: a partir da tela inicial) -->
+<section class="scr" id="scr-customize">
+  <div class="custom-wrap">
+    <div class="custom-head">
+      <button id="custom-back">◀ VOLTAR</button>
+      <div class="custom-title">
+        <h2>PERSONALIZAR PERSONAGEM</h2>
+        <p>Monte uma vez e pronto: esse herói entra com você em toda partida</p>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div class="custom-grid">
+      <div class="card custom-stage">
+        <canvas id="custom-preview" width="260" height="260" aria-label="Prévia do seu herói"></canvas>
+        <div class="custom-floor" aria-hidden="true"></div>
+      </div>
+      <div class="card custom-opts">
+        <div id="customize-box"></div>
+        <button class="btn-lime" id="custom-done">PRONTO! SALVAR MEU HERÓI</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ESCOLHA DE JOGOS -->
@@ -319,16 +401,16 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
 <!-- JOIN -->
 <section class="scr" id="scr-join">
   <div class="join-wrap">
-    <h2>MONTE SEU HERÓI</h2>
-    <canvas id="hero-preview" width="180" height="180"></canvas>
+    <h2>ENTRAR NA SALA</h2>
+    <canvas id="hero-preview" width="180" height="180" aria-label="Seu herói"></canvas>
+    <div class="join-ready">Seu herói da tela inicial já vai entrar pronto!</div>
     <label class="lab" for="join-name">SEU NOME</label>
     <input type="text" id="join-name" maxlength="12" placeholder="Ex.: Zé Confete" autocomplete="off">
     <label class="lab" for="join-code">CÓDIGO DA SALA</label>
     <input type="text" id="join-code" maxlength="12" placeholder="PARTY-000000" autocomplete="off">
-    <div id="customize-box"></div>
     <div class="join-err" id="join-err"></div>
     <button class="btn-pink big-cta" id="join-btn">ENTRAR NO PARTY UP</button>
-    <button class="btn-ghost big-cta" id="join-back">voltar</button>
+    <button class="btn-ghost big-cta" id="join-back">voltar pra tela inicial</button>
   </div>
 </section>
 
@@ -344,7 +426,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
   </div>
   <div id="pad-area">
     <div id="pad-banner"><div class="bt" id="pad-bt">SALA DE ESPERA</div><div class="bs" id="pad-bs">Ande à vontade — o host já começa!</div></div>
-    <button id="pad-custom">HERÓI</button>
+    <button id="pad-leave">SAIR</button>
     <div id="joy-zone">
       <div id="joy-base"></div><div id="joy-knob"></div>
       <div id="joy-hint">◉ arraste aqui pra andar</div>
@@ -356,16 +438,6 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
     <button id="dash-btn">OMBRADA!</button>
   </div>
 </section>
-<div id="pad-sheet">
-  <div class="join-wrap" style="margin:0 auto">
-    <h2 style="font-size:16px;text-align:center;color:var(--lime);line-height:1.8">TROCAR O VISUAL</h2>
-    <canvas id="hero-preview2" width="180" height="180" style="display:block;margin:0 auto;image-rendering:pixelated"></canvas>
-    <div id="customize-box2"></div>
-    <button class="btn-lime big-cta" id="pad-sheet-close">PRONTO!</button>
-    <button class="btn-ghost big-cta" id="pad-leave">sair da sala</button>
-  </div>
-</div>
-
 <!-- HOST -->
 <section class="scr" id="scr-host">
   <div id="host-bar">
@@ -3401,7 +3473,6 @@ var qrcode = function() {
       }
       else if (msg.t === 'dash') fire('player:dash', { id: id });
       else if (msg.t === 'emote') fire('player:emote', { id: id, e: Math.max(0, Math.min(3, Number(msg.e) | 0)) });
-      else if (msg.t === 'avatar') fire('player:avatar', { id: id, avatar: sanitizeAvatar(msg.avatar) });
       else if (msg.t === 'ping') hostSendTo(player, { t: 'pong', ts: msg.ts }, 0);
       else if (msg.t === 'leave') {
         if (msg.epoch == null || (Number(msg.epoch) || 0) >= (player.epoch || 0)) hostRemovePlayer(id);
@@ -3803,9 +3874,7 @@ var qrcode = function() {
       raceJoin(state.code, data).then(function (r) {
         state._reconnecting = false;
         if (r.ok) {
-          if (data.avatar) { state.joinData.avatar = data.avatar; }
           joinSucceeded(r.res, r.via, null, true);
-          if (data.avatar) playerSend({ t: 'avatar', avatar: data.avatar, mid: 'm' + rand(6) }, 1);
           return;
         }
         if (r.fatal) { state.closed = true; state.joined = false; fire('kicked'); teardown(state); return; }
@@ -3927,12 +3996,6 @@ var qrcode = function() {
           case 'player:emote':
             if (state.role === 'player' && state.joined && !state.closed)
               playerSend({ t: 'emote', e: Math.max(0, Math.min(3, Number(data && data.e) | 0)), mid: 'm' + rand(6) }, 1);
-            break;
-          case 'player:avatar':
-            if (state.role === 'player') {
-              if (state.joinData) state.joinData.avatar = data;
-              playerSend({ t: 'avatar', avatar: data, mid: 'm' + rand(6) }, 1);
-            }
             break;
           default: break;
         }
@@ -4105,11 +4168,37 @@ document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
 /* ================= ESTADO / SOCKET ================= */
 const socket=window.io();
 let role=null; // 'host' | 'player'
-const Me={id:null,name:'',avatar:randomAvatar(),code:''};
+const Me={id:null,name:'',avatar:null,code:''};
+/* Skin predefinida: montada na tela inicial, salva neste aparelho e usada
+   automaticamente ao criar sala (jogando no host), entrar com código/QR
+   e treinar sozinho. Não se personaliza em nenhum outro lugar. */
+const HERO_KEY='party-up-heroi';
+function cloneAvatar(av){return Object.assign({},av);}
+function validAvatar(raw){
+  if(!raw||typeof raw!=='object')return null;
+  const face=FACES.find(f=>f.id===raw.face),hat=HATS.find(h=>h.id===raw.hat);
+  return {shape:SHAPES.includes(raw.shape)?raw.shape:'square',
+    color:COLORS[raw.color]?raw.color:'pink',
+    face:face?face.id:FACES[0].id,faceSrc:face?face.src:FACES[0].src,
+    hat:hat?hat.id:'nenhum',hatSrc:hat&&hat.src?hat.src:undefined};
+}
+function saveHero(){try{localStorage.setItem(HERO_KEY,JSON.stringify(Me.avatar));}catch(e){}}
+(function loadHero(){
+  let saved=null;
+  try{saved=validAvatar(JSON.parse(localStorage.getItem(HERO_KEY)||'null'));}catch(e){}
+  Me.avatar=saved||randomAvatar();
+  if(!saved)saveHero(); // primeira vez: sorteia um e já deixa predefinido
+})();
 
-/* ================= PERSONALIZAÇÃO ================= */
+/* ================= PERSONALIZAÇÃO (só via tela inicial) ================= */
 function buildCustomize(box,previewId,onChange){
   box.innerHTML='';
+  let shapeRow=null;
+  const redrawShapes=()=>{if(!shapeRow)return;
+    [...shapeRow.children].forEach((b,i)=>{const old=b.querySelector('canvas');
+      const c=heroCanvas({...Me.avatar,shape:SHAPES[i],hat:'nenhum',hatSrc:undefined},40);
+      c.style.width=c.style.height='42px';
+      if(old)b.replaceChild(c,old);else b.appendChild(c);});};
   const mk=(label,items,render,get,set)=>{
     const l=document.createElement('label');l.className='lab';l.textContent=label;box.appendChild(l);
     const row=document.createElement('div');row.className='pick-row';box.appendChild(row);
@@ -4117,11 +4206,12 @@ function buildCustomize(box,previewId,onChange){
       b.setAttribute('aria-label',label+' '+it.id);render(b,it);
       if(get()===it.id)b.classList.add('sel');
       b.onclick=()=>{set(it);row.querySelectorAll('.pick').forEach(x=>x.classList.remove('sel'));
-        b.classList.add('sel');Sound.pop();onChange&&onChange();};
+        b.classList.add('sel');Sound.pop();redrawShapes();onChange&&onChange();};
       row.appendChild(b);});
   };
   mk('FORMATO',SHAPES.map(id=>({id})),(b,it)=>{const c=heroCanvas({...Me.avatar,shape:it.id,hat:'nenhum',hatSrc:undefined},40);
     c.style.width=c.style.height='42px';b.appendChild(c);},()=>Me.avatar.shape,it=>Me.avatar.shape=it.id);
+  shapeRow=box.querySelector('.pick-row');
   mk('COR',COLOR_IDS.map(id=>({id})),(b,it)=>{const s=document.createElement('span');s.className='sw';
     s.style.background=COLORS[it.id];b.appendChild(s);},()=>Me.avatar.color,it=>Me.avatar.color=it.id);
   mk('ROSTO',FACES,(b,it)=>{const i=document.createElement('img');i.src=it.src;i.alt='';b.appendChild(i);},
@@ -4139,15 +4229,19 @@ let previewAnim=0;
 function animatePreview(id){cancelAnimationFrame(previewAnim);
   const c=document.getElementById(id);if(!c)return;const x=c.getContext('2d');
   (function loop(t){previewAnim=requestAnimationFrame(loop);
-    if(!c.offsetParent)return;x.clearRect(0,0,180,180);
-    const bob=Math.sin(t/280)*7,sq=Math.sin(t/280)*.06;
-    drawHero(x,Me.avatar,90,96+bob,104,{squash:sq,speed:120});})(0);}
+    if(!c.offsetParent)return;
+    const w=c.width,h=c.height,bob=Math.sin(t/280)*h*.04,sq=Math.sin(t/280)*.06;
+    x.clearRect(0,0,w,h);
+    drawHero(x,Me.avatar,w/2,h*.60+bob,Math.min(w,h)*.44,{squash:sq,speed:120});})(0);}
 
 /* heróis pulando na tela inicial */
 (function(){const c=$('#menu-heroes');if(!c)return;const x=c.getContext('2d');
+  const mc=$('#menu-hero'),mx=mc&&mc.getContext('2d');
   const heroes=[0,1,2,3,4,5].map(i=>({av:randomAvatar(),ph:i*1.05}));
   (function loop(t){requestAnimationFrame(loop);
     if(document.hidden||!$('#scr-menu').classList.contains('on'))return;
+    if(mx){mx.clearRect(0,0,128,128);
+      drawHero(mx,Me.avatar,64,84+Math.sin(t/280)*4,64,{squash:Math.sin(t/280)*.06});}
     x.clearRect(0,0,640,110);
     heroes.forEach((h,i)=>{const bob=Math.abs(Math.sin(t/300+h.ph))*22;
       drawHero(x,h.av,62+i*104,86-bob,58,{squash:Math.sin(t/300+h.ph)*.07});});})(0);})();
@@ -4157,12 +4251,23 @@ const MODES=[]; // preenchido na parte dos modos
 $('#m-host').onclick=()=>{Sound.resume();Sound.pop();openPick(false);};
 $('#m-solo').onclick=()=>{Sound.resume();createRoom(true);};
 $('#m-join').onclick=()=>{Sound.resume();openJoin();};
+$('#m-customize').onclick=()=>{Sound.resume();Sound.pop();openCustomize();};
+function openCustomize(){
+  show('scr-customize');
+  buildCustomize($('#customize-box'),'custom-preview',saveHero);
+  animatePreview('custom-preview');
+}
+function closeCustomize(){
+  saveHero();Sound.cheer();show('scr-menu');
+  toast('Herói salvo! Ele já entra pronto em toda partida.');
+}
+$('#custom-done').onclick=closeCustomize;
+$('#custom-back').onclick=closeCustomize;
 $('#join-back').onclick=()=>show('scr-menu');
 function openJoin(code){
   show('scr-join');
   if(code)$('#join-code').value=code;
-  buildCustomize($('#customize-box'),'hero-preview',null);
-  animatePreview('hero-preview');
+  animatePreview('hero-preview'); // só mostra o herói predefinido; montar é na tela inicial
   if(!$('#join-name').value)$('#join-name').focus();
 }
 $('#join-btn').onclick=()=>{
@@ -4171,7 +4276,7 @@ $('#join-btn').onclick=()=>{
   if(!code){$('#join-err').textContent='Digite o código que aparece na TV.';return;}
   Me.name=name;Me.code=code;
   const btn=$('#join-btn');btn.disabled=true;btn.textContent='CONECTANDO…';$('#join-err').textContent='';
-  socket.emit('player:join',{code,name,avatar:Me.avatar},res=>{
+  socket.emit('player:join',{code,name,avatar:cloneAvatar(Me.avatar)},res=>{
     btn.disabled=false;btn.textContent='ENTRAR NO PARTY UP';
     if(!res||!res.ok){$('#join-err').textContent=(res&&res.error)||'Não consegui entrar. Confira o código e tente de novo.';return;}
     role='player';Me.id=res.id;Me.code=res.code;
@@ -4182,7 +4287,7 @@ $('#join-btn').onclick=()=>{
   });
 };
 function drawPadHero(){const c=$('#pad-hero'),x=c.getContext('2d');
-  x.clearRect(0,0,92,92);drawHero(x,Me.avatar,46,50,62,{noShadow:true});}
+  x.clearRect(0,0,92,92);drawHero(x,Me.avatar,46,60,54,{noShadow:true});}
 
 /* ================= CONTROLE (PAD) ================= */
 const pad={input:{x:0,y:0},lost:false,phase:'lobby',mode:'',flags:0};
@@ -4219,13 +4324,14 @@ function padBanner(t,s,danger){$('#pad-bt').textContent=t;$('#pad-bs').textConte
     if(navigator.vibrate)navigator.vibrate(25);
     dash.classList.add('cool');setTimeout(()=>dash.classList.remove('cool'),1250);});
 })();
-$('#pad-custom').onclick=()=>{$('#pad-sheet').classList.add('on');
-  buildCustomize($('#customize-box2'),'hero-preview2',()=>{
-    drawPadHero();socket.emit('player:avatar',Me.avatar);});
-  animatePreview('hero-preview2');};
-$('#pad-sheet-close').onclick=()=>$('#pad-sheet').classList.remove('on');
-$('#pad-leave').onclick=()=>{$('#pad-sheet').classList.remove('on');
-  socket.disconnect();role=null;show('scr-menu');};
+let leaveArmT=0;
+$('#pad-leave').onclick=()=>{
+  const b=$('#pad-leave');
+  if(b.dataset.armed){clearTimeout(leaveArmT);delete b.dataset.armed;b.textContent='SAIR';
+    socket.disconnect();role=null;show('scr-menu');toast('Você saiu da sala.');return;}
+  b.dataset.armed='1';b.textContent='SAIR MESMO?';Sound.pop();
+  leaveArmT=setTimeout(()=>{delete b.dataset.armed;b.textContent='SAIR';},3000);
+};
 socket.on('snap',d=>{
   if(role!=='player'||!d)return;
   pad.phase=d.ph;pad.mode=d.mode||pad.mode;
@@ -4350,12 +4456,13 @@ function syncHostPlayer(){
   const want=$('#host-plays').checked;
   if(want&&!Host.hostEnt){
     const name=($('#host-name').value.trim()||'Anfitrião');
-    Host.hostEnt=ent('host-local',name,randomAvatar(),{isHost:true});
+    Host.hostEnt=ent('host-local',name,cloneAvatar(Me.avatar),{isHost:true});
     spawnLobby(Host.hostEnt);Host.entities.set(Host.hostEnt.id,Host.hostEnt);
   }else if(!want&&Host.hostEnt){
     Host.entities.delete(Host.hostEnt.id);Host.hostEnt=null;
   }
-  if(Host.hostEnt)Host.hostEnt.name=$('#host-name').value.trim()||'Anfitrião';
+  if(Host.hostEnt){Host.hostEnt.name=$('#host-name').value.trim()||'Anfitrião';
+    Host.hostEnt.avatar=cloneAvatar(Me.avatar);}
   updateLobbyInfo();
 }
 $('#host-name').addEventListener('input',syncHostPlayer);
@@ -4399,8 +4506,6 @@ socket.on('player:input',d=>{if(role!=='host')return;
   const e=Host.entities.get(d.id);if(e)e.input={x:d.x,y:d.y};});
 socket.on('player:dash',d=>{if(role!=='host')return;
   const e=Host.entities.get(d.id);if(e)tryDash(e);});
-socket.on('player:avatar',d=>{if(role!=='host')return;
-  const e=Host.entities.get(d.id);if(e)e.avatar=d.avatar;});
 socket.on('player:emote',d=>{if(role!=='host')return;
   showEmote(Host.entities.get(d.id),d.e);});
 function sendTo(id,evt){if(!Host.solo)socket.emit('host:to',{id,evt});}
