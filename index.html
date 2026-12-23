@@ -60,7 +60,7 @@ label.lab{line-height:1.7;display:block;font-family:'Press Start 2P',monospace;f
 .logo .bang{color:var(--pink);text-shadow:6px 6px 0 var(--orange),12px 12px 0 var(--ink)}
 @keyframes logoBob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-8px) rotate(.6deg)}}
 #menu-heroes{width:min(640px,94vw);height:auto;margin-top:22px;image-rendering:pixelated}
-.logo .tag{font-size:clamp(20px,3.4vw,28px);color:var(--turq);margin-top:14px}
+.logo .tag{font-size:clamp(20px,3.4vw,28px);color:#3b1470;margin-top:14px;text-shadow:2px 2px 0 rgba(255,255,255,.8)}
 .menu-btns{display:flex;flex-direction:column;gap:16px;width:min(430px,92vw);margin-top:30px}
 .menu-btns button{font-size:15px;padding:18px}
 .menu-btns small{display:block;font-family:'VT323',monospace;font-size:20px;opacity:.85;margin-top:4px;letter-spacing:0}
@@ -4172,20 +4172,32 @@ const Sound={ctx:null,on:true,musicTimer:0,step:0,
 };
 document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
 
-/* ================= FUNDO CONFETE ================= */
-(function(){const c=$('#bgfx'),x=c.getContext('2d');let W,H,parts=[];
-  const cols=['#ff2e88','#17e6d4','#c8f542','#ff8a3d','#8b3dff'];
+/* ================= FUNDO =================
+   Tela inicial: festa de dia, clara e vibrante (céu, raios de sol girando,
+   nuvens pixel, colinas, balões e confete). Nas outras telas volta o roxo
+   escuro de balada, pra arena e textos continuarem legíveis. A troca é
+   suave, com crossfade. */
+(function(){const c=$('#bgfx'),x=c.getContext('2d');let W,H,parts=[],mix=1,lastT=0;
+  const cols=['#ff2e88','#17e6d4','#c8f542','#ff8a3d','#8b3dff','#ffd32a'];
   function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}
   addEventListener('resize',rs);rs();
   for(let i=0;i<80;i++)parts.push({x:Math.random(),y:Math.random(),s:rand(4,11),v:rand(.008,.03),
     r:rand(0,6.3),vr:rand(-.02,.02),col:pick(cols),ph:rand(0,6.3)});
-  (function loop(t){requestAnimationFrame(loop);
-    if(document.hidden)return;
+  const confete=[];for(let i=0;i<95;i++)confete.push({x:Math.random(),y:Math.random(),
+    s:rand(6,14),v:rand(.02,.055),r:rand(0,6.3),vr:rand(-.05,.05),col:pick(cols),
+    ph:rand(0,6.3),shape:i%3});
+  const nuvens=[];for(let i=0;i<7;i++)nuvens.push({x:Math.random(),y:.04+Math.random()*.3,
+    s:rand(.7,1.5),v:rand(6,15)});
+  const baloes=[];for(let i=0;i<6;i++)baloes.push({x:.06+i*.17+rand(-.03,.03),
+    seed:Math.random(),v:rand(26,44),col:cols[i%cols.length],s:rand(.8,1.25),ph:rand(0,6.3)});
+  const flores=[];for(let i=0;i<70;i++)flores.push({x:Math.random(),y:Math.random(),col:pick(cols)});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function fundoEscuro(t){
     const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2c0f52');g.addColorStop(1,'#16042c');
     x.fillStyle=g;x.fillRect(0,0,W,H);
     x.fillStyle='rgba(255,243,214,.05)';
     for(let i=0;i<W;i+=44)for(let j=0;j<H;j+=44)if(((i+j)/44)%2===0)x.fillRect(i,j,22,22);
-    // feixes de luz girando (clima de balada pixel)
     x.save();x.globalCompositeOperation='lighter';
     [['rgba(255,46,136,.10)',0],['rgba(23,230,212,.09)',2.1],['rgba(200,245,66,.07)',4.2]].forEach(b=>{
       const a=Math.sin(t/2600+b[1])*.7;
@@ -4197,7 +4209,100 @@ document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
       p.r+=p.vr;const px=p.x*W+Math.sin(t/900+p.ph)*16,py=p.y*H;
       x.save();x.translate(px,py);x.rotate(p.r);x.fillStyle=p.col;x.globalAlpha=.75;
       x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});
-    x.globalAlpha=1;})(0);
+    x.globalAlpha=1;
+  }
+  function nuvem(cx,cy,s){
+    x.fillStyle='rgba(125,211,252,.55)';
+    x.fillRect(cx-58*s,cy+16*s,128*s,20*s);
+    x.fillStyle='rgba(255,255,255,.95)';
+    x.fillRect(cx-64*s,cy,132*s,26*s);
+    x.fillRect(cx-42*s,cy-20*s,62*s,24*s);
+    x.fillRect(cx+2*s,cy-30*s,52*s,34*s);
+    x.fillRect(cx-70*s,cy+8*s,18*s,16*s);
+    x.fillRect(cx+58*s,cy+8*s,18*s,16*s);
+  }
+  function colina(base,amp,col,ph){
+    x.fillStyle=col;x.beginPath();x.moveTo(0,H);
+    for(let px=0;px<=W;px+=24)
+      x.lineTo(px,H-base+Math.sin(px/290+ph)*amp+Math.sin(px/97+ph*2)*amp*.28);
+    x.lineTo(W,H);x.closePath();x.fill();
+  }
+  function fundoClaro(t){
+    const g=x.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#38bdf8');g.addColorStop(.42,'#7dd3fc');
+    g.addColorStop(.72,'#bae6fd');g.addColorStop(1,'#fef9c3');
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    // raios de sol girando devagar atrás da logo
+    const cx=W/2,cy=H*.33,R=Math.hypot(W,H);
+    x.save();x.translate(cx,cy);x.rotate(t*.000035);
+    for(let i=0;i<24;i++){x.fillStyle=i%2?'rgba(255,255,255,.13)':'rgba(255,213,79,.14)';
+      x.beginPath();x.moveTo(0,0);
+      const a=i/24*Math.PI*2;x.lineTo(Math.cos(a)*R,Math.sin(a)*R);
+      x.lineTo(Math.cos(a+.13)*R,Math.sin(a+.13)*R);x.closePath();x.fill();}
+    x.restore();
+    const glow=x.createRadialGradient(cx,cy,10,cx,cy,Math.min(W,H)*.62);
+    glow.addColorStop(0,'rgba(255,255,255,.55)');glow.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=glow;x.fillRect(0,0,W,H);
+    // sol pixel no canto
+    const sx=W*.9,sy=H*.13,sr=Math.min(W,H)*.055;
+    x.save();x.translate(sx,sy);x.rotate(t*.00012);
+    x.fillStyle='rgba(255,183,3,.85)';
+    for(let i=0;i<8;i++){x.rotate(Math.PI/4);x.fillRect(sr*.95,-sr*.16,sr*.62,sr*.32);}
+    x.restore();
+    x.beginPath();x.arc(sx,sy,sr,0,7);x.fillStyle='#ffd32a';x.fill();
+    x.lineWidth=5;x.strokeStyle='#f59e0b';x.stroke();
+    x.beginPath();x.arc(sx-sr*.32,sy-sr*.32,sr*.24,0,7);x.fillStyle='#fff3d6';x.fill();
+    // nuvens passeando
+    for(const n of nuvens){
+      const nx=((n.x*(W+420)+t/1000*n.v)%(W+420))-210;
+      nuvem(nx,n.y*H,n.s);}
+    // colinas em camadas
+    colina(H*.20,26,'#5eead4',1.7);
+    colina(H*.13,22,'#4ade80',4.1);
+    colina(H*.065,15,'#22c55e',2.6);
+    // florzinhas na colina da frente
+    for(const f of flores){const fx=f.x*W,fy=H-H*.05+f.y*H*.045;
+      x.fillStyle=f.col;x.fillRect(fx,fy,6,6);
+      x.fillStyle='#fff';x.fillRect(fx+2,fy+2,2,2);}
+    // balões subindo nas laterais
+    for(const b of baloes){
+      const span=H+280,by=H+140-((b.seed*span+t/1000*b.v)%span);
+      const bx=b.x*W+Math.sin(t/1100+b.ph)*22,r=30*b.s;
+      x.strokeStyle='rgba(59,20,112,.55)';x.lineWidth=2.5;
+      x.beginPath();x.moveTo(bx,by+r*1.18);
+      x.quadraticCurveTo(bx+10,by+r*1.8,bx-4,by+r*2.5);x.stroke();
+      x.beginPath();x.ellipse(bx,by,r*.82,r,0,0,7);x.fillStyle=b.col;x.fill();
+      x.lineWidth=4;x.strokeStyle='rgba(18,3,31,.75)';x.stroke();
+      x.beginPath();x.moveTo(bx-7,by+r*.98);x.lineTo(bx+7,by+r*.98);x.lineTo(bx,by+r*1.2);
+      x.closePath();x.fillStyle=b.col;x.fill();x.stroke();
+      x.beginPath();x.ellipse(bx-r*.3,by-r*.38,r*.18,r*.3,-.5,0,7);
+      x.fillStyle='rgba(255,255,255,.75)';x.fill();}
+    // confete caindo
+    for(const p of confete){p.y+=p.v/60;if(p.y>1.03){p.y=-.03;p.x=Math.random();}
+      p.r+=p.vr;const px=p.x*W+Math.sin(t/800+p.ph)*22,py=p.y*H;
+      x.save();x.translate(px,py);x.rotate(p.r);x.fillStyle=p.col;x.globalAlpha=.92;
+      if(p.shape===0)x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);
+      else if(p.shape===1){x.beginPath();x.arc(0,0,p.s*.34,0,7);x.fill();}
+      else{x.beginPath();x.moveTo(0,-p.s*.5);x.lineTo(p.s*.45,p.s*.4);x.lineTo(-p.s*.45,p.s*.4);
+        x.closePath();x.fill();}
+      x.restore();}
+    x.globalAlpha=1;
+    // brilhos piscando
+    for(let i=0;i<26;i++){const px=(i*197)%W,py=(i*131)%Math.floor(H*.62);
+      const a=.25+.55*Math.abs(Math.sin(t/650+i*1.7));
+      x.strokeStyle='rgba(255,255,255,'+a+')';x.lineWidth=3;
+      const s=5+((i*7)%6);
+      x.beginPath();x.moveTo(px-s,py);x.lineTo(px+s,py);
+      x.moveTo(px,py-s);x.lineTo(px,py+s);x.stroke();}
+  }
+  (function loop(t){requestAnimationFrame(loop);
+    if(document.hidden)return;
+    const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+    const target=$('#scr-menu').classList.contains('on')?1:0;
+    mix+=clamp(target-mix,-dt*2.4,dt*2.4);
+    if(mix<1)fundoEscuro(reduced?0:t);
+    if(mix>0){x.save();x.globalAlpha=mix;fundoClaro(reduced?0:t);x.restore();}
+  })(0);
 })();
 
 /* ================= ESTADO / SOCKET ================= */
