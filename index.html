@@ -4077,6 +4077,7 @@ function randomAvatar(){const f=pick(FACES),h=pick(HATS);
 function drawHero(ctx,av,x,y,size,o){
   o=o||{};const r=size/2,col=COLORS[av.color]||'#ff2e88';
   ctx.save();ctx.translate(x,y);
+  ctx.imageSmoothingEnabled=false; // pixel art: rosto e chapéu nítidos, sem desfoque ao ampliar
   if(o.alpha!=null)ctx.globalAlpha=o.alpha;
   const sq=o.squash||0, stretch=clamp((o.speed||0)/900,0,.22);
   ctx.scale(1+sq+stretch*.4,1-sq-stretch*.25);
