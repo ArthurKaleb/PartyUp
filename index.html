@@ -59,8 +59,6 @@ label.lab{line-height:1.7;display:block;font-family:'Press Start 2P',monospace;f
   animation:logoBob 1.6s ease-in-out -.8s infinite}
 .logo .bang{color:var(--pink);text-shadow:6px 6px 0 var(--orange),12px 12px 0 var(--ink)}
 @keyframes logoBob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-8px) rotate(.6deg)}}
-#menu-heroes{width:min(640px,94vw);height:auto;margin-top:22px;image-rendering:pixelated}
-.logo .tag{font-size:clamp(20px,3.4vw,28px);color:#3b1470;margin-top:14px;text-shadow:2px 2px 0 rgba(255,255,255,.8)}
 .menu-btns{display:flex;flex-direction:column;gap:16px;width:min(430px,92vw);margin-top:30px}
 .menu-btns button{font-size:15px;padding:18px}
 .menu-btns small{display:block;font-family:'VT323',monospace;font-size:20px;opacity:.85;margin-top:4px;letter-spacing:0}
@@ -74,22 +72,17 @@ label.lab{line-height:1.7;display:block;font-family:'Press Start 2P',monospace;f
   .logo .l2{font-size:clamp(46px,12vw,96px)}
   .menu-btns{gap:13px;margin-top:24px}
   .menu-btns button{padding:15px 16px}
-  #menu-heroes{width:min(540px,94vw);margin-top:16px}
-}
+  }
 @media (max-height:840px){
   .logo-img{width:min(520px,94vw)}
   .logo .l1{font-size:clamp(32px,7vw,56px)}
   .logo .l2{font-size:clamp(44px,11vw,82px);margin-top:8px}
-  .logo .tag{margin-top:9px}
   .menu-btns{gap:12px;margin-top:20px}
   .menu-btns button{padding:13px 16px}
-  #menu-heroes{width:min(500px,94vw);margin-top:14px}
-}
+  }
 @media (max-height:660px){
   .logo-img{width:min(440px,94vw)}
-  #menu-heroes{display:none}
-  .logo .tag{font-size:19px}
-  .menu-btns small{font-size:18px}
+    .menu-btns small{font-size:18px}
 }
 
 /* ---------- ESCOLHA DE JOGOS (grid estilo party) ---------- */
@@ -346,14 +339,12 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
       <div class="l1">PARTY</div>
       <div class="l2">CLUB<span class="bang">!</span></div>
     </div>
-    <div class="tag">10 minijogos malucos • celular vira controle • ninguém fica de fora</div>
   </div>
   <div class="menu-btns">
     <button class="btn-pink" id="m-host">CRIAR SALA NA TV<small>escolha os jogos e chame a galera pelo celular</small></button>
     <button class="btn-turq" id="m-join">ENTRAR COM CÓDIGO<small>usar este aparelho como controle</small></button>
     <button class="btn-violet" id="m-customize"><canvas id="menu-hero" width="128" height="128" aria-hidden="true"></canvas><span class="mc-txt">PERSONALIZAR PERSONAGEM<small>seu herói já entra pronto</small></span></button>
   </div>
-  <canvas id="menu-heroes" width="640" height="110" aria-hidden="true"></canvas>
 </section>
 
 <!-- PERSONALIZAR PERSONAGEM (único lugar: a partir da tela inicial) -->
@@ -4374,17 +4365,12 @@ function animatePreview(id){cancelAnimationFrame(previewAnim);
     x.clearRect(0,0,w,h);
     drawHero(x,Me.avatar,w/2,h*.60+bob,Math.min(w,h)*.44,{squash:sq,speed:120});})(0);}
 
-/* heróis pulando na tela inicial */
-(function(){const c=$('#menu-heroes');if(!c)return;const x=c.getContext('2d');
-  const mc=$('#menu-hero'),mx=mc&&mc.getContext('2d');
-  const heroes=[0,1,2,3,4,5].map(i=>({av:randomAvatar(),ph:i*1.05}));
+/* prévia do herói no botão PERSONALIZAR PERSONAGEM */
+(function(){const mc=$('#menu-hero');if(!mc)return;const mx=mc.getContext('2d');
   (function loop(t){requestAnimationFrame(loop);
     if(document.hidden||!$('#scr-menu').classList.contains('on'))return;
-    if(mx){mx.clearRect(0,0,128,128);
-      drawHero(mx,Me.avatar,64,84+Math.sin(t/280)*4,64,{squash:Math.sin(t/280)*.06});}
-    x.clearRect(0,0,640,110);
-    heroes.forEach((h,i)=>{const bob=Math.abs(Math.sin(t/300+h.ph))*22;
-      drawHero(x,h.av,62+i*104,86-bob,58,{squash:Math.sin(t/300+h.ph)*.07});});})(0);})();
+    mx.clearRect(0,0,128,128);
+    drawHero(mx,Me.avatar,64,84+Math.sin(t/280)*4,64,{squash:Math.sin(t/280)*.06});})(0);})();
 
 /* ================= MENU ================= */
 const MODES=[]; // preenchido na parte dos modos
