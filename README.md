@@ -1,4 +1,4 @@
-# PARTY UP! 🎉
+# PARTY CLUB! 🎉
 
 Jogo de festa multiplayer no navegador: um aparelho cria a sala (host/TV) e todo mundo entra pelo celular como controle, escaneando o QR Code ou digitando o código da sala — sem instalar nada, cada um com a própria internet.
 
@@ -23,7 +23,7 @@ Irmão bagunceiro do SUPER DUPER: mesma família visual pixel art retrô, paleta
 - 🗿 **Estátua Musical** — dance e congele!
 - 🔦 **Desvia do Laser** — não seja pego pelo feixe
 
-Power-ups caem na arena (turbo, escudo, ímã, gigante, mini), eventos malucos mudam a rodada (chão de gelo, ventania, apagão), dá pra mandar emotes pelo celular que aparecem na TV, e quem cai vira fantasminha tomateiro. Placar entre rodadas, títulos engraçados pra todo mundo na tela final TODOS OS HERÓIS e bots para treinar sozinho.
+Power-ups caem na arena (turbo, escudo, ímã, gigante, mini), eventos malucos mudam a rodada (chão de gelo, ventania, apagão), dá pra mandar emotes pelo celular que aparecem na TV, e quem cai vira fantasminha tomateiro. Placar entre rodadas, títulos engraçados pra todo mundo na tela final TODOS OS HERÓIS.
 
 ## Tecnologia
 
