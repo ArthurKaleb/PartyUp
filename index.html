@@ -100,17 +100,21 @@ label.lab{line-height:1.7;display:block;font-family:'Press Start 2P',monospace;f
 .pick-shortcuts small{display:block;font-family:'VT323',monospace;font-size:18px;opacity:.88}
 .pick-shortcuts button.sel{outline:5px solid var(--lime);outline-offset:-5px}
 .pick-shortcuts .btn-ghost{align-self:center;font-size:12px}
-#pick-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:10px}
+#pick-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:max-content;gap:14px;overflow-y:auto;overflow-x:hidden;padding:8px 16px 12px 8px;scrollbar-width:thin;scrollbar-color:#ff2e88 #1b0733}
+#pick-grid::-webkit-scrollbar{width:16px}
+#pick-grid::-webkit-scrollbar-track{background:#1b0733;border:3px solid var(--ink);border-radius:10px}
+#pick-grid::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff2e88,#ff8a3d);border:3px solid var(--ink);border-radius:10px;min-height:64px}
+#pick-grid::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#c8f542,#17e6d4)}
 .game-card{position:relative;display:flex;flex-direction:column;padding:0;text-align:left;overflow:hidden;
   background:var(--panel);min-height:0;animation:cardIn .38s both}
 @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.95)}}
-.game-card .thumb{position:relative;flex:1;min-height:34px;width:100%;display:block}
+.game-card .thumb{position:relative;flex:none;aspect-ratio:16/9;min-height:0;width:100%;display:block}
 .game-card canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .game-card:not(.sel) canvas{filter:saturate(.96) brightness(.97)}
-.game-card .ginfo{display:block;padding:6px 10px 7px;border-top:5px solid var(--acc,var(--pink));background:var(--panel)}
+.game-card .ginfo{display:block;padding:9px 12px 11px;border-top:5px solid var(--acc,var(--pink));background:var(--panel)}
 .game-card .gname{display:block;font-family:'Press Start 2P',monospace;font-size:clamp(10px,1.25vw,14px);
   line-height:1.55;color:var(--cream)}
-.game-card .gdesc{display:block;font-family:'VT323',monospace;font-size:17px;line-height:1.08;color:#dccfff;margin-top:3px}
+.game-card .gdesc{display:block;font-family:'VT323',monospace;font-size:19px;line-height:1.08;color:#dccfff;margin-top:3px}
 .game-card.sel{outline:5px solid var(--lime);outline-offset:-5px;transform:translate(-2px,-2px);
   box-shadow:9px 9px 0 var(--ink),0 0 24px rgba(200,245,66,.55)}
 .game-card.sel .ginfo{background:var(--panel2)}
@@ -149,7 +153,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
   .pick-shortcuts button{flex:1 1 30%;padding:8px 3px;font-size:9px;line-height:1.5;min-height:44px}
   .pick-shortcuts small{font-size:15px;line-height:1.1}
   .pick-shortcuts .btn-ghost{flex:none}
-  #pick-grid{flex:none;grid-template-columns:1fr 1fr;grid-template-rows:none;gap:10px}
+  #pick-grid{flex:none;grid-template-columns:1fr 1fr;grid-template-rows:none;gap:10px;overflow:visible;padding:4px 2px 8px}
   .game-card .thumb{flex:none;aspect-ratio:16/10;min-height:0}
   .game-card .gdesc{font-size:18px}
   .game-card .badge{width:38px;height:38px;font-size:17px}
@@ -383,9 +387,9 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
       <div class="spacer"></div>
     </div>
     <div class="pick-shortcuts">
-      <button data-short="completa" class="btn-pink">MARATONA<small>os 10 jogos</small></button>
+      <button data-short="completa" class="btn-pink">MARATONA<small>os 22 jogos</small></button>
       <button data-short="rapida" class="btn-turq">RELÂMPAGO<small>4 jogos sorteados</small></button>
-      <button data-short="aleatorio" class="btn-orange">ALEATÓRIO<small>10 em ordem sorteada</small></button>
+      <button data-short="aleatorio" class="btn-orange">ALEATÓRIO<small>22 em ordem sorteada</small></button>
       <button data-short="limpar" class="btn-ghost">limpar</button>
     </div>
     <div id="pick-grid" role="group" aria-label="Minijogos do Party Club"></div>
