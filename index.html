@@ -492,6 +492,38 @@ label.lab{font-family:'Fredoka',sans-serif;font-size:14px;letter-spacing:.06em;c
 .logo::before{background:radial-gradient(ellipse at center,rgba(255,255,255,.55) 0%,rgba(255,213,79,.28) 55%,transparent 72%)}
 label.lab{color:#0B4F7C}
 .check-row{color:#17152E}
+
+/* controle do celular refeito (25/12/2026): nada sobreposto */
+#pad-top{padding:6px 14px;background:rgba(23,21,46,.92);border-bottom:none;min-height:56px}
+#pad-hero{width:42px;height:42px}
+#pad-name{font-size:16px;color:#fff;line-height:1.1}
+#pad-status{font-size:15px;font-weight:900;line-height:1.1}
+#pad-score{margin-right:84px}
+#pad-score .pts{font-size:20px}
+#pad-score .sub{font-size:13px;font-weight:800}
+#pad-leave{top:-48px;right:12px;min-height:38px;padding:6px 14px;font-size:13px;
+  border-radius:12px;background:var(--panel2);color:#fff;z-index:7}
+#pad-banner{top:14px;width:min(480px,52vw)}
+#pad-banner .bt{font-size:clamp(20px,4.5vh,30px);line-height:1.15;color:var(--lime);
+  text-shadow:0 3px 0 rgba(16,14,36,.55)}
+#pad-banner .bs{font-size:clamp(15px,3.4vh,20px);font-weight:900;text-shadow:0 2px 0 rgba(16,14,36,.55)}
+#emote-row{top:12px;right:12px;flex-direction:row;gap:7px}
+#emote-row button{min-width:0;min-height:40px;padding:7px 13px;font-size:13px;border-radius:999px;
+  background:rgba(23,21,46,.88);color:#fff}
+#dash-btn{width:min(128px,36vh);height:min(128px,36vh);right:18px;
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  border:none;font-size:17px;box-shadow:inset 0 -7px 0 rgba(0,0,0,.22),0 14px 30px rgba(0,0,0,.4)}
+#dash-btn:active{transform:translateY(4px) scale(.96)}
+#joy-base{border:4px solid rgba(255,255,255,.65);background:rgba(23,21,46,.28)}
+#joy-knob{background:linear-gradient(180deg,#5BE8C2,#42DDB0);border:none;
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 10px 22px rgba(0,0,0,.35)}
+#joy-hint{background:rgba(23,21,46,.82);color:#fff;border:none;border-radius:999px;
+  padding:7px 14px;font-size:14px;font-weight:900}
+@media (orientation:portrait){
+  #pad-banner{width:92vw;top:64px}
+  #emote-row{top:12px;right:12px}
+  #dash-btn{width:118px;height:118px}
+}
 </style>
 </head>
 <body>
