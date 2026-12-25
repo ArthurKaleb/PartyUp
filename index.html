@@ -482,6 +482,16 @@ label.lab{font-family:'Fredoka',sans-serif;font-size:14px;letter-spacing:.06em;c
   .game-card .gname{font-size:15.5px}
   #pick-confirm{font-size:16px}
 }
+
+/* fundo claro e alegre (pedido 25/12/2026): títulos escuros sobre o azul */
+.pick-title h2,.custom-title h2,.join-wrap h2{color:#17152E;text-shadow:0 3px 0 rgba(255,255,255,.55)}
+.pick-title p{color:#123A6D}
+#pick-summary{color:#123A6D;font-weight:900}
+#pick-summary b{color:#B45309}
+.sum-chip{background:rgba(255,255,255,.92);color:#17152E}
+.logo::before{background:radial-gradient(ellipse at center,rgba(255,255,255,.55) 0%,rgba(255,213,79,.28) 55%,transparent 72%)}
+label.lab{color:#0B4F7C}
+.check-row{color:#17152E}
 </style>
 </head>
 <body>
@@ -4340,21 +4350,27 @@ document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
   const flores=[];for(let i=0;i<70;i++)flores.push({x:Math.random(),y:Math.random(),col:pick(cols)});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+
+  function facetas(cores,alpha){
+    const cw=W/6,ch=H/4;
+    for(let i=-1;i<7;i++)for(let j=-1;j<5;j++){
+      const x0=i*cw,y0=j*ch,off=((i+j)%2===0)?cw*.35:-cw*.2;
+      x.globalAlpha=alpha;x.fillStyle=cores[Math.abs(i*3+j*7)%cores.length];
+      x.beginPath();x.moveTo(x0+off,y0);x.lineTo(x0+cw+off,y0);
+      x.lineTo(x0+cw*.72,y0+ch);x.lineTo(x0-cw*.28,y0+ch);x.closePath();x.fill();}
+    x.globalAlpha=1;
+  }
   function fundoEscuro(t){
-    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#241E4E');g.addColorStop(1,'#100E24');
+    const g=x.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#29B6F6');g.addColorStop(.55,'#039BE5');g.addColorStop(1,'#0277BD');
     x.fillStyle=g;x.fillRect(0,0,W,H);
-    x.fillStyle='rgba(255,243,214,.05)';
-    for(let i=0;i<W;i+=44)for(let j=0;j<H;j+=44)if(((i+j)/44)%2===0)x.fillRect(i,j,22,22);
-    x.save();x.globalCompositeOperation='lighter';
-    [['rgba(255,46,136,.10)',0],['rgba(23,230,212,.09)',2.1],['rgba(200,245,66,.07)',4.2]].forEach(b=>{
-      const a=Math.sin(t/2600+b[1])*.7;
-      x.save();x.translate(W/2,-40);x.rotate(a);x.fillStyle=b[0];
-      x.beginPath();x.moveTo(0,0);x.lineTo(-W*.16,H*1.15);x.lineTo(W*.16,H*1.15);x.closePath();x.fill();
-      x.restore();});
-    x.restore();
+    facetas(['#4FC3F7','#29B6F6','#03A9F4','#0288D1','#81D4FA'],.5);
+    const glow=x.createRadialGradient(W/2,H*.3,10,W/2,H*.3,Math.min(W,H)*.8);
+    glow.addColorStop(0,'rgba(255,255,255,.34)');glow.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=glow;x.fillRect(0,0,W,H);
     parts.forEach(p=>{p.y+=p.v/60;if(p.y>1.02){p.y=-.02;p.x=Math.random();}
       p.r+=p.vr;const px=p.x*W+Math.sin(t/900+p.ph)*16,py=p.y*H;
-      x.save();x.translate(px,py);x.rotate(p.r);x.fillStyle=p.col;x.globalAlpha=.75;
+      x.save();x.translate(px,py);x.rotate(p.r);x.fillStyle=p.col;x.globalAlpha=.8;
       x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});
     x.globalAlpha=1;
   }
@@ -4376,12 +4392,13 @@ document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
   }
   function fundoClaro(t){
     const g=x.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#241E4E');g.addColorStop(.55,'#17152E');g.addColorStop(1,'#100E24');
+    g.addColorStop(0,'#4FC3F7');g.addColorStop(.55,'#29B6F6');g.addColorStop(1,'#039BE5');
     x.fillStyle=g;x.fillRect(0,0,W,H);
+    facetas(['#81D4FA','#4FC3F7','#29B6F6','#03A9F4','#B3E5FC'],.55);
     const cx=W/2,cy=H*.34;
     const glow=x.createRadialGradient(cx,cy,10,cx,cy,Math.min(W,H)*.75);
-    glow.addColorStop(0,'rgba(119,87,245,.5)');glow.addColorStop(.55,'rgba(255,79,133,.16)');
-    glow.addColorStop(1,'rgba(119,87,245,0)');
+    glow.addColorStop(0,'rgba(255,255,255,.55)');glow.addColorStop(.55,'rgba(255,213,79,.22)');
+    glow.addColorStop(1,'rgba(255,255,255,0)');
     x.fillStyle=glow;x.fillRect(0,0,W,H);
     // estrelas
     for(let i=0;i<70;i++){const px=(i*173)%W,py=(i*211)%Math.floor(H*.8);
@@ -4389,8 +4406,8 @@ document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
       x.fillStyle='rgba(255,255,255,'+a+')';
       const s=2+(i%3);x.fillRect(px,py,s,s);}
     // colinas arredondadas em roxo no rodapé
-    colina(H*.16,30,'#2E2766',1.7);
-    colina(H*.09,22,'#241E4E',4.1);
+    colina(H*.16,30,'#0288D1',1.7);
+    colina(H*.09,22,'#0277BD',4.1);
     // balões subindo nas laterais
     for(const b of baloes){
       const span=H+280,by=H+140-((b.seed*span+t/1000*b.v)%span);
