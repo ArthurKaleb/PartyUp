@@ -7169,11 +7169,43 @@ function tryDashLobby(e){ // ombrada de brincadeira no lobby
   const d=Math.hypot(e.input.x,e.input.y)||1;
   e.vx+=e.input.x/d*430;e.vy+=e.input.y/d*430;Sound.dash();
 }
+
+function drawLobbyDecor(){
+  const ctx=actx,t=Host.elapsed;
+  // pista de dança no centro: anéis que pulsam no ritmo
+  const pulse=1+Math.sin(t*4)*.02;
+  for(let i=3;i>=1;i--){ctx.beginPath();
+    ctx.ellipse(W/2,H/2+40,300*i/3*pulse,168*i/3*pulse,0,0,7);
+    ctx.fillStyle=['rgba(255,46,136,.10)','rgba(23,230,212,.10)','rgba(200,245,66,.10)'][i-1];ctx.fill();
+    ctx.lineWidth=4;ctx.strokeStyle=['rgba(255,46,136,.45)','rgba(23,230,212,.45)','rgba(200,245,66,.45)'][i-1];ctx.stroke();}
+  // confete parado no chão (padrão fixo, sem piscar)
+  const cols=['#ff2e88','#17e6d4','#ffd32a','#c8f542','#ff8a3d'];
+  for(let i=0;i<90;i++){const px=(i*173)%(W-80)+40,py=(i*211)%(H-120)+70;
+    ctx.save();ctx.translate(px,py);ctx.rotate(i*1.7);
+    ctx.globalAlpha=.5;ctx.fillStyle=cols[i%5];ctx.fillRect(-5,-2,10,4);ctx.restore();}
+  ctx.globalAlpha=1;
+  // globo espelhado pendurado no topo, com feixes girando devagar
+  const gx=W/2,gy=76;
+  ctx.save();ctx.globalAlpha=.07;
+  for(let i=0;i<6;i++){const a=t*.35+i*Math.PI/3;
+    ctx.fillStyle=cols[i%5];ctx.beginPath();ctx.moveTo(gx,gy);
+    ctx.lineTo(gx+Math.cos(a)*560,gy+Math.abs(Math.sin(a))*430+120);
+    ctx.lineTo(gx+Math.cos(a+.16)*560,gy+Math.abs(Math.sin(a+.16))*430+120);
+    ctx.closePath();ctx.fill();}
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,243,214,.6)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,gy-26);ctx.stroke();
+  ctx.beginPath();ctx.arc(gx,gy,27,0,7);ctx.fillStyle='#cfd8ff';ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle='#12031f';ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  for(let i=0;i<14;i++){const a=i*2.4+t*.8;
+    ctx.fillRect(gx+Math.cos(a)*17-3,gy+Math.sin(a*1.3)*15-3,6,6);}
+}
 function drawArena(){
   const ctx=actx;ctx.save();
   if(Host.shake>0)ctx.translate(rand(-Host.shake,Host.shake),rand(-Host.shake,Host.shake));
   if(Host.phase==='lobby'||!Host.mode){
-    drawFloor('#2c0f52','#371763');drawWalls('#ff2e88');
+    drawFloor('#2c0f52','#371763');drawLobbyDecor();drawWalls('#ff2e88');
     ctx.font='30px "Press Start 2P"';ctx.textAlign='center';
     ctx.fillStyle='#12031f';ctx.fillText('SALA DE ESPERA',W/2+4,114);
     ctx.fillStyle='#c8f542';ctx.fillText('SALA DE ESPERA',W/2,110);
@@ -7213,22 +7245,25 @@ function drawEntity(e){
   const speed=Math.hypot(e.vx,e.vy);
   const bob=e.alive&&!e.ghost?Math.abs(Math.sin(Host.elapsed*9+e.phase))*clamp(speed/300,0,1)*5:0;
   if(e.invuln>0&&Math.floor(Host.elapsed*12)%2===0)ctx.globalAlpha=.45;
-  drawHero(ctx,e.avatar,e.x,e.y-bob,e.r*2,{
+  const vr=e.r*1.28; // raio visual: herói maior na tela, física igual
+  drawHero(ctx,e.avatar,e.x,e.y-bob,vr*2,{
     squash:e.squash,speed,alpha:e.ghost?.55:1,
     tilt:clamp(e.vx/2600,-.24,.24)+(e.spinT>0?Host.elapsed*16%(Math.PI*2):0)});
   ctx.globalAlpha=1;
   if(e.ghost){ctx.font='22px VT323';ctx.textAlign='center';
-    ctx.fillStyle='rgba(255,243,214,.85)';ctx.fillText('fantasma',e.x,e.y-e.r-26);}
-  // nome
-  ctx.font='23px VT323';ctx.textAlign='center';
+    ctx.fillStyle='rgba(255,243,214,.85)';ctx.fillText('fantasma',e.x,e.y-vr-30);}
+  // nome: plaquinha com a cor do herói pra achar o seu no meio da confusão
+  ctx.font='24px VT323';ctx.textAlign='center';
   const label=e.name+(Host.mode&&Host.phase==='play'?'  '+scoreTag(e):'');
-  const tw=ctx.measureText(label).width;
-  ctx.fillStyle='rgba(18,3,31,.72)';
-  ctx.fillRect(e.x-tw/2-7,e.y-e.r-34,tw+14,25);
+  const tw=ctx.measureText(label).width,py=e.y-vr-38;
+  ctx.fillStyle='rgba(18,3,31,.82)';
+  ctx.fillRect(e.x-tw/2-9,py,tw+18,27);
+  ctx.lineWidth=3;ctx.strokeStyle=COLORS[e.avatar.color]||'#ff2e88';
+  ctx.strokeRect(e.x-tw/2-9,py,tw+18,27);
   ctx.fillStyle=e.isHost?'#c8f542':'#fff3d6';
-  ctx.fillText(label,e.x,e.y-e.r-15);
+  ctx.fillText(label,e.x,py+20);
   if(e.bomb){ // bomba na cabeça
-    const bx=e.x+22,by=e.y-e.r-46+Math.sin(Host.elapsed*10)*3;
+    const bx=e.x+26,by=e.y-vr-50+Math.sin(Host.elapsed*10)*3;
     ctx.beginPath();ctx.arc(bx,by,17,0,7);ctx.fillStyle='#12031f';ctx.fill();
     ctx.lineWidth=3;ctx.strokeStyle='#ff4757';ctx.stroke();
     ctx.strokeStyle='#ffd32a';ctx.lineWidth=3;ctx.beginPath();
@@ -7237,7 +7272,7 @@ function drawEntity(e){
     ctx.beginPath();ctx.arc(bx+23,by-20,5+Math.random()*3,0,7);ctx.fill();
     ctx.beginPath();ctx.arc(e.x,e.y,44+Math.sin(Host.elapsed*8)*5,0,7);
     ctx.strokeStyle='rgba(255,71,87,.75)';ctx.lineWidth=4;ctx.stroke();}
-  if(e.emote){const ey=e.y-e.r-72-Math.sin(Math.min(1,e.emote.t*3)*Math.PI)*8;
+  if(e.emote){const ey=e.y-vr-76-Math.sin(Math.min(1,e.emote.t*3)*Math.PI)*8;
     ctx.font='16px "Press Start 2P"';ctx.textAlign='center';
     const tw2=ctx.measureText(e.emote.txt).width;
     ctx.fillStyle='#fff3d6';ctx.fillRect(e.x-tw2/2-10,ey-24,tw2+20,34);
