@@ -5501,10 +5501,25 @@ pintor(x){const rnd=sr(333);
   paintBucket(x,86,H-52,.9,'#7757F5');paintBucket(x,W-86,H-52,.9,'#FF7A1A');
   vignette(x,.14);}
 };
+/* Assets trocáveis por arquivo (pastas cenarios/<jogo>/): se a imagem existir
+   no repositório ela é usada; se não, cai no desenho em código (fallback).
+   Trocar o arquivo = trocar no jogo, sem mexer em código. */
+const ASSET_IMG={};
+function assetImg(path){let a=ASSET_IMG[path];
+  if(!a){a=ASSET_IMG[path]={img:new Image(),ok:false};
+    a.img.onload=()=>a.ok=true;a.img.onerror=()=>a.ok=false;
+    a.img.src=path;}
+  return a.ok?a.img:null;}
+/* desenha objeto PNG transparente centrado; retorna false se não carregou */
+function drawAssetObj(path,cx,cy,w,h,rot){const img=assetImg(path);if(!img)return false;
+  actx.save();actx.translate(cx,cy);if(rot)actx.rotate(rot);
+  actx.drawImage(img,-w/2,-h/2,w,h);actx.restore();return true;}
 function drawScene(id){
-  if(!SCENE_CACHE[id]){const c=document.createElement('canvas');
-    c.width=W;c.height=H;SCENES[id](c.getContext('2d'));SCENE_CACHE[id]=c;}
-  actx.drawImage(SCENE_CACHE[id],0,0);
+  const fundo=assetImg('cenarios/'+id+'/fundo.webp');
+  if(fundo)actx.drawImage(fundo,0,0,W,H);
+  else{if(!SCENE_CACHE[id]){const c=document.createElement('canvas');
+      c.width=W;c.height=H;SCENES[id](c.getContext('2d'));SCENE_CACHE[id]=c;}
+    actx.drawImage(SCENE_CACHE[id],0,0);}
   const t=Host.elapsed;
   if(id==='lava'){ /* brasas subindo */
     for(let i=0;i<26;i++){const px=(i*173+Math.sin(t*1.4+i)*22)%W;
@@ -5663,6 +5678,7 @@ MODES.push(
       else{tg.addColorStop(0,'#7D675C');tg.addColorStop(1,'#52403A');}
       actx.fillStyle=tg;
       const shake=t.st===1?Math.sin(Host.elapsed*46+t.i*3+t.j)*2.2:0;
+      if(!warn&&drawAssetObj('cenarios/lava/objetos/bloco.png',x+tw/2+shake,y+th/2,tw-6,th-6))continue;
       actx.fillRect(x+5+shake,y+4,tw-10,th-12);
       actx.strokeStyle='#100E24';actx.lineWidth=4;actx.strokeRect(x+5,y+4,tw-10,th-12);
       actx.fillStyle='rgba(255,255,255,.18)';actx.fillRect(x+11,y+9,tw-34,7);
@@ -5721,6 +5737,7 @@ MODES.push(
       actx.beginPath();actx.arc(0,0,58,-Math.PI/2,-Math.PI/2+6.283*frac);
       actx.strokeStyle=this.ms.fuse<5?'#ff2222':'#FFCA45';actx.lineWidth=8;actx.stroke();
       actx.restore();
+      drawAssetObj('cenarios/bomba/objetos/bomba.png',holder.x+34,holder.y-34,52*pulse,52*pulse);
       actx.font='24px "Fredoka"';actx.textAlign='center';
       actx.fillStyle='#100E24';actx.fillText('💣 '+Math.ceil(this.ms.fuse),holder.x+2,holder.y-72);
       actx.fillStyle='#FFFFFF';actx.fillText('💣 '+Math.ceil(this.ms.fuse),holder.x,holder.y-74);}}
@@ -6080,6 +6097,7 @@ MODES.push(
         actx.strokeStyle='rgba(255,89,100,.6)';actx.lineWidth=7;actx.lineCap='round';
         actx.beginPath();actx.moveTo(b.x-b.vx*.07,b.y-b.vy*.07);actx.lineTo(b.x,b.y);actx.stroke();}
       actx.beginPath();actx.arc(b.x,b.y+5,16,0,7);actx.fillStyle='rgba(18,3,31,.45)';actx.fill();
+      if(drawAssetObj('cenarios/queimada/objetos/bola.png',b.x,b.y,38,38))continue;
       const bg3=actx.createRadialGradient(b.x-6,b.y-7,3,b.x,b.y,18);
       bg3.addColorStop(0,'#FFD1DC');bg3.addColorStop(.45,b.st==='held'?'#ff8fa3':'#ff4757');
       bg3.addColorStop(1,'#C9184A');
@@ -6248,6 +6266,7 @@ MODES.push(
   draw(){drawScene('batebate');
     // poças de óleo brilhantes
     for(const o of this.ms.oils){
+      if(drawAssetObj('cenarios/batebate/objetos/oleo.png',o.x,o.y,o.r*2,o.r*1.24))continue;
       const og=actx.createRadialGradient(o.x-o.r*.3,o.y-o.r*.35,10,o.x,o.y,o.r);
       og.addColorStop(0,'rgba(120,90,200,.75)');og.addColorStop(.55,'rgba(40,30,80,.85)');
       og.addColorStop(1,'rgba(16,14,36,.92)');
@@ -6359,6 +6378,8 @@ MODES.push(
     // sombra + bolão listrado girando
     actx.beginPath();actx.ellipse(b.x,b.y+b.r*.82,b.r*.9,b.r*.26,0,0,7);
     actx.fillStyle='rgba(18,3,31,.5)';actx.fill();
+    if(drawAssetObj('cenarios/bolao/objetos/'+(b.small?'bolao-pequeno.png':'bolao.png'),
+      b.x,b.y,b.r*2.06,b.r*2.06,b.ang))return;
     actx.save();actx.translate(b.x,b.y);
     actx.beginPath();actx.arc(0,0,b.r,0,7);actx.clip();
     const cols=b.small?['#42DDB0','#00C2FF','#7757F5','#42DDB0','#FF4F85','#00C2FF']
@@ -6947,8 +6968,9 @@ MODES.push(
       for(let i=0;i<4;i++){const a=Host.elapsed*9+i*1.7+s.r;
         actx.fillStyle='#FFCA45';
         actx.fillRect(s.x+Math.cos(a)*(s.r+7)-2,s.y+Math.sin(a)*(s.r+7)-2,5,5);}
+      actx.beginPath();actx.arc(s.x+4,s.y+10,s.r,0,7);actx.fillStyle='rgba(0,0,0,.4)';actx.fill();
+      if(drawAssetObj('cenarios/serras/objetos/serra.png',s.x,s.y,s.r*2.06,s.r*2.06,s.ang))continue;
       actx.save();actx.translate(s.x,s.y);
-      actx.beginPath();actx.arc(4,10,s.r,0,7);actx.fillStyle='rgba(0,0,0,.4)';actx.fill();
       actx.rotate(s.ang);
       actx.beginPath();
       const teeth=14;

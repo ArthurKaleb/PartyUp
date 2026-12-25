@@ -33,3 +33,35 @@ Eventos malucos mudam a rodada (chão de gelo, ventania, apagão), dá pra manda
 ## Tecnologia
 
 HTML/CSS/JS em arquivo único. Conexão host↔celulares via WebRTC (PeerJS) com fallback automático por relay MQTT. O host precisa manter a aba aberta durante a partida.
+
+## Assets trocáveis (pastas do projeto)
+
+Tudo que é imagem mora em pasta própria, separado por jogo. Para trocar
+qualquer visual, basta **substituir o arquivo mantendo o mesmo nome** no
+repositório — sem mexer em código. Se um arquivo não existir, o jogo desenha
+a versão em código automaticamente (fallback), então nada quebra.
+
+```
+capas/<jogo>.webp            capa do cartão no grid (640x360)
+caras/                       rostos dos heróis (PNG, entram dinâmicos)
+chapeus/                     chapéus dos heróis (PNG, entram dinâmicos)
+assets/logo.png              logo do jogo
+cenarios/<jogo>/fundo.webp   cenário completo da arena (1280x720)
+cenarios/<jogo>/objetos/     objetos daquele jogo (PNG transparente)
+```
+
+Jogos: `sumo`, `lava`, `bomba`, `tanque`, `queimada`, `batebate`, `bolao`,
+`zumbi`, `cores`, `rastro`, `serras`, `pintor`.
+
+Objetos ligados ao gameplay (trocar muda o jogo na hora):
+`queimada/objetos/bola.png`, `bolao/objetos/bolao.png` e `bolao-pequeno.png`,
+`serras/objetos/serra.png`, `bomba/objetos/bomba.png`,
+`batebate/objetos/oleo.png`, `lava/objetos/bloco.png`.
+Os demais objetos (árvore, barril, caixa, TNT, cacto, lápide, lanterna,
+engrenagem, troncos, baldes de tinta etc.) são a biblioteca de props de cada
+cenário, já desenhados dentro do `fundo.webp` — servem para montar um fundo
+novo ou trocar junto com ele.
+
+Tamanhos recomendados: fundo 1280x720 (WebP); objetos PNG com transparência
+no dobro do tamanho de uso (ex.: bola 160x160, serra/bolão 320x320).
+Efeitos (glow, partículas, névoa, rastro) continuam em código.
