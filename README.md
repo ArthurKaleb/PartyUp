@@ -11,30 +11,22 @@ Irmão bagunceiro do SUPER DUPER: mesma família visual pixel art retrô, paleta
 3. A galera escaneia o QR Code com o celular, entra só com o nome e joga com joystick + botão de ombrada. O herói é personalizado na tela inicial e já entra pronto.
 4. Faltou gente? Na sala de espera dá pra colocar **bots** (− BOTS +) antes de começar.
 
-## Minijogos (22)
+## Minijogos (12)
 
-- 🥊 **Sumô Maluco** — jogue todo mundo pra fora da plataforma
-- 🌋 **O Chão É Lava** — último em pé vence
-- 💣 **Pega-Pega Explosivo** — passe a bomba antes de explodir
-- 👑 **Rei da Colina** — segure a coroa, derrube o rei
-- ⭐ **Caça às Estrelas** — colete e roube estrelas na ombrada
-- ☄️ **Chuva de Meteoros** — desvie e empurre os amigos pro perigo
-- 🗿 **Estátua Musical** — dance e congele!
-- 🪖 **Guerra de Tanques** — ombrada atira, 3 vidas
-- 🏐 **Queimada Maluca** — pegue a bola e arremesse nos amigos
-- 🚩 **Capture a Bandeira** — pegue no centro e leve pra sua base
-- 🏎️ **Carrinhos Bate-Bate** — ombrada que acerta vale ponto
-- 🎳 **Fuja do Bolão** — bola gigante rolando pela arena
-- 🧟 **Pega-Pega Zumbi** — quem for pego vira zumbi
-- 🪑 **Dança das Cadeiras** — sentou, salvou; sobrou em pé, perdeu vida
-- 🎨 **Cor Certa** — corra pra cor anunciada antes do tempo acabar
-- 🚦 **Luz Verde, Luz Vermelha** — ande no verde, congele no vermelho
-- 💥 **Campo Minado** — revele casas seguras, fuja das minas
-- 🎯 **Estoura Alvos** — dourado vale 3, bomba atordoa
-- 🌈 **Rastro Mortal** — seu rastro é arma, o dos outros é armadilha
-- ⚙️ **Serras Malucas** — desvie das serras que quicam pela arena
-- 🧱 **Muro que Empurra** — passe pela abertura ou seja espremido
-- 🖌️ **Pinte o Chão** — pinte mais casas que todo mundo
+Todos têm **dificuldade progressiva**: FASE 2 aos 20s e FASE 3 aos 38s, com aviso na tela — arena encolhe, perigos aceleram e entram elementos novos.
+
+- 🥊 **Sumô Maluco** — plataforma encolhe e um braço giratório varre a arena
+- 🌋 **O Chão É Lava** — blocos despencam e renascem da lava, onda acelera
+- 💣 **Pega-Pega Explosivo** — cada explosão encurta o pavio e atordoa quem tá perto
+- 🪖 **Guerra de Tanques** — tiro ricocheteia na parede, blocos orbitam, 3 vidas
+- 🏐 **Queimada Maluca** — mais bolas entram nas fases, arremesso acelera
+- 🏎️ **Carrinhos Bate-Bate** — turbo, poças de óleo que fazem derrapar, quique bônus
+- 🎳 **Fuja do Bolão** — na FASE 2 entra um segundo bolão menor e mais rápido
+- 🧟 **Pega-Pega Zumbi** — zumbis aceleram, névoa fecha, infecção alcança mais longe
+- 🎨 **Cor Certa** — tempo encurta a cada rodada e uma casa isca pisca pra enganar
+- 🌈 **Rastro Mortal** — velocidade sobe, arena encolhe, rastro dura menos
+- ⚙️ **Serras Malucas** — serras mudam de direção do nada e multiplicam
+- 🖌️ **Pinte o Chão** — a tinta apaga com o tempo, casa dourada pinta 3x3
 
 Eventos malucos mudam a rodada (chão de gelo, ventania, apagão), dá pra mandar emotes pelo celular que aparecem na TV, e quem cai vira fantasminha tomateiro. Placar entre rodadas, títulos engraçados pra todo mundo na tela final TODOS OS HERÓIS.
 
