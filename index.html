@@ -524,6 +524,13 @@ label.lab{color:#0B4F7C}
   #emote-row{top:12px;right:12px}
   #dash-btn{width:118px;height:118px}
 }
+
+/* capas saturadas com glow (personagens os mesmos) */
+.game-card canvas{filter:saturate(1.45) contrast(1.06) brightness(1.04)}
+.game-card{box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 18px rgba(255,79,133,.18)}
+.game-card.sel{box-shadow:0 16px 34px rgba(255,202,69,.4),0 0 26px rgba(255,202,69,.55)}
+
+.game-card .capa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -6464,7 +6471,8 @@ function buildPick(){
     '<button type="button" class="game-card" data-mode="'+m.id+'" aria-pressed="false" '+
     'aria-label="'+esc(m.name)+': '+esc(m.objective)+'" '+
     'style="--acc:'+MODE_ACCENT[m.id]+';animation-delay:'+(i*45)+'ms">'+
-    '<span class="thumb"><canvas width="320" height="180" aria-hidden="true"></canvas></span>'+
+    '<span class="thumb"><canvas width="320" height="180" aria-hidden="true"></canvas>'+
+    '<img class="capa" src="capas/'+m.id+'.webp" alt="" loading="lazy" onerror="this.remove()"></span>'+
     '<span class="chip">'+m.time+'s</span>'+
     '<span class="badge" aria-hidden="true">✓</span>'+
     '<span class="ginfo"><span class="gname">'+esc(m.name)+'</span>'+
@@ -6542,8 +6550,26 @@ const THUMB_HEROES=[
 function drawPickThumbs(){
   $$('#pick-grid .game-card').forEach(card=>{
     const c=card.querySelector('canvas');
-    if(c)drawThumb(c.getContext('2d'),card.dataset.mode);
+    if(c){const x=c.getContext('2d');drawThumb(x,card.dataset.mode);thumbGlow(x,card.dataset.mode);}
   });
+}
+/* acabamento das capas: glow, bokeh desfocado e vinheta — personagens intactos */
+function thumbGlow(x,id){
+  const w=320,h=180;
+  const rnd=i=>{const v=Math.sin(i*91.7+id.length*57.3)*24634.6;return v-Math.floor(v);};
+  const cols=['#FF4F85','#42DDB0','#FFCA45','#7757F5','#29A8E8'];
+  x.save();x.globalCompositeOperation='lighter';
+  const g=x.createRadialGradient(w/2,h*.42,10,w/2,h*.42,w*.62);
+  g.addColorStop(0,'rgba(255,255,255,.20)');g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let i=0;i<14;i++){const px=rnd(i)*w,py=rnd(i+30)*h,r=8+rnd(i+60)*22;
+    const b=x.createRadialGradient(px,py,0,px,py,r);
+    b.addColorStop(0,cols[i%5]+'55');b.addColorStop(1,cols[i%5]+'00');
+    x.fillStyle=b;x.beginPath();x.arc(px,py,r,0,7);x.fill();}
+  x.restore();
+  const v=x.createRadialGradient(w/2,h/2,h*.42,w/2,h/2,w*.72);
+  v.addColorStop(0,'rgba(16,14,36,0)');v.addColorStop(1,'rgba(16,14,36,.30)');
+  x.fillStyle=v;x.fillRect(0,0,w,h);
 }
 function drawThumb(x,id){
   const w=320,h=180,ink='#100E24';
@@ -7397,6 +7423,9 @@ function drawEntity(e){
   const bob=e.alive&&!e.ghost?Math.abs(Math.sin(Host.elapsed*9+e.phase))*clamp(speed/300,0,1)*5:0;
   if(e.invuln>0&&Math.floor(Host.elapsed*12)%2===0)ctx.globalAlpha=.45;
   const vr=e.r*1.28; // raio visual: herói maior na tela, física igual
+  if(!e.ghost){const gg=ctx.createRadialGradient(e.x,e.y+vr*.72,4,e.x,e.y+vr*.72,vr*1.5);
+    gg.addColorStop(0,(COLORS[e.avatar.color]||'#FF4F85')+'66');gg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(e.x,e.y+vr*.72,vr*1.5,vr*.62,0,0,7);ctx.fill();}
   drawHero(ctx,e.avatar,e.x,e.y-bob,vr*2,{
     squash:e.squash,speed,alpha:e.ghost?.55:1,
     tilt:clamp(e.vx/2600,-.24,.24)+(e.spinT>0?Host.elapsed*16%(Math.PI*2):0)});
