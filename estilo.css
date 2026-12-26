@@ -965,3 +965,40 @@ button:disabled{transform:none}
   .custom-stage{height:140px}
   #custom-preview{width:128px}
 }
+
+/* ===== Ícones gel + logo maior + tela cheia (26/12/2026) ===== */
+/* Ícones de rosto/chapéu agora são canvas EPX com gloss (gelIcon no
+   jogo.js); mesmo tamanho visual dos <img> antigos, sem borrão. */
+.custom-opts .pick canvas.gel-icon{width:46px;height:46px;display:block}
+@media (max-width:820px) and (orientation:portrait){
+  .custom-opts .pick canvas.gel-icon{width:46px;height:46px}}
+@media (max-height:500px) and (orientation:landscape){
+  .custom-opts .pick canvas.gel-icon{width:43px;height:43px}}
+/* Logo da tela inicial maior: 360px -> 470px (86vw no celular em pé),
+   altura limitada pra nunca empurrar os 3 botões pra fora da tela. */
+.logo-img{width:min(470px,86vw);max-height:36dvh}
+@media (max-height:840px){
+  .logo-img{width:min(440px,84vw);max-height:34dvh}}
+@media (max-height:660px){
+  .logo-img{width:min(400px,80vw);max-height:32dvh}}
+@media (max-height:500px) and (orientation:landscape){
+  .logo-img{width:min(330px,52vw);max-height:40dvh}
+  .menu-btns{margin-top:10px;gap:9px}
+  .menu-btns button{padding:10px 16px}}
+/* Botão de tela cheia: discreto no canto, fora do fluxo logo+3 botões */
+#m-fs{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));
+  right:calc(12px + env(safe-area-inset-right,0px));z-index:6;
+  width:48px;height:48px;border-radius:15px;cursor:pointer;
+  font-size:23px;line-height:1;color:#fff;
+  background:rgba(42,35,96,.72);border:2px solid rgba(255,255,255,.18);
+  box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#scr-menu{position:relative}
+@media (max-height:500px) and (orientation:landscape){
+  #scr-menu{padding:8px 16px}
+  .logo{margin-bottom:0}
+  .logo-img{width:min(270px,44vw);max-height:30dvh}
+  .menu-btns{margin-top:8px;gap:8px;width:min(430px,80vw)}
+  .menu-btns button{padding:9px 16px;font-size:16px}
+  .menu-btns small{font-size:13px;margin-top:1px}
+  #menu-hero{width:44px;height:44px}}
+#m-fs{min-height:48px;padding:0}

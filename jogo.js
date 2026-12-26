@@ -232,6 +232,33 @@ function drawHeroVector(ctx,av,x,y,size,o){
     drawSmooth(ctx,hi,hs,-hw/2,-r-hh*.62-hatAlt(av)*size,hw,hh);}
   ctx.restore();
 }
+/* Ícone gel das grades do PERSONALIZAR (26/12/2026): rosto/chapéu são
+   PNGs de 16-32px; como <img> esticado borrava. Agora cada ícone é um
+   canvas desenhado com o mesmo EPX nítido dos personagens + gloss gel
+   (brilho suave por cima, recortado no alfa do desenho) + sombra macia.
+   Desenha uma vez (e de novo quando a imagem chega), custo zero no frame. */
+function gelIcon(src){
+  const c=document.createElement('canvas');c.width=c.height=192;c.className='gel-icon';
+  c.setAttribute('aria-hidden','true');
+  const draw=()=>{const img=loadImg(src);
+    if(!img||!img.complete||!img.naturalWidth)return;
+    const x=c.getContext('2d');x.clearRect(0,0,192,192);
+    const box=168,k=Math.min(box/img.naturalWidth,box/img.naturalHeight);
+    const w=img.naturalWidth*k,h=img.naturalHeight*k,dx=(192-w)/2,dy=(192-h)/2;
+    x.save();x.shadowColor='rgba(5,0,20,.55)';x.shadowBlur=10;x.shadowOffsetY=6;
+    drawSmooth(x,img,src,dx,dy,w,h);x.restore();
+    x.save();x.globalCompositeOperation='source-atop';
+    const gloss=x.createRadialGradient(66,42,8,66,42,150);
+    gloss.addColorStop(0,'rgba(255,255,255,.34)');gloss.addColorStop(.55,'rgba(255,255,255,.07)');
+    gloss.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=gloss;x.fillRect(0,0,192,192);
+    const base=x.createLinearGradient(0,118,0,192);
+    base.addColorStop(0,'rgba(10,0,25,0)');base.addColorStop(1,'rgba(10,0,25,.20)');
+    x.fillStyle=base;x.fillRect(0,0,192,192);x.restore();};
+  const img=loadImg(src);
+  if(img&&img.complete&&img.naturalWidth)draw();
+  else if(img)img.addEventListener('load',draw,{once:true});
+  return c;}
 function heroCanvas(av,size){const c=document.createElement('canvas');c.width=c.height=size*4;
   const x=c.getContext('2d');x.scale(2,2);
   drawHero(x,av,size,size*1.08,size*1.15,{noShadow:true});return c;}
@@ -626,12 +653,10 @@ function buildCustomize(box,previewId,onChange){
   mk('cor','COR',COLOR_IDS.map(id=>({id})),(b,it)=>{const s=document.createElement('span');
     s.className='sw';s.style.background=COLORS[it.id];b.appendChild(s);},
     ()=>Me.avatar.color,it=>Me.avatar.color=it.id);
-  mk('rosto','ROSTO',FACES,(b,it)=>{const i=document.createElement('img');
-    i.src=it.src;i.alt='';i.loading='lazy';b.appendChild(i);},
+  mk('rosto','ROSTO',FACES,(b,it)=>{b.appendChild(gelIcon(it.src));},
     ()=>Me.avatar.face,it=>{Me.avatar.face=it.id;Me.avatar.faceSrc=it.src;});
   let refreshHatAdj=()=>{};
-  mk('chapeu','CHAPÉU',HATS,(b,it)=>{if(it.src){const i=document.createElement('img');
-      i.src=it.src;i.alt='';i.loading='lazy';b.appendChild(i);}
+  mk('chapeu','CHAPÉU',HATS,(b,it)=>{if(it.src){b.appendChild(gelIcon(it.src));}
     else b.innerHTML='<span class="none-x">∅</span>';},
     ()=>Me.avatar.hat,it=>{Me.avatar.hat=it.id;Me.avatar.hatSrc=it.src||undefined;refreshHatAdj();});
   /* Barras de ajuste do chapéu: altura (sobe/desce) e tamanho.
@@ -705,8 +730,39 @@ const MODES=[]; // preenchido na parte dos modos
     img.hidden=true;fb.hidden=false;};
   img.addEventListener('error',fallback);
   if(img.complete&&!img.naturalWidth)fallback();})();
-$('#m-host').onclick=()=>{Sound.resume();Sound.confirm();openPick(false);};
-$('#m-join').onclick=()=>{Sound.resume();Sound.click();openJoin();};
+/* ===== TELA CHEIA no celular (26/12/2026) =====
+   O navegador NÃO deixa forçar tela cheia ao abrir a página: a
+   Fullscreen API exige um gesto do usuário. Então: botão ⛶ discreto
+   no canto da tela inicial + tentativa automática no toque de
+   CRIAR SALA / ENTRAR (aparelho de toque), travando deitado onde o
+   navegador permite. iPhone/Safari não tem tela cheia de elemento:
+   lá o caminho é o PWA (manifest + metas no index) — "Adicionar à
+   Tela de Início" abre sem as barras. Fallback sempre gracioso. */
+const FS={supported:!!(document.documentElement.requestFullscreen||
+    document.documentElement.webkitRequestFullscreen),
+  get on(){return !!(document.fullscreenElement||document.webkitFullscreenElement);},
+  enter(lockLandscape){
+    const el=document.documentElement;
+    const req=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'})
+      :el.webkitRequestFullscreen?Promise.resolve(el.webkitRequestFullscreen()):null;
+    if(!req)return Promise.reject(new Error('sem fullscreen'));
+    return Promise.resolve(req).catch(()=>el.requestFullscreen&&el.requestFullscreen())
+      .then(()=>{if(lockLandscape&&screen.orientation&&screen.orientation.lock)
+        return screen.orientation.lock('landscape').catch(()=>{});});},
+  exit(){const ex=document.exitFullscreen||document.webkitExitFullscreen;
+    if(ex)ex.call(document);
+    if(screen.orientation&&screen.orientation.unlock)try{screen.orientation.unlock();}catch(e){}},
+  toggle(lockLandscape){
+    if(this.on){this.exit();return Promise.resolve(true);}
+    return this.enter(lockLandscape).then(()=>true).catch(()=>false);},
+  /* gesto de começar (criar/entrar): só em aparelho de toque, sem
+     atrapalhar quem está na TV/computador */
+  autoStart(){
+    if(this.on||!this.supported)return;
+    if(!matchMedia('(pointer:coarse)').matches)return;
+    this.enter(true).catch(()=>{});}};
+$('#m-host').onclick=()=>{Sound.resume();Sound.confirm();FS.autoStart();openPick(false);};
+$('#m-join').onclick=()=>{Sound.resume();Sound.click();FS.autoStart();openJoin();};
 $('#m-customize').onclick=()=>{Sound.resume();Sound.click();openCustomize();};
 function openCustomize(){
   show('scr-customize');
@@ -1078,9 +1134,16 @@ $('#host-quit').onclick=()=>{Sound.back();socket.emit('host:close',{});
 $('#host-sound').onclick=e=>{Sound.on=!Sound.on;e.target.textContent='SOM: '+(Sound.on?'ON':'OFF');
   if(window.Trilhas)Trilhas.aplicar();
   if(Sound.on){Sound.resume();Sound.confirm();Sound.startMusic();}};
-$('#host-fs').onclick=()=>{Sound.click();const el=document.documentElement;
-  if(document.fullscreenElement)document.exitFullscreen();
-  else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});};
+$('#host-fs').onclick=()=>{Sound.click();FS.toggle(true);};
+(function(){const b=$('#m-fs');if(!b)return;
+  const sync=()=>{b.textContent=FS.on?'✕':'⛶';
+    b.setAttribute('aria-label',FS.on?'Sair da tela cheia':'Tela cheia');};
+  b.onclick=()=>{Sound.resume();Sound.click();
+    FS.toggle(false).then(ok=>{sync();
+      if(!ok&&!FS.on)toast('Neste aparelho o navegador não deixa tela cheia por botão. '+
+        'Use Compartilhar → Adicionar à Tela de Início pra abrir sem as barras.');});};
+  document.addEventListener('fullscreenchange',()=>{sync();fitArena();});
+  document.addEventListener('webkitfullscreenchange',sync);sync();})();
 addEventListener('resize',fitArena);
 function fitArena(){
   const wrap=$('#arena-wrap');if(!wrap||!$('#scr-host').classList.contains('on'))return;
