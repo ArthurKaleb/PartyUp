@@ -5811,23 +5811,15 @@ function endRound(){
   const max=Math.max(1,...list.map(x=>x.m));
   list.forEach(({e,m})=>{e.roundPts=m<=0?10:Math.round(25+75*m/max);e.total+=e.roundPts;});
   const last=Host.qi>=Host.queue.length-1;
-  $('#res-title').textContent=mode.name.toUpperCase()+' — FIM!';
-  $('#res-sub').textContent='Jogo '+(Host.qi+1)+' de '+Host.queue.length+
-    (last?' • último jogo!':' • a seguir: '+modeById(Host.queue[Host.qi+1]).name);
-  $('#res-next').textContent=last?'VER TODOS OS HERÓIS ★':'PRÓXIMO JOGO ▶';
-  // sem ranking: vencedor em destaque em cima, os outros em festa embaixo
+  // tela do vencedor (pedido do Luciano): sem painel, só o ganhador,
+  // sem coroa, "NOME VENCEU!" em cima e o número do jogo embaixo
   const win=list[0]&&list[0].e;
-  $('#res-list').innerHTML=(win?
-    '<div class="winner-box"><div class="winner-crown">👑</div>'+
-    '<div class="winner-av"></div>'+
-    '<div class="winner-nm">'+esc(win.name)+'</div>'+
-    '<div class="winner-dt">VENCEU! '+esc(mode.detail(win))+'</div></div>':'')+
-    (list.length>1?'<div class="party-row">'+list.slice(1).map(({e})=>
-      '<div class="party-hero"><span class="av"></span>'+
-      '<span class="nm">'+esc(e.name)+'</span></div>').join('')+'</div>':'');
-  if(win)$('#res-list .winner-av').appendChild(heroCanvas(win.avatar,72));
-  $$('#res-list .party-hero').forEach((el,i)=>{
-    el.querySelector('.av').appendChild(heroCanvas(list[i+1].e.avatar,36));});
+  $('#res-title').textContent=win?(win.name+' VENCEU!'):'NINGUÉM VENCEU!';
+  $('#res-sub').textContent='Jogo '+(Host.qi+1)+' de '+Host.queue.length;
+  $('#res-detail').textContent=win?mode.detail(win):'';
+  $('#res-next').textContent=last?'VER O CAMPEÃO ★':'PRÓXIMO JOGO ▶';
+  const resAv=$('#res-av');resAv.innerHTML='';
+  if(win)resAv.appendChild(heroCanvas(win.avatar,96));
   $('#ov-results').classList.add('on');
   if(list[0]&&!list[0].e.isHost)sendTo(list[0].e.id,{k:'vib',ms:[90,50,90,50,220]});
   Sound.cheer();
@@ -5861,29 +5853,13 @@ function showFinal(){
   participants().forEach(e=>{e.bomb=false;e.ghost=false;e.alive=true;});
   const list=participants().slice().sort((a,b)=>b.total-a.total);
   const champ=list[0];
-  $('#final-sub').textContent=champ?('Campeão do Party Club: '+champ.name+' com '+champ.total+' pontos!'):'';
-  const best=k=>list.slice().sort((a,b)=>b.stats[k]-a.stats[k])[0];
-  const titleOf=(e,i)=>{
-    if(i===0)return '★ LENDA DO PARTY CLUB ★';
-    if(e===best('hits')&&e.stats.hits>2)return 'REI DO EMPURRÃO';
-    if(e===best('tomatoHits')&&e.stats.tomatoHits>0)return 'TOMATEIRO OFICIAL';
-    if(e===best('stars')&&e.stats.stars>2)return 'ESTRELA DA FESTA';
-    if(e===best('kos')&&e.stats.kos>0)return 'CAÇADOR DE KOs';
-    if(e===best('falls')&&e.stats.falls>1)return 'VOADOR PROFISSIONAL';
-    return pick(['LENDA DA ARENA','HERÓI DO POVO','QUASE LÁ!','ESPÍRITO DA FESTA','SOBREVIVENTE']);};
-  // sem ranking: campeão em cima, os outros heróis em festa embaixo
-  $('#final-grid').innerHTML=(champ?
-    '<div class="winner-box champ-box"><div class="winner-crown">🏆</div>'+
-    '<div class="winner-av"></div>'+
-    '<div class="winner-nm">'+esc(champ.name)+'</div>'+
-    '<div class="winner-dt">★ CAMPEÃO DO PARTY CLUB ★</div></div>':'')+
-    (list.length>1?'<div class="party-row">'+list.slice(1).map((e,i)=>
-      '<div class="party-hero"><span class="av"></span>'+
-      '<span class="nm">'+esc(e.name)+'</span>'+
-      '<span class="title">'+titleOf(e,i+1)+'</span></div>').join('')+'</div>':'');
-  if(champ)$('#final-grid .winner-av').appendChild(heroCanvas(champ.avatar,80));
-  $$('#final-grid .party-hero').forEach((el,i)=>{
-    el.querySelector('.av').appendChild(heroCanvas(list[i+1].avatar,40));});
+  // final no mesmo espírito: só o campeão, sem painel nem troféu na cabeça
+  $('#final-title').textContent=champ?(champ.name+' VENCEU A FESTA!'):'FIM DA FESTA!';
+  $('#final-sub').textContent='Festa com '+Host.queue.length+
+    (Host.queue.length===1?' jogo':' jogos');
+  $('#final-detail').textContent=champ?(champ.total+' pontos na festa'):'';
+  const finAv=$('#final-av');finAv.innerHTML='';
+  if(champ)finAv.appendChild(heroCanvas(champ.avatar,96));
   $('#ov-results').classList.remove('on');
   $('#ov-final').classList.add('on');
   Sound.fanfare();setTimeout(()=>Sound.cheer(),500);
@@ -5968,6 +5944,8 @@ function drawLobbyDecor(){
 }
 function drawArena(){
   const ctx=actx;ctx.save();
+  // tela do vencedor: só o cenário atrás, sem personagens nem HUD
+  const winnerScreen=Host.phase==='results'||Host.phase==='final';
   if(Host.shake>0)ctx.translate(rand(-Host.shake,Host.shake),rand(-Host.shake,Host.shake));
   if(Host.phase==='lobby'||!Host.mode){
     drawFloor('#1D1845','#282161');drawLobbyDecor();drawWalls('#FF4F85');
@@ -5980,15 +5958,17 @@ function drawArena(){
     Host.mode.draw();
   }
   // projéteis
-  for(const p of Host.projectiles){
+  if(!winnerScreen)for(const p of Host.projectiles){
     ctx.beginPath();ctx.arc(p.x,p.y,13,0,7);ctx.fillStyle='#ff4757';ctx.fill();
     ctx.lineWidth=4;ctx.strokeStyle='#100E24';ctx.stroke();
     ctx.fillStyle='#2ed573';ctx.fillRect(p.x-3,p.y-17,7,7);}
   // heróis (fantasmas atrás)
-  const list=participants().slice().sort((a,b)=>(a.ghost?0:1)-(b.ghost?0:1)||a.y-b.y);
-  layoutLabels(list);
-  for(const e of list)drawEntity(e);
-  drawZombieFog();
+  if(!winnerScreen){
+    const list=participants().slice().sort((a,b)=>(a.ghost?0:1)-(b.ghost?0:1)||a.y-b.y);
+    layoutLabels(list);
+    for(const e of list)drawEntity(e);
+    drawZombieFog();
+  }
   // partículas
   for(const p of Host.particles){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
     ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.col;
@@ -5996,15 +5976,15 @@ function drawArena(){
   ctx.globalAlpha=1;
   // textos flutuantes
   ctx.textAlign='center';
-  for(const f of Host.floaters){ctx.globalAlpha=1-f.t/1.25;
+  if(!winnerScreen)for(const f of Host.floaters){ctx.globalAlpha=1-f.t/1.25;
     ctx.font='19px "Fredoka"';
     ctx.fillStyle='#100E24';ctx.fillText(f.txt,f.x+3,f.y+3);
     ctx.fillStyle=f.col;ctx.fillText(f.txt+(f.n>1?' ×'+f.n:''),f.x,f.y);}
   ctx.globalAlpha=1;
-  drawExtras();
-  if(Host.mode&&(Host.phase==='play'||Host.phase==='intro'||Host.phase==='results'))drawHUD();
+  if(!winnerScreen)drawExtras();
+  if(Host.mode&&(Host.phase==='play'||Host.phase==='intro'))drawHUD();
   if(Host.phase==='intro')drawIntro();
-  if(Host.banner)drawBanner();
+  if(Host.banner&&!winnerScreen)drawBanner();
   ctx.restore();
 }
 function labelBig(){return Host.phase!=='play'||

@@ -711,3 +711,38 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
 .party-hero .title{font-family:'Fredoka',monospace;font-size:9px;line-height:1.5;color:var(--turq)}
 .ov-card h2,.ov-card .sub{overflow-wrap:anywhere}
 #final-grid{display:block}
+
+/* tela do vencedor limpa (pedido do Luciano, 26/12/2026): sem painel
+   atrás, só o ganhador grande e centralizado, sem coroa */
+.overlay.winner-ov{background:transparent;padding:12px}
+.winner-stage{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;max-height:100%;
+  animation:heroPop .5s both}
+.winner-title{font-family:'Fredoka',sans-serif;font-weight:700;
+  font-size:clamp(40px,8.5vw,84px);line-height:1.05;color:#FFCA45;
+  margin:0;text-shadow:0 4px 0 #100E24,0 10px 34px rgba(255,159,69,.45);
+  overflow-wrap:anywhere;max-width:96vw}
+.winner-sub{font-size:clamp(20px,3vw,30px);font-weight:800;color:#fff;
+  margin-top:6px;text-shadow:0 3px 0 #100E24,0 6px 22px rgba(0,0,0,.55)}
+.winner-hero{position:relative;display:flex;align-items:center;
+  justify-content:center;margin:6px 0 2px}
+.winner-glow{position:absolute;width:min(56vh,520px);height:min(56vh,520px);
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,202,69,.42) 0%,
+    rgba(255,79,133,.20) 42%,rgba(255,79,133,0) 70%)}
+.winner-stage .winner-av{position:relative}
+.winner-stage .winner-av canvas{width:min(40vh,330px);height:min(40vh,330px);
+  image-rendering:pixelated;
+  filter:drop-shadow(0 18px 22px rgba(0,0,0,.45))}
+.winner-stage .winner-dt{font-size:clamp(19px,2.6vw,26px);font-weight:800;
+  color:var(--turq);text-shadow:0 3px 0 #100E24,0 6px 20px rgba(0,0,0,.55);
+  min-height:1.2em}
+.winner-stage .ov-btns{margin-top:18px}
+.winner-stage .ov-btns button{font-size:18px;padding:18px 30px;
+  box-shadow:0 12px 28px rgba(0,0,0,.45)}
+@media (max-height:560px){
+  .winner-stage .winner-av canvas{width:min(32vh,240px);height:min(32vh,240px)}
+  .winner-title{font-size:clamp(30px,7vw,52px)}
+  .winner-stage .ov-btns{margin-top:10px}
+  .winner-stage .ov-btns button{padding:13px 22px;font-size:15px}
+}
