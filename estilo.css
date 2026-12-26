@@ -761,3 +761,109 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
   .winner-stage .ov-btns{margin-top:10px}
   .winner-stage .ov-btns button{padding:13px 22px;font-size:15px}
 }
+
+/* ============ SQUASH & STRETCH (26/12/2026) ============
+   Só transform/opacity (compositor): nada de layout/paint por frame.
+   Apertar = achata rápido; soltar = volta com overshoot elástico.
+   Curvas: --pop (easeOutBack) e --jelly (overshoot maior). */
+:root{--pop:cubic-bezier(.34,1.65,.44,1);--jelly:cubic-bezier(.3,2.1,.4,1);
+  --press:cubic-bezier(.5,0,.7,.4)}
+button{transition:transform .42s var(--jelly)}
+@media (hover:hover){button:hover{transform:translateY(-2px) scale(1.015,1.03)}}
+button:active{transform:translateY(3px) scale(1.04,.9);
+  transition-duration:.07s;transition-timing-function:var(--press)}
+button:disabled{transform:none}
+.game-card{transition:transform .45s var(--jelly);
+  animation:cardPop .55s var(--pop) both}
+#pick-grid .game-card:nth-child(2){animation-delay:45ms}
+#pick-grid .game-card:nth-child(3){animation-delay:90ms}
+#pick-grid .game-card:nth-child(4){animation-delay:135ms}
+#pick-grid .game-card:nth-child(5){animation-delay:180ms}
+#pick-grid .game-card:nth-child(6){animation-delay:225ms}
+#pick-grid .game-card:nth-child(7){animation-delay:270ms}
+@keyframes cardPop{0%{opacity:0;transform:translateY(34px) scale(.82,1.1)}
+  55%{opacity:1;transform:translateY(-6px) scale(1.03,.96)}
+  78%{transform:translateY(2px) scale(.99,1.015)}
+  100%{opacity:1}}
+@media (hover:hover){.game-card:hover{transform:translateY(-5px) scale(1.02,1.03)}}
+.game-card:active{transform:translateY(2px) scale(1.03,.94);
+  transition-duration:.07s;transition-timing-function:var(--press)}
+.game-card.sel{transform:translateY(-3px) scale(1.015,1.02)}
+.game-card.sel .badge{display:flex;animation:badgePop .5s var(--jelly) both}
+@keyframes badgePop{0%{transform:scale(.2,.2) rotate(-40deg)}
+  60%{transform:scale(1.25,.82) rotate(8deg)}
+  100%{transform:scale(1,1) rotate(0)}}
+.sum-chip{animation:chipPop .45s var(--jelly) both}
+@keyframes chipPop{0%{opacity:0;transform:scale(.5,1.25)}
+  60%{opacity:1;transform:scale(1.08,.9)}100%{opacity:1}}
+.scr.on{animation:scrPop .45s var(--pop)}
+@keyframes scrPop{0%{opacity:0;transform:translateY(18px) scale(.985,1.012)}
+  100%{opacity:1}}
+.logo-img{animation:logoJelly 2.4s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes logoJelly{0%,100%{transform:translateY(0) scale(1,1) rotate(-.5deg)}
+  30%{transform:translateY(-9px) scale(.985,1.035) rotate(.5deg)}
+  55%{transform:translateY(1px) scale(1.025,.965) rotate(0)}
+  75%{transform:translateY(-3px) scale(.995,1.012) rotate(-.3deg)}}
+.menu-btns button{animation:btnIn .55s var(--pop) both}
+.menu-btns button:nth-child(2){animation-delay:70ms}
+.menu-btns button:nth-child(3){animation-delay:140ms}
+@keyframes btnIn{0%{opacity:0;transform:translateY(26px) scale(.9,1.08)}
+  60%{opacity:1;transform:translateY(-4px) scale(1.02,.97)}
+  100%{opacity:1}}
+#toast{transition:transform .5s var(--jelly),visibility .5s}
+#toast.on{transform:translateX(-50%) translateY(0) scale(1,1)}
+.custom-tab{transition:transform .42s var(--jelly),background .18s ease,color .18s ease}
+.custom-tab.on{animation:tabPop .5s var(--jelly)}
+@keyframes tabPop{0%{transform:scale(.92,1.1)}55%{transform:scale(1.05,.94)}
+  100%{transform:scale(1,1)}}
+.custom-panel.on{animation:tabIn .38s var(--pop)}
+@keyframes tabIn{0%{opacity:0;transform:translateY(14px) scale(.99,1.02)}
+  100%{opacity:1}}
+.custom-opts .pick{transition:transform .42s var(--jelly)}
+.custom-opts .pick.sel{animation:pickPop .5s var(--jelly)}
+@keyframes pickPop{0%{transform:scale(.8,1.18)}55%{transform:scale(1.1,.9)}
+  100%{transform:scale(1,1)}}
+.hat-bar input[type=range]::-webkit-slider-thumb{
+  transition:transform .35s var(--jelly)}
+.hat-bar input[type=range]:active::-webkit-slider-thumb{transform:scale(1.22,.86)}
+.hat-bar input[type=range]::-moz-range-thumb{transition:transform .35s var(--jelly)}
+.hat-bar input[type=range]:active::-moz-range-thumb{transform:scale(1.22,.86)}
+.queue-item{animation:queuePop .5s var(--pop) both;transform-origin:0 50%}
+@keyframes queuePop{0%{opacity:0;transform:translateX(-30px) scale(.9,1.12)}
+  60%{opacity:1;transform:translateX(4px) scale(1.02,.96)}
+  100%{opacity:1}}
+#qr-img{animation:qrPop .6s var(--jelly) both}
+@keyframes qrPop{0%{opacity:0;transform:scale(.6,1.2) rotate(-4deg)}
+  60%{opacity:1;transform:scale(1.06,.94) rotate(1.5deg)}
+  100%{opacity:1}}
+#dash-btn,#host-dash{transition:transform .45s var(--jelly)}
+#dash-btn:active{transform:translateY(5px) scale(1.1,.86);
+  transition-duration:.07s;transition-timing-function:var(--press)}
+#host-dash:active{transform:translateY(4px) scale(1.09,.88);
+  transition-duration:.07s;transition-timing-function:var(--press)}
+#emote-row button{transition:transform .42s var(--jelly)}
+#joy-knob{will-change:transform}
+.winner-stage{animation:winnerIn .65s var(--pop) both}
+@keyframes winnerIn{0%{opacity:0;transform:translateY(46px) scale(.86,1.12)}
+  55%{opacity:1;transform:translateY(-8px) scale(1.02,.97)}
+  100%{opacity:1}}
+.winner-title{animation:titlePop .7s var(--jelly) .08s both}
+@keyframes titlePop{0%{opacity:0;transform:scale(.4,1.5) rotate(-3deg)}
+  55%{opacity:1;transform:scale(1.08,.9) rotate(1deg)}
+  100%{opacity:1;transform:scale(1,1) rotate(0)}}
+.winner-stage .winner-av{animation:winnerHop 1.15s ease-in-out .55s infinite;
+  transform-origin:50% 94%}
+@keyframes winnerHop{0%,100%{transform:translateY(0) scale(1.045,.945)}
+  32%{transform:translateY(-15px) scale(.96,1.05)}
+  55%{transform:translateY(0) scale(1.06,.93)}
+  72%{transform:translateY(-9px) scale(.98,1.03)}
+  86%{transform:translateY(0) scale(1.02,.975)}}
+.winner-stage .ov-btns button{animation:btnIn .55s var(--pop) .3s both}
+.winner-stage .ov-btns button:nth-child(2){animation-delay:.4s}
+.ov-card{animation:winnerIn .55s var(--pop) both}
+.rank-row{animation:queuePop .5s var(--pop) both}
+.hero-card{animation:cardPop .55s var(--pop) both}
+#pad-banner .bt{display:inline-block;animation:bannerPop .5s var(--jelly)}
+@keyframes bannerPop{0%{transform:scale(.5,1.4)}60%{transform:scale(1.09,.9)}
+  100%{transform:scale(1,1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
