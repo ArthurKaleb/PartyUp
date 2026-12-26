@@ -4434,7 +4434,7 @@ function togglePick(id){
   else{Host.selected.push(id);Sound.select();}
   pickShortcut=null;syncPickUI();
 }
-$$('.pick-shortcuts button').forEach(b=>{b.onclick=()=>{
+$$('.pick-shortcuts button,#pick-clear').forEach(b=>{b.onclick=()=>{
   const k=b.dataset.short,ids=MODES.map(m=>m.id);
   if(k==='completa')Host.selected=ids;
   else if(k==='rapida')Host.selected=ids.sort(()=>Math.random()-.5).slice(0,4);
@@ -4461,7 +4461,7 @@ function syncPickUI(){
     card.classList.toggle('sel',i>=0);
     card.setAttribute('aria-pressed',i>=0?'true':'false');
   });
-  $$('.pick-shortcuts button').forEach(b=>
+  $$('.pick-shortcuts button,#pick-clear').forEach(b=>
     b.classList.toggle('sel',b.dataset.short===pickShortcut));
   const n=Host.selected.length,btn=$('#pick-confirm');
   btn.disabled=n===0;
