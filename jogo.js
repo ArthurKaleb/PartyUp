@@ -5816,7 +5816,6 @@ function endRound(){
   const win=list[0]&&list[0].e;
   $('#res-title').textContent=win?(win.name+' VENCEU!'):'NINGUÉM VENCEU!';
   $('#res-sub').textContent='Jogo '+(Host.qi+1)+' de '+Host.queue.length;
-  $('#res-detail').textContent=win?mode.detail(win):'';
   $('#res-next').textContent=last?'VER O CAMPEÃO ★':'PRÓXIMO JOGO ▶';
   const resAv=$('#res-av');resAv.innerHTML='';
   if(win)resAv.appendChild(heroCanvas(win.avatar,96));
@@ -5857,7 +5856,6 @@ function showFinal(){
   $('#final-title').textContent=champ?(champ.name+' VENCEU A FESTA!'):'FIM DA FESTA!';
   $('#final-sub').textContent='Festa com '+Host.queue.length+
     (Host.queue.length===1?' jogo':' jogos');
-  $('#final-detail').textContent=champ?(champ.total+' pontos na festa'):'';
   const finAv=$('#final-av');finAv.innerHTML='';
   if(champ)finAv.appendChild(heroCanvas(champ.avatar,96));
   $('#ov-results').classList.remove('on');
