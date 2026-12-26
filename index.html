@@ -581,7 +581,7 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
 <!-- MENU -->
 <section class="scr" id="scr-menu">
   <div class="logo" aria-label="Party Club">
-    <img class="logo-img" id="logo-img" src="assets/logo.png" alt="PARTY CLUB">
+    <img class="logo-img" id="logo-img" src="assets/logo%20party%20club.png" alt="PARTY CLUB">
     <div class="logo-fallback" id="logo-fallback" hidden>
       <div class="l1">PARTY</div>
       <div class="l2">CLUB<span class="bang">!</span></div>
@@ -4594,11 +4594,11 @@ function animatePreview(id){cancelAnimationFrame(previewAnim);
 
 /* ================= MENU ================= */
 const MODES=[]; // preenchido na parte dos modos
-/* logo de assets/logo.png; se o arquivo não existir, mostra a desenhada */
+/* logo de assets/logo party club.png (arquivo do Luciano); se o arquivo não existir, mostra a desenhada */
 (function(){const img=$('#logo-img'),fb=$('#logo-fallback');if(!img||!fb)return;
   let step=0;
   const fallback=()=>{step++;
-    if(step===1){img.src='logo%20party%20club.png';return;}
+    if(step===1){img.src='assets/logo.png';return;}
     img.hidden=true;fb.hidden=false;};
   img.addEventListener('error',fallback);
   if(img.complete&&!img.naturalWidth)fallback();})();
