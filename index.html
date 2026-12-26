@@ -528,6 +528,51 @@ label.lab{color:#0B4F7C}
 .game-card.sel{box-shadow:0 16px 34px rgba(255,202,69,.4),0 0 26px rgba(255,202,69,.55)}
 
 .game-card .capa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+
+/* ============ DARK GLOW (25/12/2026): escuro, saturado e com glow
+   MACIO cinematográfico — luz difusa como nas capas, NÃO neon de letreiro.
+   Sem contorno fino brilhante, sem text-shadow duro: só halo largo,
+   sombra colorida difusa e gradiente de luz. ============ */
+body{background:#0D0A24}
+.pick-title h2,.custom-title h2,.join-wrap h2,.ov-card h2{color:#fff;
+  text-shadow:0 6px 34px rgba(255,79,133,.45),0 2px 12px rgba(119,87,245,.40),0 3px 0 rgba(0,0,0,.4)}
+.pick-title p,#pick-summary{color:#D8D2FF}
+#pick-summary b{color:var(--lime);text-shadow:0 4px 18px rgba(255,202,69,.5)}
+.sum-chip{background:rgba(38,33,84,.95);color:#fff;border:1.5px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 26px rgba(0,0,0,.45),0 6px 30px rgba(119,87,245,.28)}
+label.lab{color:var(--turq)}
+.check-row{color:#fff}
+.logo{position:relative}
+.logo::before{content:'';position:absolute;left:50%;top:52%;width:min(860px,98vw);aspect-ratio:2.1;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:-1;filter:blur(6px);
+  background:radial-gradient(ellipse at center,rgba(255,79,133,.34) 0%,rgba(119,87,245,.24) 48%,transparent 72%)}
+.logo-img{filter:drop-shadow(0 18px 42px rgba(255,79,133,.38)) drop-shadow(0 12px 24px rgba(0,0,0,.6))}
+.btn-pink{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35),0 18px 44px rgba(255,79,133,.38),0 10px 24px rgba(0,0,0,.45)}
+.btn-turq{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.4),0 18px 44px rgba(66,221,176,.32),0 10px 24px rgba(0,0,0,.45)}
+.btn-lime{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.45),0 18px 44px rgba(255,202,69,.32),0 10px 24px rgba(0,0,0,.45)}
+.btn-orange{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.4),0 18px 44px rgba(255,159,69,.32),0 10px 24px rgba(0,0,0,.45)}
+.btn-violet{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35),0 18px 44px rgba(119,87,245,.40),0 10px 24px rgba(0,0,0,.45)}
+.menu-btns button{filter:saturate(1.12)}
+.game-card{border:2px solid rgba(255,255,255,.10);
+  box-shadow:0 14px 32px rgba(0,0,0,.5),0 12px 44px var(--acc,rgba(119,87,245,.30))}
+.game-card .ginfo{background:linear-gradient(180deg,#2A2360,#1E1A48)}
+.game-card .capa{filter:saturate(1.15) contrast(1.04)}
+.game-card.sel{outline:4px solid var(--lime);
+  box-shadow:0 18px 40px rgba(0,0,0,.5),0 14px 54px rgba(255,202,69,.48)}
+.card,#lobby-panel,#bots-row{border-color:rgba(255,255,255,.12);
+  box-shadow:0 18px 40px rgba(0,0,0,.5),0 12px 48px rgba(119,87,245,.24)}
+#room-code{text-shadow:0 6px 30px rgba(255,202,69,.55),0 3px 0 rgba(0,0,0,.45)}
+#start-btn{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35),0 20px 48px rgba(255,79,133,.42),0 12px 26px rgba(0,0,0,.45)}
+#host-bar{border-bottom:2px solid rgba(255,255,255,.10);box-shadow:0 14px 40px rgba(119,87,245,.22)}
+input[type=text]{background:#14102E;color:#fff;box-shadow:0 12px 34px rgba(119,87,245,.30)}
+input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 14px 40px rgba(255,79,133,.34)}
+.rank-row{border-color:rgba(255,255,255,.10);box-shadow:0 10px 26px rgba(0,0,0,.42),0 8px 36px rgba(119,87,245,.20)}
+.rank-row.first{box-shadow:0 18px 42px rgba(255,79,133,.42),0 12px 48px rgba(255,122,89,.30)}
+.hero-card{border-color:rgba(255,255,255,.10);box-shadow:0 12px 30px rgba(0,0,0,.45),0 10px 40px rgba(119,87,245,.22)}
+#dash-btn{box-shadow:inset 0 -7px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35),0 20px 48px rgba(255,79,133,.40),0 14px 30px rgba(0,0,0,.45)}
+#joy-knob{box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 14px 36px rgba(66,221,176,.38)}
+#pad-banner .bt{text-shadow:0 6px 28px rgba(255,202,69,.5),0 3px 0 rgba(16,14,36,.55)}
+#emote-row button{border:1.5px solid rgba(255,255,255,.16);box-shadow:0 10px 28px rgba(119,87,245,.28)}
 </style>
 </head>
 <body>
@@ -4408,16 +4453,17 @@ document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
     }
     x.globalAlpha=1;
     const vg=x.createLinearGradient(0,0,0,H);
-    vg.addColorStop(0,'rgba(255,255,255,.10)');vg.addColorStop(1,'rgba(0,60,140,.28)');
+    vg.addColorStop(0,'rgba(119,87,245,.14)');vg.addColorStop(1,'rgba(5,2,20,.55)');
     x.fillStyle=vg;x.fillRect(0,0,W,H);
   }
   function fundoEscuro(t){
     const g=x.createLinearGradient(0,0,W,H);
-    g.addColorStop(0,'#29B6F6');g.addColorStop(.55,'#039BE5');g.addColorStop(1,'#0277BD');
+    g.addColorStop(0,'#241B52');g.addColorStop(.55,'#171233');g.addColorStop(1,'#0D0A24');
     x.fillStyle=g;x.fillRect(0,0,W,H);
-    facetas(['#1E9BE0','#1783C8'],1,t);
-    const glow=x.createRadialGradient(W/2,H*.3,10,W/2,H*.3,Math.min(W,H)*.8);
-    glow.addColorStop(0,'rgba(255,255,255,.34)');glow.addColorStop(1,'rgba(255,255,255,0)');
+    facetas(['#241B52','#1B1740'],1,t);
+    const glow=x.createRadialGradient(W/2,H*.3,10,W/2,H*.3,Math.min(W,H)*.85);
+    glow.addColorStop(0,'rgba(255,79,133,.20)');glow.addColorStop(.5,'rgba(119,87,245,.14)');
+    glow.addColorStop(1,'rgba(119,87,245,0)');
     x.fillStyle=glow;x.fillRect(0,0,W,H);
     parts.forEach(p=>{p.y+=p.v/60;if(p.y>1.02){p.y=-.02;p.x=Math.random();}
       p.r+=p.vr;const px=p.x*W+Math.sin(t/900+p.ph)*16,py=p.y*H;
@@ -4442,12 +4488,23 @@ document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
     x.lineTo(W,H);x.closePath();x.fill();
   }
   function fundoClaro(t){
-    // tela inicial: só o padrão de losangos azuis, animado infinitamente
-    // (sem balões, sem mar/colinas embaixo, sem confete — pedido do Luciano)
+    // tela inicial: padrão de losangos escuros animado + glow neon
+    // (sem balões, sem mar, sem confete — pedido do Luciano)
     const g=x.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#4FC3F7');g.addColorStop(.55,'#29B6F6');g.addColorStop(1,'#039BE5');
+    g.addColorStop(0,'#2A1E63');g.addColorStop(.55,'#1B1740');g.addColorStop(1,'#0D0A24');
     x.fillStyle=g;x.fillRect(0,0,W,H);
-    facetas(['#29A8E8','#1B8FD6'],1,t);
+    facetas(['#2A2060','#1E1848'],1,t);
+    const cx=W/2,cy=H*.36;
+    const glow=x.createRadialGradient(cx,cy,10,cx,cy,Math.min(W,H)*.8);
+    glow.addColorStop(0,'rgba(255,79,133,.26)');glow.addColorStop(.5,'rgba(119,87,245,.16)');
+    glow.addColorStop(1,'rgba(119,87,245,0)');
+    x.fillStyle=glow;x.fillRect(0,0,W,H);
+    // faíscas neon discretas
+    for(let i=0;i<46;i++){const px=(i*197)%W,py=(i*263)%H;
+      const a=.18+.5*Math.abs(Math.sin(t/1000+i*1.7));
+      x.fillStyle=cols[i%cols.length];x.globalAlpha=a;
+      const sz=2+(i%3);x.fillRect(px,py,sz,sz);}
+    x.globalAlpha=1;
   }
   (function loop(t){requestAnimationFrame(loop);
     if(document.hidden)return;
