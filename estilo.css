@@ -57,7 +57,7 @@ label.lab{line-height:1.7;display:block;font-family:'Fredoka',monospace;font-siz
 .menu-btns small{display:block;font-family:'Nunito',monospace;font-size:20px;opacity:.85;margin-top:4px;letter-spacing:0}
 #m-customize{display:flex;align-items:center;gap:14px;text-align:left;font-size:13px}
 @media (max-width:520px){#m-customize{font-size:10px;gap:10px}#menu-hero{width:52px;height:52px}}
-#menu-hero{width:64px;height:64px;flex:none;margin:-8px 0 -8px -4px;image-rendering:pixelated}
+#menu-hero{width:64px;height:64px;flex:none;margin:-8px 0 -8px -4px;}
 #m-customize .mc-txt{flex:1;min-width:0}
 @media (max-height:980px){
   .logo-img{width:min(360px,68vw)}
@@ -102,7 +102,7 @@ label.lab{line-height:1.7;display:block;font-family:'Fredoka',monospace;font-siz
   background:var(--panel);min-height:0;animation:cardIn .38s both}
 @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.95)}}
 .game-card .thumb{position:relative;flex:none;aspect-ratio:16/9;min-height:0;width:100%;display:block}
-.game-card canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.game-card canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
 .game-card:not(.sel) canvas{filter:saturate(.96) brightness(.97)}
 .game-card .ginfo{display:block;padding:9px 12px 11px;border-top:5px solid var(--acc,var(--pink));background:var(--panel)}
 .game-card .gname{display:block;font-family:'Fredoka',monospace;font-size:clamp(10px,1.25vw,14px);
@@ -171,7 +171,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
 .custom-grid{display:grid;grid-template-columns:330px 1fr;gap:22px;margin-top:20px;align-items:start}
 .custom-stage{position:sticky;top:0;text-align:center;padding:16px 14px 12px;
   background:linear-gradient(180deg,var(--panel2),var(--panel))}
-#custom-preview{display:block;width:min(240px,72vw);height:auto;margin:0 auto;image-rendering:pixelated}
+#custom-preview{display:block;width:min(240px,72vw);height:auto;margin:0 auto;}
 .custom-floor{height:18px;margin:2px -14px -12px;border-top:4px solid var(--ink);
   background:repeating-conic-gradient(var(--pink) 0% 25%,var(--violet) 0% 50%) 0 0/36px 36px;opacity:.85}
 .custom-opts{padding:4px 20px 20px}
@@ -195,11 +195,11 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
 #scr-join{padding:22px 16px 40px}
 .join-wrap{width:min(480px,94vw)}
 .join-wrap h2{font-size:clamp(16px,4.6vw,22px);text-align:center;color:var(--lime);text-shadow:3px 3px 0 var(--ink);line-height:1.7;margin:6px 0 4px}
-#hero-preview{display:block;width:150px;height:auto;margin:6px auto 0;image-rendering:pixelated}
+#hero-preview{display:block;width:150px;height:auto;margin:6px auto 0;}
 .join-ready{font-size:23px;color:var(--turq);text-align:center;line-height:1.2;margin-top:2px}
 .pick-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .pick{width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--panel2);box-shadow:4px 4px 0 var(--ink)}
-.pick img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.pick img{width:40px;height:40px;object-fit:contain;pointer-events:none}
 .pick.sel{outline:4px solid var(--lime);outline-offset:-4px;background:var(--violet)}
 .pick .sw{width:32px;height:32px;border:3px solid var(--ink);pointer-events:none}
 .pick .none-x{font-size:26px;pointer-events:none}
@@ -211,7 +211,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
 #scr-pad{padding:0;overflow:hidden;touch-action:none}
 #pad-top{width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(18,3,31,.72);
   border-bottom:4px solid var(--ink);z-index:3}
-#pad-hero{width:46px;height:46px;image-rendering:pixelated}
+#pad-hero{width:46px;height:46px;}
 #pad-name{font-family:'Fredoka',monospace;font-size:12px}
 #pad-status{font-size:22px;color:var(--turq);line-height:1}
 #pad-score{margin-left:auto;text-align:right}
@@ -257,7 +257,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
 #room-code{font-family:'Fredoka',monospace;font-size:30px;color:var(--lime);text-shadow:3px 3px 0 var(--ink);
   letter-spacing:2px;text-align:center;margin:6px 0}
 #qr-img{display:block;width:168px;height:168px;margin:10px auto;background:#fff;border:5px solid var(--ink);
-  box-shadow:var(--shadow);image-rendering:pixelated}
+  box-shadow:var(--shadow);}
 .join-how{font-size:22px;line-height:1.25;text-align:center;color:var(--cream)}
 .join-how b{color:var(--turq)}
 #queue-list{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}
@@ -276,7 +276,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
 #start-btn{font-size:16px;padding:18px 26px}
 #lobby-count{font-size:23px;text-align:center;margin-top:10px;color:var(--turq)}
 #arena-wrap{flex:1;position:relative;min-width:0;display:flex;align-items:center;justify-content:center;background:transparent}
-#arena{display:block;image-rendering:pixelated}
+#arena{display:block;}
 #host-touch{position:absolute;inset:0;z-index:6;display:none;touch-action:none;pointer-events:none}
 #host-touch.on{display:block}
 #host-touch .hz{position:absolute;left:0;top:0;bottom:0;width:55%;pointer-events:auto;touch-action:none}
@@ -294,7 +294,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
 .rank-row{display:flex;align-items:center;gap:12px;background:var(--panel2);border:4px solid var(--ink);
   box-shadow:5px 5px 0 var(--ink);padding:3px 14px 3px 8px;text-align:left;animation:rankIn .4s both}
 @keyframes rankIn{from{opacity:0;transform:translateX(-26px)}}
-.rank-row canvas{width:44px;height:44px;image-rendering:pixelated;flex:none}
+.rank-row canvas{width:44px;height:44px;flex:none}
 .rank-row .pos{font-family:'Fredoka',monospace;font-size:15px;width:44px;text-align:center;flex:none}
 .rank-row .nm{font-size:24px;line-height:1.05;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank-row .dt{font-size:21px;color:var(--turq);flex:none}
@@ -310,7 +310,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
 .hero-card .title{font-family:'Fredoka',monospace;font-size:9px;line-height:1.6;color:var(--turq);min-height:28px}
 .hero-card.champ .title{color:#ffe3f0}
 .hero-card .stats{font-size:18px;line-height:1.15;opacity:.92}
-.hero-card canvas{width:76px;height:76px;image-rendering:pixelated}
+.hero-card canvas{width:76px;height:76px;}
 .hero-card .pos{font-family:'Fredoka',monospace;font-size:12px;color:var(--turq)}
 .hero-card .nm{font-size:24px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hero-card .pts{font-family:'Fredoka',monospace;font-size:13px;color:var(--lime)}
@@ -698,14 +698,14 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
 /* vencedor em destaque, sem ranking (26/12/2026) */
 .winner-box{text-align:center;padding:6px 0 2px;animation:heroPop .5s both}
 .winner-crown{font-size:44px;line-height:1;filter:drop-shadow(0 4px 10px rgba(255,202,69,.55))}
-.winner-av canvas{width:150px;height:150px;image-rendering:pixelated}
+.winner-av canvas{width:150px;height:150px;}
 .champ-box .winner-av canvas{width:170px;height:170px}
 .winner-nm{font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(30px,6vw,46px);
   color:#FFCA45;text-shadow:3px 3px 0 #100E24;line-height:1.1;overflow-wrap:anywhere}
 .winner-dt{font-size:23px;color:var(--turq);margin-top:2px;overflow-wrap:anywhere}
 .party-row{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:14px}
 .party-hero{display:flex;flex-direction:column;align-items:center;gap:2px;animation:heroPop .45s both}
-.party-hero canvas{width:74px;height:74px;image-rendering:pixelated}
+.party-hero canvas{width:74px;height:74px;}
 .party-hero .nm{font-size:21px;line-height:1.1;max-width:130px;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
 .party-hero .title{font-family:'Fredoka',monospace;font-size:9px;line-height:1.5;color:var(--turq)}
@@ -732,7 +732,7 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
     rgba(255,79,133,.20) 42%,rgba(255,79,133,0) 70%)}
 .winner-stage .winner-av{position:relative}
 .winner-stage .winner-av canvas{width:min(40vh,330px);height:min(40vh,330px);
-  image-rendering:pixelated;
+  
   filter:drop-shadow(0 18px 22px rgba(0,0,0,.45))}
 .winner-stage .winner-dt{font-size:clamp(19px,2.6vw,26px);font-weight:800;
   color:var(--turq);text-shadow:0 3px 0 #100E24,0 6px 20px rgba(0,0,0,.55);
