@@ -867,3 +867,101 @@ button:disabled{transform:none}
 @keyframes bannerPop{0%{transform:scale(.5,1.4)}60%{transform:scale(1.09,.9)}
   100%{transform:scale(1,1)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== PERSONALIZAR NO CELULAR (26/12/2026, foto do Luciano) =====
+   Sem caixa/fundo atrás do herói: ele flutua menor sobre o fundo da tela.
+   Celular em pé primeiro: topo compacto, grade rolável no meio e
+   SURPREENDA-ME / PRONTO sempre visíveis embaixo. */
+#scr-customize{overflow:hidden;padding:14px 18px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.custom-wrap{width:min(1060px,100%);height:100%;margin:0 auto;display:flex;flex-direction:column;min-height:0}
+.custom-head{flex:none;gap:14px}
+#custom-back{min-height:48px;padding:10px 16px}
+.custom-title h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05}
+.custom-title p{font-size:18px;margin-top:2px}
+.custom-grid{flex:1;min-height:0;grid-template-columns:280px 1fr;gap:18px;margin-top:8px;align-items:stretch}
+.custom-stage{position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:0;padding:0;background:none;border:none;box-shadow:none}
+.custom-stage::after{content:'';position:absolute;left:50%;bottom:11%;width:150px;height:24px;
+  transform:translateX(-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.42),rgba(0,0,0,0) 68%)}
+#custom-preview{position:relative;z-index:1;width:min(218px,32dvh);margin:0}
+.custom-opts{display:flex;flex-direction:column;min-height:0;padding:14px 18px 16px}
+#customize-box{display:flex;flex-direction:column;flex:1;min-height:0}
+.custom-tabs{flex:none;margin:0}
+.custom-panel.on{display:flex;flex-direction:column;flex:1;min-height:0;padding-top:12px}
+.custom-hint{flex:none}
+.custom-panel .pick-row{flex:1;min-height:0;max-height:none;align-content:flex-start}
+.custom-panel[data-panel=chapeu] .pick-row{flex:1 1 auto;min-height:88px;max-height:none}
+.hat-adj{flex:none}
+.custom-actions{flex:none;display:grid;grid-template-columns:.92fr 1.08fr;gap:12px;margin-top:12px}
+.custom-actions button{width:100%;min-height:58px;margin:0;padding:12px 10px;font-size:15px;line-height:1.25}
+@media (max-width:820px) and (orientation:portrait){
+  #scr-customize{padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .custom-head{gap:10px}
+  #custom-back{min-height:44px;padding:8px 12px;font-size:13px}
+  .custom-head .spacer{display:none}
+  .custom-title{text-align:left}
+  .custom-title h2{font-size:21px}
+  .custom-title p{display:none}
+  .custom-grid{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+  .custom-stage{flex:none;height:164px}
+  .custom-stage::after{bottom:7px;width:106px;height:17px}
+  #custom-preview{width:148px}
+  .custom-opts{flex:1;min-height:0;padding:10px 12px 12px}
+  .custom-tabs{gap:6px}
+  .custom-tab{min-height:50px;padding:8px 2px;font-size:14px;border-radius:14px}
+  .custom-panel.on{padding-top:10px}
+  .custom-hint{font-size:16px;margin-bottom:8px}
+  .custom-panel .pick-row{justify-content:center;padding:8px 4px 10px}
+  .custom-opts .pick{width:58px;height:58px}
+  .custom-opts .pick img{width:46px;height:46px}
+  .custom-panel[data-panel=chapeu] .pick-row{flex:0 1 142px;min-height:0}
+  .hat-adj{margin-top:8px;padding:8px 12px 8px}
+  .hat-bar{margin-bottom:2px}
+  .hat-bar span{font-size:14px}
+  .hat-bar input[type=range]{height:34px}
+  .hat-reset{min-height:40px;padding:7px 14px}
+  .custom-actions{gap:10px;margin-top:10px}
+  .custom-actions button{min-height:58px;padding:10px 8px;font-size:14px}
+  .custom-actions .custom-random{font-size:13px}
+}
+@media (max-width:820px) and (orientation:portrait) and (max-height:700px){
+  .custom-stage{height:126px}
+  #custom-preview{width:116px}
+  .custom-title h2{font-size:18px}
+  .custom-hint{font-size:14px}
+}
+@media (max-height:500px) and (min-width:600px){
+  #scr-customize{padding:8px 14px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #custom-back{min-height:42px;padding:7px 13px}
+  .custom-title h2{font-size:22px}
+  .custom-title p{display:none}
+  .custom-grid{grid-template-columns:205px 1fr;gap:14px;margin-top:4px}
+  .custom-stage::after{bottom:5%;width:96px;height:15px}
+  #custom-preview{width:132px}
+  .custom-opts{padding:10px 14px 12px}
+  .custom-tab{min-height:44px;padding:7px 4px;font-size:14px}
+  .custom-panel.on{padding-top:8px}
+  .custom-hint{font-size:15px;margin-bottom:5px}
+  .custom-opts .pick{width:54px;height:54px}
+  .custom-opts .pick img{width:43px;height:43px}
+  .custom-panel[data-panel=chapeu] .pick-row{min-height:58px}
+  .hat-adj{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:7px;padding:6px 12px}
+  .hat-bar{margin:0}
+  .hat-bar span{font-size:13px}
+  .hat-bar input[type=range]{height:30px}
+  .hat-reset{grid-column:1/-1;justify-self:start;min-height:36px;padding:5px 14px}
+  .custom-actions{margin-top:9px}
+  .custom-actions button{min-height:48px;padding:8px;font-size:13px}
+}
+.custom-actions{align-items:stretch}
+.custom-actions button{height:100%}
+#custom-done{margin-top:0}
+@media (max-width:820px) and (orientation:portrait){
+  .custom-stage{height:190px}
+  #custom-preview{width:172px}
+}
+@media (max-width:820px) and (orientation:portrait) and (max-height:700px){
+  .custom-stage{height:140px}
+  #custom-preview{width:128px}
+}

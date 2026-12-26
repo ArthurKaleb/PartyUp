@@ -661,11 +661,12 @@ function buildCustomize(box,previewId,onChange){
     barAlt.disabled=barTam.disabled=reset.disabled=sem;
     adj.classList.toggle('off',sem);};
   refreshHatAdj();
-  const rnd=document.createElement('button');rnd.type='button';rnd.className='btn-orange big-cta';
+  const rnd=document.createElement('button');rnd.type='button';rnd.className='btn-orange big-cta custom-random';
   rnd.textContent='SURPREENDA-ME! (herói aleatório)';
   rnd.onclick=()=>{Me.avatar=randomAvatar();Sound.coin();
     buildCustomize(box,previewId,onChange);onChange&&onChange();};
-  box.appendChild(rnd);
+  const actions=document.querySelector('.custom-actions');
+  if(actions)actions.insertBefore(rnd,actions.firstChild);else box.appendChild(rnd);
   paint();
 }
 let previewAnim=0;
