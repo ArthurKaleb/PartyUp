@@ -14,9 +14,41 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');
 function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
 
 /* ================= AVATAR ================= */
-const COLORS={red:'#ff4757',blue:'#3d7bff',yellow:'#FFCA45',green:'#2ed573',purple:'#7757F5',pink:'#FF4F85',cyan:'#42DDB0',orange:'#FF9F45',lime:'#8ee63a',coral:'#ff8a5c',sky:'#35c4ff',grape:'#b04dff'};
+/* Paleta em ordem de matiz (26/12/2026): vermelhos -> laranjas ->
+   amarelos -> verdes -> azuis -> roxos -> rosas -> neutros.
+   Os 12 ids antigos continuam existindo (skin salva segue válida). */
+const COLORS={
+  scarlet:'#ff2e2e',red:'#ff4757',coral:'#ff8a5c',
+  tangerine:'#ff7b00',orange:'#FF9F45',peach:'#ffb38a',
+  gold:'#ffb703',yellow:'#FFCA45',lemon:'#ffe94d',
+  lime:'#8ee63a',chartreuse:'#b8e62e',green:'#2ed573',emerald:'#00b894',
+  teal:'#00c2a8',cyan:'#42DDB0',aqua:'#2ee6d6',
+  sky:'#35c4ff',blue:'#3d7bff',royal:'#2f5cff',indigo:'#5a4bff',
+  purple:'#7757F5',grape:'#b04dff',violet:'#d24dff',magenta:'#ff3df2',
+  pink:'#FF4F85',rose:'#ff7aa8',bubblegum:'#ffb3d9',
+  white:'#f5f3ff',silver:'#c9ced6',gray:'#8d93a5',brown:'#a9714b',
+  chocolate:'#6b4226',black:'#35324a'};
 const COLOR_IDS=Object.keys(COLORS);
-const SHAPES=['square','circle','triangle','prism','capsule'];
+const COLOR_NAMES={scarlet:'vermelho vivo',red:'vermelho',coral:'coral',
+  tangerine:'tangerina',orange:'laranja',peach:'pêssego',gold:'dourado',
+  yellow:'amarelo',lemon:'limão',lime:'lima',chartreuse:'verde-amarelado',
+  green:'verde',emerald:'esmeralda',teal:'verde-azulado',cyan:'turquesa',
+  aqua:'água-marinha',sky:'azul-céu',blue:'azul',royal:'azul royal',
+  indigo:'índigo',purple:'roxo',grape:'uva',violet:'violeta',
+  magenta:'magenta',pink:'rosa',rose:'rosa claro',bubblegum:'chiclete',
+  white:'branco',silver:'prata',gray:'cinza',brown:'marrom',
+  chocolate:'chocolate',black:'preto'};
+const SHAPES=['square','circle','triangle','prism','capsule',
+  'star','heart','drop','diamond','cloud','egg','hexagon','moon'];
+const SHAPE_NAMES={square:'quadrado',circle:'círculo',triangle:'triângulo',
+  prism:'prisma',capsule:'cápsula',star:'estrela',heart:'coração',
+  drop:'gota',diamond:'losango',cloud:'nuvem',egg:'ovo',
+  hexagon:'hexágono',moon:'lua'};
+/* rosto menor/deslocado nas formas estreitas; topo = onde o chapéu senta */
+const SHAPE_FACE={star:[.66,0],heart:[.7,0],drop:[.72,0],diamond:[.68,0],
+  cloud:[.8,0],egg:[.8,0],hexagon:[.82,0],moon:[.58,-.2]};
+const SHAPE_TOP={star:1,heart:.8,drop:1.02,diamond:.98,cloud:.72,
+  egg:.96,hexagon:.9,moon:.92};
 /* Rostos e chapéus moram nas pastas caras/ e chapeus/ da raiz do repositório
    (arquivos do Luciano, nomes exatos). A lista abaixo é a reserva; ao abrir,
    o jogo lista as pastas pela API pública do GitHub e pega imagem nova sozinho. */
@@ -90,6 +122,48 @@ function shapePath(ctx,shape,r){
     ctx.roundRect(-w,-r,w*2,r*1.95,[w,w,r*.3,r*.3]);}
   else if(shape==='prism')
     roundedPoly(ctx,[[-r*.72,-r*.95],[r*.95,-r*.55],[r*.72,r*.95],[-r*.95,r*.55]],r*.22);
+  else if(shape==='star'){const pts=[];
+    for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.6:r*1.04;
+      pts.push([Math.cos(a)*rr,Math.sin(a)*rr]);}
+    roundedPoly(ctx,pts,r*.14);}
+  else if(shape==='heart'){
+    ctx.moveTo(0,r*.88);
+    ctx.bezierCurveTo(-r*1.12,r*.18,-r*.92,-r*.78,-r*.42,-r*.78);
+    ctx.bezierCurveTo(-r*.14,-r*.78,0,-r*.56,0,-r*.36);
+    ctx.bezierCurveTo(0,-r*.56,r*.14,-r*.78,r*.42,-r*.78);
+    ctx.bezierCurveTo(r*.92,-r*.78,r*1.12,r*.18,0,r*.88);
+    ctx.closePath();}
+  else if(shape==='drop'){
+    ctx.moveTo(0,-r*1.04);
+    ctx.bezierCurveTo(r*.3,-r*.55,r*.88,-r*.05,r*.88,r*.34);
+    ctx.bezierCurveTo(r*.88,r*.82,r*.48,r,0,r);
+    ctx.bezierCurveTo(-r*.48,r,-r*.88,r*.82,-r*.88,r*.34);
+    ctx.bezierCurveTo(-r*.88,-r*.05,-r*.3,-r*.55,0,-r*1.04);
+    ctx.closePath();}
+  else if(shape==='diamond')
+    roundedPoly(ctx,[[0,-r],[r*.84,0],[0,r],[-r*.84,0]],r*.2);
+  else if(shape==='cloud'){
+    ctx.moveTo(-r*.62,r*.72);
+    ctx.bezierCurveTo(-r*1.08,r*.72,-r*1.1,r*.08,-r*.74,-r*.08);
+    ctx.bezierCurveTo(-r*.78,-r*.62,-r*.28,-r*.92,r*.06,-r*.74);
+    ctx.bezierCurveTo(r*.34,-r*1.02,r*.92,-r*.78,r*.92,-r*.3);
+    ctx.bezierCurveTo(r*1.18,-r*.08,r*1.12,r*.72,r*.66,r*.72);
+    ctx.closePath();}
+  else if(shape==='egg'){
+    ctx.moveTo(0,-r*1.02);
+    ctx.bezierCurveTo(r*.62,-r*1.02,r*.92,-r*.3,r*.92,r*.28);
+    ctx.bezierCurveTo(r*.92,r*.8,r*.5,r,0,r);
+    ctx.bezierCurveTo(-r*.5,r,-r*.92,r*.8,-r*.92,r*.28);
+    ctx.bezierCurveTo(-r*.92,-r*.3,-r*.62,-r*1.02,0,-r*1.02);
+    ctx.closePath();}
+  else if(shape==='hexagon'){const pts=[];
+    for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;
+      pts.push([Math.cos(a)*r,Math.sin(a)*r]);}
+    roundedPoly(ctx,pts,r*.18);}
+  else if(shape==='moon'){
+    ctx.arc(0,0,r,-1.15,1.15,true);
+    ctx.quadraticCurveTo(-r*.18,0,r*Math.cos(-1.15),r*Math.sin(-1.15));
+    ctx.closePath();}
   else ctx.roundRect(-r*.92,-r*.92,r*1.84,r*1.84,r*.3);}
 /* Amplia rosto/chapéu (sprites pequenos dele: 16-32px) com EPX, algoritmo
    que preserva bordas: amplia dobrando e arredonda diagonais sem borrar,
@@ -225,11 +299,12 @@ function drawHeroVector(ctx,av,x,y,size,o){
   ctx.strokeStyle='rgba(255,255,255,.35)';
   shapePath(ctx,av.shape,r);ctx.stroke();ctx.restore();
   const fsr=faceSrc(av),fi=loadImg(fsr);
-  if(fi&&fi.complete&&fi.naturalWidth){const fs=size*.86;
-    drawSmooth(ctx,fi,fsr,-fs/2,-fs/2+size*.04,fs,fs);}
+  if(fi&&fi.complete&&fi.naturalWidth){const sf=SHAPE_FACE[av.shape]||[1,0];
+    const fs=size*.86*sf[0];
+    drawSmooth(ctx,fi,fsr,-fs/2+sf[1]*r,-fs/2+size*.04,fs,fs);}
   const hs=hatSrc(av),hi=hs&&loadImg(hs);
   if(hi&&hi.complete&&hi.naturalWidth){const hw=size*1.24*hatSize(av),hh=hw*(hi.naturalHeight/hi.naturalWidth||1);
-    drawSmooth(ctx,hi,hs,-hw/2,-r-hh*.62-hatAlt(av)*size,hw,hh);}
+    drawSmooth(ctx,hi,hs,-hw/2,-r*(SHAPE_TOP[av.shape]||1)-hh*.62-hatAlt(av)*size,hw,hh);}
   ctx.restore();
 }
 /* Ícone gel das grades do PERSONALIZAR (26/12/2026): rosto/chapéu são
@@ -639,19 +714,21 @@ function buildCustomize(box,previewId,onChange){
     const row=document.createElement('div');row.className='pick-row';
     panels[panelId].appendChild(row);
     items.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='pick';
-      b.setAttribute('aria-label',label+' '+it.id);render(b,it);
+      b.setAttribute('aria-label',label+' '+(it.name||it.id));render(b,it);
       if(get()===it.id)b.classList.add('sel');
       b.onclick=()=>{set(it);row.querySelectorAll('.pick').forEach(x=>x.classList.remove('sel'));
         b.classList.add('sel');Sound.select();redrawShapes();onChange&&onChange();};
       row.appendChild(b);});
     return row;
   };
-  shapeRow=mk('forma','FORMATO',SHAPES.map(id=>({id})),(b,it)=>{
+  shapeRow=mk('forma','FORMATO',SHAPES.map(id=>({id,name:SHAPE_NAMES[id]})),(b,it)=>{
     const c=heroCanvas({...Me.avatar,shape:it.id,hat:'nenhum',hatSrc:undefined},40);
     c.style.width=c.style.height='46px';b.appendChild(c);},
     ()=>Me.avatar.shape,it=>Me.avatar.shape=it.id);
-  mk('cor','COR',COLOR_IDS.map(id=>({id})),(b,it)=>{const s=document.createElement('span');
-    s.className='sw';s.style.background=COLORS[it.id];b.appendChild(s);},
+  mk('cor','COR',COLOR_IDS.map(id=>({id,name:COLOR_NAMES[id]})),(b,it)=>{const s=document.createElement('span');
+    s.className='sw';const c=COLORS[it.id];
+    s.style.background='linear-gradient(145deg,'+shade(c,46)+','+c+' 55%,'+shade(c,-36)+')';
+    b.appendChild(s);},
     ()=>Me.avatar.color,it=>Me.avatar.color=it.id);
   mk('rosto','ROSTO',FACES,(b,it)=>{b.appendChild(gelIcon(it.src));},
     ()=>Me.avatar.face,it=>{Me.avatar.face=it.id;Me.avatar.faceSrc=it.src;});
@@ -691,6 +768,9 @@ function buildCustomize(box,previewId,onChange){
   rnd.onclick=()=>{Me.avatar=randomAvatar();Sound.coin();
     buildCustomize(box,previewId,onChange);onChange&&onChange();};
   const actions=document.querySelector('.custom-actions');
+  /* buildCustomize roda a cada abertura e a cada SURPREENDA-ME:
+     sem remover o antigo, o botão duplicava a cada vez (foto 26/12). */
+  document.querySelectorAll('.custom-random').forEach(b=>b.remove());
   if(actions)actions.insertBefore(rnd,actions.firstChild);else box.appendChild(rnd);
   paint();
 }
@@ -1015,12 +1095,19 @@ function aliveList(){return participants().filter(e=>e.alive&&!e.ghost);}
 /* Fase 2: cada jogador com número, símbolo e cor ÚNICA na partida.
    Quem escolheu a mesma cor que outro já presente recebe uma livre
    (a skin salva no aparelho dele não muda — só a cópia do host). */
+function colorDist(a,b){const x=parseInt(COLORS[a].slice(1),16),y=parseInt(COLORS[b].slice(1),16);
+  return Math.hypot((x>>16)-(y>>16),((x>>8)&255)-((y>>8)&255),(x&255)-(y&255));}
 function assignIdentities(){
   const used=new Set();
   participants().forEach((e,i)=>{
     e.num=i+1;e.symbol=PLAYER_SYMBOLS[i%PLAYER_SYMBOLS.length];
     let c=e.avatar&&e.avatar.color;
-    if(!COLORS[c]||used.has(c))c=COLOR_IDS.find(id=>!used.has(id))||c;
+    if(!COLORS[c]||used.has(c)){
+      /* paleta grande: a cor substituta é a mais DISTANTE das já usadas,
+         pra ninguém ficar parecido com outro jogador na partida */
+      const livres=COLOR_IDS.filter(id=>!used.has(id));
+      c=!used.size?livres[0]:livres.sort((a,b)=>Math.min(...[...used].map(u=>colorDist(b,u)))-
+        Math.min(...[...used].map(u=>colorDist(a,u))))[0]||c;}
     used.add(c);
     if(e.avatar&&e.avatar.color!==c)e.avatar=Object.assign({},e.avatar,{color:c});
   });
