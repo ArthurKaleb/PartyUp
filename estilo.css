@@ -196,7 +196,6 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
 .join-wrap{width:min(480px,94vw)}
 .join-wrap h2{font-size:clamp(16px,4.6vw,22px);text-align:center;color:var(--lime);text-shadow:3px 3px 0 var(--ink);line-height:1.7;margin:6px 0 4px}
 #hero-preview{display:block;width:150px;height:auto;margin:6px auto 0;}
-.join-ready{font-size:23px;color:var(--turq);text-align:center;line-height:1.2;margin-top:2px}
 .pick-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .pick{width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--panel2);box-shadow:4px 4px 0 var(--ink)}
 .pick img{width:40px;height:40px;object-fit:contain;pointer-events:none}
@@ -1071,4 +1070,32 @@ button:disabled{transform:none}
   #scr-customize{padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .custom-opts{padding-bottom:14px}
   .custom-actions{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ===== ENTRAR NA SALA: sem mensagem + respiro lateral (26/12/2026) =====
+   Pedido do Luciano pela foto: tirar o texto verde embaixo do
+   bonequinho e dar padding na esquerda/direita. A causa de colar
+   nas bordas: .join-wrap tinha 94vw, mais largo que a área útil
+   depois do padding da tela. Agora a caixa respeita o padding. */
+#scr-join{justify-content:safe center;
+  padding-left:calc(24px + env(safe-area-inset-left,0px));
+  padding-right:calc(24px + env(safe-area-inset-right,0px))}
+.join-wrap{width:min(480px,100%)}
+@media (max-height:500px) and (orientation:landscape){
+  /* deitado: título+herói à esquerda, formulário à direita, sem rolar */
+  #scr-join{padding-top:12px;padding-bottom:12px}
+  .join-wrap{width:min(760px,100%);display:grid;align-items:center;
+    grid-template-columns:210px 1fr;column-gap:30px;
+    grid-template-areas:"tit ln" "hero nome" "hero lc" "hero code" "hero err" "hero btn" "hero back"}
+  .join-wrap h2{grid-area:tit;align-self:end;margin:0;font-size:25px;white-space:nowrap}
+  #hero-preview{grid-area:hero;align-self:center;width:132px}
+  .join-wrap .lab{margin:5px 0 2px}
+  .join-wrap input[type=text]{padding:7px 14px;font-size:20px}
+  .join-wrap label[for=join-name]{grid-area:ln;margin-top:0}
+  #join-name{grid-area:nome}
+  .join-wrap label[for=join-code]{grid-area:lc}
+  #join-code{grid-area:code}
+  .join-err{grid-area:err;min-height:14px;margin-top:2px;font-size:18px}
+  #join-btn{grid-area:btn;margin-top:4px;padding:11px}
+  #join-back{grid-area:back;margin-top:0;padding:5px}
 }
