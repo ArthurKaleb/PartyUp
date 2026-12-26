@@ -11,9 +11,7 @@ O jogo passa a usar a imagem nova sozinho, sem mexer em codigo.
 Se apagar um arquivo, o jogo desenha a versao antiga em codigo (nao quebra).
 
 Objetos que aparecem durante a partida (trocar muda na hora):
-queimada/objetos/bola.png, bolao/objetos/bolao.png, bolao-pequeno.png,
-serras/objetos/serra.png, bomba/objetos/bomba.png,
-batebate/objetos/oleo.png, lava/objetos/bloco.png.
+bomba/objetos/bomba.png.
 Os outros objetos sao os enfeites de cada cenario, ja desenhados dentro
 do fundo.webp - use para montar um fundo novo do seu jeito.
 

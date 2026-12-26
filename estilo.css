@@ -93,7 +93,7 @@ label.lab{line-height:1.7;display:block;font-family:'Fredoka',monospace;font-siz
 .pick-shortcuts small{display:block;font-family:'Nunito',monospace;font-size:18px;opacity:.88}
 .pick-shortcuts button.sel{outline:5px solid var(--lime);outline-offset:-5px}
 .pick-shortcuts .btn-ghost{align-self:center;font-size:12px}
-#pick-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:max-content;gap:14px;overflow-y:auto;overflow-x:hidden;padding:8px 16px 12px 8px;scrollbar-width:thin;scrollbar-color:#FF4F85 #1b0733}
+#pick-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:max-content;gap:14px;overflow-y:auto;overflow-x:hidden;padding:8px 16px 12px 8px;scrollbar-width:thin;scrollbar-color:#FF4F85 #1b0733}
 #pick-grid::-webkit-scrollbar{width:16px}
 #pick-grid::-webkit-scrollbar-track{background:#1b0733;border:3px solid var(--ink);border-radius:10px}
 #pick-grid::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#FF4F85,#FF9F45);border:3px solid var(--ink);border-radius:10px;min-height:64px}
@@ -591,15 +591,6 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
   #pad-score{margin-right:72px}#pad-score .sub{display:none}
   #pad-opts{position:absolute;top:66px;left:12px;margin:0;z-index:6}}
 
-/* Cor Certa no celular: nome da cor enorme na cor pedida */
-#pad-color-cue{position:absolute;top:112px;left:50%;transform:translateX(-50%);z-index:6;
-  display:flex;align-items:center;gap:16px;padding:10px 26px 12px;border-radius:999px;
-  border:4px solid rgba(16,14,36,.9);color:#fff;font-family:'Fredoka',sans-serif;
-  font-weight:700;font-size:clamp(28px,7vh,46px);line-height:1;letter-spacing:.03em;
-  box-shadow:0 18px 44px rgba(0,0,0,.5),0 10px 40px rgba(255,255,255,.18);
-  text-shadow:0 3px 0 rgba(16,14,36,.55);pointer-events:none;white-space:nowrap}
-#pad-color-cue[hidden]{display:none}
-@media (orientation:portrait){#pad-color-cue{top:150px;font-size:clamp(30px,9vw,44px)}}
 
 /* ============ PERSONALIZAR EM ABAS (25/12/2026, igual SUPER DUPER):
    uma categoria por vez, prévia fixa, grade rolável sem espremer ============ */
@@ -715,7 +706,6 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
 @media (orientation:portrait){
   #pad-banner{top:122px}
   #emote-row button{padding:7px 11px;font-size:12.5px}
-  #pad-color-cue{top:196px}
 }
 .custom-stage{align-self:stretch}
 #custom-preview{margin:auto 0}
