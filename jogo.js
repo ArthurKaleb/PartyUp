@@ -735,27 +735,26 @@ const MODES=[]; // preenchido na parte dos modos
    Fullscreen API exige um gesto do usuário. Então: botão ⛶ discreto
    no canto da tela inicial + tentativa automática em QUALQUER botão
    do menu (criar/entrar/personalizar), SÓ em aparelho de toque —
-   no computador nada automático, lá é F11 manual. Travando deitado onde o
-   navegador permite. iPhone/Safari não tem tela cheia de elemento:
+   no computador nada automático, lá é F11 manual. SEM travar a
+   orientação (pedido do Luciano): tela cheia sim, virar a tela é
+   escolha da pessoa; durante a partida em pé aparece o aviso
+   "deite o celular" (updateRotateHint). iPhone/Safari não tem tela cheia de elemento:
    lá o caminho é o PWA (manifest + metas no index) — "Adicionar à
    Tela de Início" abre sem as barras. Fallback sempre gracioso. */
 const FS={supported:!!(document.documentElement.requestFullscreen||
     document.documentElement.webkitRequestFullscreen),
   get on(){return !!(document.fullscreenElement||document.webkitFullscreenElement);},
-  enter(lockLandscape){
+  enter(){
     const el=document.documentElement;
     const req=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'})
       :el.webkitRequestFullscreen?Promise.resolve(el.webkitRequestFullscreen()):null;
     if(!req)return Promise.reject(new Error('sem fullscreen'));
-    return Promise.resolve(req).catch(()=>el.requestFullscreen&&el.requestFullscreen())
-      .then(()=>{if(lockLandscape&&screen.orientation&&screen.orientation.lock)
-        return screen.orientation.lock('landscape').catch(()=>{});});},
+    return Promise.resolve(req).catch(()=>el.requestFullscreen&&el.requestFullscreen());},
   exit(){const ex=document.exitFullscreen||document.webkitExitFullscreen;
-    if(ex)ex.call(document);
-    if(screen.orientation&&screen.orientation.unlock)try{screen.orientation.unlock();}catch(e){}},
-  toggle(lockLandscape){
+    if(ex)ex.call(document);},
+  toggle(){
     if(this.on){this.exit();return Promise.resolve(true);}
-    return this.enter(lockLandscape).then(()=>true).catch(()=>false);},
+    return this.enter().then(()=>true).catch(()=>false);},
   /* qualquer botão do menu: só em aparelho de toque/celular;
      computador/TV nada automático (F11 manual). Já em tela cheia
      não faz nada (não sai nem pisca); recusa do navegador é
@@ -763,7 +762,7 @@ const FS={supported:!!(document.documentElement.requestFullscreen||
   autoStart(){
     if(this.on||!this.supported)return;
     if(!matchMedia('(pointer:coarse)').matches)return;
-    this.enter(true).catch(()=>{});}};
+    this.enter().catch(()=>{});}};
 $('#m-host').onclick=()=>{Sound.resume();Sound.confirm();FS.autoStart();openPick(false);};
 $('#m-join').onclick=()=>{Sound.resume();Sound.click();FS.autoStart();openJoin();};
 $('#m-customize').onclick=()=>{Sound.resume();Sound.click();FS.autoStart();openCustomize();};
@@ -1137,16 +1136,32 @@ $('#host-quit').onclick=()=>{Sound.back();socket.emit('host:close',{});
 $('#host-sound').onclick=e=>{Sound.on=!Sound.on;e.target.textContent='SOM: '+(Sound.on?'ON':'OFF');
   if(window.Trilhas)Trilhas.aplicar();
   if(Sound.on){Sound.resume();Sound.confirm();Sound.startMusic();}};
-$('#host-fs').onclick=()=>{Sound.click();FS.toggle(true);};
+$('#host-fs').onclick=()=>{Sound.click();FS.toggle();};
 (function(){const b=$('#m-fs');if(!b)return;
   const sync=()=>{b.textContent=FS.on?'✕':'⛶';
     b.setAttribute('aria-label',FS.on?'Sair da tela cheia':'Tela cheia');};
   b.onclick=()=>{Sound.resume();Sound.click();
-    FS.toggle(false).then(ok=>{sync();
+    FS.toggle().then(ok=>{sync();
       if(!ok&&!FS.on)toast('Neste aparelho o navegador não deixa tela cheia por botão. '+
         'Use Compartilhar → Adicionar à Tela de Início pra abrir sem as barras.');});};
   document.addEventListener('fullscreenchange',()=>{sync();fitArena();});
   document.addEventListener('webkitfullscreenchange',sync);sync();})();
+/* Aviso "deite o celular" (26/12/2026): SÓ durante a partida
+   (intro/play) no host ou no controle, SÓ em aparelho de toque em
+   pé. Menu/grid/personalizar/lobby em pé é normal — sem aviso.
+   Não pausa nada: é só visual pra quem está em pé; some ao deitar. */
+function updateRotateHint(){
+  const hint=$('#rotate-hint');if(!hint)return;
+  const emPe=innerHeight>innerWidth;
+  const toque=matchMedia('(pointer:coarse)').matches;
+  const hostJogando=$('#scr-host').classList.contains('on')&&
+    (Host.phase==='intro'||Host.phase==='play');
+  const padJogando=$('#scr-pad').classList.contains('on')&&
+    (pad.phase==='intro'||pad.phase==='play');
+  hint.classList.toggle('on',!!(toque&&emPe&&(hostJogando||padJogando)));}
+addEventListener('resize',updateRotateHint);
+addEventListener('orientationchange',updateRotateHint);
+setInterval(updateRotateHint,300);updateRotateHint();
 addEventListener('resize',fitArena);
 function fitArena(){
   const wrap=$('#arena-wrap');if(!wrap||!$('#scr-host').classList.contains('on'))return;
