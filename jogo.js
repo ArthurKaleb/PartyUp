@@ -261,10 +261,15 @@ const Sound={ctx:null,on:true,musicTimer:0,step:0,
     this.noise(1.4,.14,2800,.2);},
   /* Música: um tema por jogo, na pasta musicas/ (motor + partituras).
      Aqui só delega; intensidade dinâmica é ajustada no updateHost. */
-  startMusic(){if(window.Musicas)Musicas.tocar(Musicas.atual()||'festa',1);},
-  stopMusic(){if(window.Musicas)Musicas.parar();}
+  startMusic(){if(window.Trilhas)Trilhas.tocar(Trilhas.atual()||'lobby',1);},
+  stopMusic(){if(window.Trilhas)Trilhas.parar();}
 };
-document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
+document.addEventListener('pointerdown',()=>{Sound.resume();
+  // tela inicial/grid/personalizar: música de tutorial (pedido do Luciano)
+  if(window.Trilhas&&role!=='player'&&
+     ['scr-menu','scr-pick','scr-customize'].some(id=>$('#'+id).classList.contains('on')))
+    Trilhas.tocar('tutorial',.8);
+  else if(window.Trilhas)Trilhas.retomar();},{passive:true});
 
 /* ================= FUNDO =================
    Tela inicial: festa de dia, clara e vibrante (céu, raios de sol girando,
@@ -547,6 +552,7 @@ $('#join-btn').onclick=()=>{
     role='player';Me.id=res.id;Me.code=res.code;
     $('#pad-name').textContent=name.toUpperCase();
     drawPadHero();show('scr-pad');Sound.cheer();requestWakeLock();
+    if(window.Trilhas)Trilhas.parar();
     if(pad.applyOpts)setTimeout(pad.applyOpts,60);
     padBanner('VOCÊ ENTROU!','Ande à vontade — o host já começa o Party Club.');
     if(navigator.vibrate)navigator.vibrate(60);
@@ -797,7 +803,8 @@ function createRoom(){
     const joinUrl=base+'?sala='+res.code;
     try{const qr=qrcode(0,'M');qr.addData(joinUrl);qr.make();
       $('#qr-img').src=qr.createDataURL(7,10);}catch(e){$('#qr-img').style.display='none';}
-    show('scr-host');startHostLoop();fitArena();Sound.startMusic();
+    show('scr-host');startHostLoop();fitArena();
+    if(window.Trilhas)Trilhas.tocar('lobby',1);
     toast('Sala aberta! Chama a galera pelo QR Code ou pelo código.');
   });
 }
@@ -873,15 +880,17 @@ $('#host-name').addEventListener('input',syncHostPlayer);
 function togglePause(){
   if(role!=='host'||(Host.phase!=='play'&&Host.phase!=='intro'))return;
   Host.paused=!Host.paused;
-  if(window.Musicas)Musicas.intensidade(Host.paused?.3:1);
+  if(window.Trilhas)Trilhas.intensidade(Host.paused?.3:1);
   $('#host-pause').textContent=Host.paused?'CONTINUAR':'PAUSAR';
   socket.emit('host:event',{k:'banner',
     t:Host.paused?'PAUSADO':'VOLTOU!',s:Host.paused?'O host pausou — respira!':'Valendo!'});
   Sound.beep(!Host.paused);}
 $('#host-pause').onclick=()=>{Sound.resume();togglePause();};
 $('#host-quit').onclick=()=>{socket.emit('host:close',{});
-  role=null;Host.phase='lobby';Host.paused=false;stopHostLoop();Sound.stopMusic();show('scr-menu');};
+  role=null;Host.phase='lobby';Host.paused=false;stopHostLoop();show('scr-menu');
+  if(window.Trilhas)Trilhas.tocar('tutorial',.8);};
 $('#host-sound').onclick=e=>{Sound.on=!Sound.on;e.target.textContent='SOM: '+(Sound.on?'ON':'OFF');
+  if(window.Trilhas)Trilhas.aplicar();
   if(Sound.on){Sound.resume();Sound.startMusic();}};
 $('#host-fs').onclick=()=>{const el=document.documentElement;
   if(document.fullscreenElement)document.exitFullscreen();
@@ -4022,6 +4031,7 @@ function openPick(editing){
   pickShortcut=(Host.selected.length===ids.length&&
     Host.selected.every((id,i)=>id===ids[i]))?'completa':null;
   show('scr-pick');drawPickThumbs();syncPickUI();
+  if(window.Trilhas)Trilhas.tocar('tutorial',.8);
   setTimeout(drawPickThumbs,550); // rostos/chapéus terminando de carregar
 }
 function togglePick(id){
@@ -4041,7 +4051,8 @@ $$('.pick-shortcuts button').forEach(b=>{b.onclick=()=>{
   syncPickUI();
 };});
 $('#pick-back').onclick=()=>{Sound.pop();
-  show(pickEditing?'scr-host':'scr-menu');if(pickEditing)fitArena();};
+  show(pickEditing?'scr-host':'scr-menu');if(pickEditing)fitArena();
+  if(window.Trilhas)Trilhas.tocar(pickEditing?'lobby':'tutorial',pickEditing?1:.8);};
 $('#pick-confirm').onclick=()=>{
   if(!Host.selected.length)return;
   Sound.cheer();
@@ -4799,13 +4810,13 @@ function startRound(){
   $('#lobby-panel').style.display='none';$('#lobby-actions').style.display='none';
   $('#ov-results').classList.remove('on');$('#ov-final').classList.remove('on');
   fitArena();updateTouchOverlay();
-  if(window.Musicas)Musicas.tocar(mode.id,.4);
+  if(window.Trilhas)Trilhas.tocar(mode.id,.4);
   Sound.whistle();sendSnap();
   socket.emit('host:event',{k:'banner',t:mode.name.toUpperCase(),s:mode.objective});
 }
 function endRound(){
   const mode=Host.mode;Host.phase='results';updateTouchOverlay();
-  if(window.Musicas)Musicas.intensidade(.4);
+  if(window.Trilhas)Trilhas.tocar('vencedor',.7);
   const list=participants().map(e=>({e,m:mode.metric(e)}))
     .sort((a,b)=>b.m-a.m);
   const max=Math.max(1,...list.map(x=>x.m));
@@ -4846,11 +4857,11 @@ function backToLobby(){
   $('#lobby-panel').style.display='';$('#lobby-actions').style.display='';
   participants().forEach(e=>{e.alive=true;e.ghost=false;e.bomb=false;spawnLobby(e);});
   fitArena();updateTouchOverlay();updateLobbyInfo();sendSnap();
-  if(window.Musicas)Musicas.tocar('festa',1);
+  if(window.Trilhas)Trilhas.tocar('lobby',1);
 }
 function showFinal(){
   Host.phase='final';updateTouchOverlay();
-  if(window.Musicas)Musicas.tocar('festa',2);
+  if(window.Trilhas)Trilhas.tocar('vencedor',1);
   participants().forEach(e=>{e.bomb=false;e.ghost=false;e.alive=true;});
   const list=participants().slice().sort((a,b)=>b.total-a.total);
   const champ=list[0];
@@ -4909,7 +4920,7 @@ function updateHost(dt){
     Host.elapsed+=dt;Host.t-=dt;
     // música dinâmica: fases e segundos finais sobem a intensidade
     Host._musT=(Host._musT||0)+dt;
-    if(window.Musicas&&Host._musT>.4){Host._musT=0;
+    if(window.Trilhas&&Host._musT>.4){Host._musT=0;
       let inten=Host.elapsed>38?3:Host.elapsed>20?2:1;
       if(Host.t<=10)inten=3;else if(Host.t<=18)inten=Math.max(inten,2);
       const ms=Host.mode&&Host.mode.ms;
@@ -4917,7 +4928,7 @@ function updateHost(dt){
       if(Host.mode&&Host.mode.id==='zumbi'){
         const zs=participants().filter(e=>e.zombie).length;
         if(zs>=3)inten=3;else if(zs>=2)inten=Math.max(inten,2);}
-      Musicas.intensidade(inten);}
+      Trilhas.intensidade(inten);}
     updateBots(dt);
     Host.mode.update(dt);updateExtras(dt);
     if(Host.t<=10.5&&Host.t>0){const s=Math.ceil(Host.t);
