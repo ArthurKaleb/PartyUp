@@ -1119,3 +1119,24 @@ button:disabled{transform:none}
 @media (max-height:500px) and (min-width:600px){
   #scr-customize{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 }
+
+/* ===== Botão PERSONALIZAR em escada (26/12/2026) =====
+   Pedido do Luciano: sem a descrição "seu herói já entra pronto";
+   PERSONALIZAR em cima e "personagem" embaixo, deslocado pra
+   direita, tipo escada. Bonequinho grande saindo do botão fica. */
+#m-customize .mc-txt{display:flex;flex-direction:column;align-items:flex-start;
+  line-height:.98;padding:2px 0}
+#m-customize .mc-l1{font-family:'Fredoka',sans-serif;font-weight:700;
+  font-size:27px;letter-spacing:.045em;color:#fff;
+  text-shadow:0 3px 0 rgba(23,21,46,.35)}
+#m-customize .mc-l2{font-family:'Fredoka',sans-serif;font-weight:700;
+  font-size:23px;letter-spacing:.06em;margin-left:52px;margin-top:1px;
+  color:#FFCA45;text-shadow:0 3px 0 rgba(23,21,46,.35)}
+@media (max-width:520px){
+  #m-customize .mc-l1{font-size:23px}
+  #m-customize .mc-l2{font-size:20px;margin-left:44px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #m-customize .mc-l1{font-size:21px}
+  #m-customize .mc-l2{font-size:18px;margin-left:40px}
+}
