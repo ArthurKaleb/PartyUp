@@ -700,9 +700,9 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
       <div class="spacer"></div>
     </div>
     <div class="pick-shortcuts">
-      <button data-short="completa" class="btn-pink">MARATONA<small>os 12 jogos</small></button>
+      <button data-short="completa" class="btn-pink">MARATONA<small>os 11 jogos</small></button>
       <button data-short="rapida" class="btn-turq">RELÂMPAGO<small>4 jogos sorteados</small></button>
-      <button data-short="aleatorio" class="btn-orange">ALEATÓRIO<small>12 em ordem sorteada</small></button>
+      <button data-short="aleatorio" class="btn-orange">ALEATÓRIO<small>11 em ordem sorteada</small></button>
       <button data-short="limpar" class="btn-ghost">limpar</button>
     </div>
     <div id="pick-grid" role="group" aria-label="Minijogos do Party Club"></div>
@@ -7991,7 +7991,7 @@ function starPath(s){actx.beginPath();
   actx.closePath();}
 
 /* jogos removidos a pedido do Luciano em 25/12/2026 — não reintroduzir */
-['estatua','cadeiras','minado','alvos','muro','semaforo','colina','meteoros','bandeira','estrelas']
+['estatua','cadeiras','minado','alvos','muro','semaforo','colina','meteoros','bandeira','estrelas','batebate']
   .forEach(id=>{const i=MODES.findIndex(m=>m.id===id);if(i>=0)MODES.splice(i,1);});
 /* ================= ESCOLHA DE JOGOS (grid) ================= */
 const MODE_ACCENT={sumo:'#FF9F45',lava:'#ff4757',bomba:'#FF4F85',colina:'#FFCA45',
