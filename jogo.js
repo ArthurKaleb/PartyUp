@@ -517,7 +517,7 @@ socket.on('snap',d=>{
   dash.textContent=pad.lost?'RECONECTAR':pad.dashLabel;
   if(d.ph==='lobby')padBanner('SALA DE ESPERA','Ande à vontade — o host já começa!');
   else if(d.ph==='intro')padBanner((d.modeName||'PRÓXIMO JOGO').toUpperCase(),d.sub||'Prepare-se…');
-  else if(d.ph==='results')padBanner('FIM DA RODADA','Olha o placar na TV!');
+  else if(d.ph==='results')padBanner('FIM DA RODADA','Olha o vencedor na TV!');
   else if(d.ph==='final')padBanner('TODOS OS HERÓIS!','Que Party Club! Olha a TV!');
   else if(d.ph==='play'){
     if(pad.flags&4)padBanner('A BOMBA TÁ COM VOCÊ!','Encoste em alguém pra passar!',true);
@@ -2341,7 +2341,7 @@ MODES.push(
 { id:'tanque',name:'GUERRA DE TANQUES',time:70,
   controls:'Joystick mira e anda • botão = ATIRAR!',
   objective:'Atire nos tanques inimigos! 4 vidas por herói.',
-  desc:'Tanque de verdade: esteira, torre e canhão! Tiro ricocheteia 1x\\nna parede, blocos dos cantos quebram com 3 tiros e na FASE 2\\nos blocos orbitam. Escudo ao nascer — cuidado com o próprio tiro!',
+  desc:'Tanque de verdade: esteira, torre e canhão! Tiro ricocheteia 1x\nna parede, blocos dos cantos quebram com 3 tiros e na FASE 2\nos blocos orbitam. Escudo ao nascer — cuidado com o próprio tiro!',
   init(){const C=CONFIG.tanque;
     this.ms={shots:[],marks:[],flashes:[],phase:1,blocks:[
       {x:W/2,y:H/2,r:56,hp:0},
@@ -2572,7 +2572,7 @@ MODES.push(
 { id:'queimada',name:'QUEIMADA MALUCA',time:70,
   controls:'Pegue a bola • SEGURE pra carregar • botão na hora = AGARRAR!',
   objective:'Queime os amigos com a bola! 3 vidas por herói.',
-  desc:'Bolas na quadra e proteção inicial! Segure o botão pra\\ncarregar o arremesso. Bola brilhando é perigosa — aperte o\\nbotão no instante do impacto pra AGARRAR e atordoar quem lançou!',
+  desc:'Bolas na quadra e proteção inicial! Segure o botão pra\ncarregar o arremesso. Bola brilhando é perigosa — aperte o\nbotão no instante do impacto pra AGARRAR e atordoar quem lançou!',
   init(){const C=CONFIG.queimada;
     this.ms={balls:[],phase:1};spawnCorners(445,195);
     // 2 heróis = 2 bolas; 3-4 heróis = 3 bolas (mais que isso vira loteria)
@@ -2834,7 +2834,7 @@ MODES.push(
 { id:'batebate',name:'CARRINHOS BATE-BATE',time:55,
   controls:'Joystick acelera e vira • botão = ombrada pra bater!',
   objective:'Bata em todo mundo pra pontuar! Líder vale o dobro!',
-  desc:'Carrinho com inércia e derrapagem de verdade: ponto vale pela\\nforça da batida, o líder usa coroa e vale o dobro, e o óleo\\nfaz derrapar — mas você ainda manda no volante!',
+  desc:'Carrinho com inércia e derrapagem de verdade: ponto vale pela\nforça da batida, o líder usa coroa e vale o dobro, e o óleo\nfaz derrapar — mas você ainda manda no volante!',
   init(){this.ms={oils:[{x:W/2,y:205,r:86},{x:W/2,y:H-205,r:86}],
       marks:[],leader:null,phase:1};
     spawnCircle(320);
@@ -3345,7 +3345,7 @@ MODES.push(
 },
 { id:'cadeiras',name:'DANÇA DAS CADEIRAS',time:70,noExtras:true,
   objective:'Quando a música parar, sente numa cadeira!',
-  desc:'Dance enquanto toca. Parou? Corre pra cadeira — sempre tem\\numa a menos! Quem ficar em pé perde vida. 3 vidas!',
+  desc:'Dance enquanto toca. Parou? Corre pra cadeira — sempre tem\numa a menos! Quem ficar em pé perde vida. 3 vidas!',
   init(){this.ms={phase:'dance',t:rand(3.5,5),chairs:[],round:0};
     spawnCircle(300);
     participants().forEach(e=>{e.lives=3;e.seated=-1;e.chairPts=0;});},
@@ -3592,7 +3592,7 @@ MODES.push(
 },
 { id:'semaforo',name:'LUZ VERDE, LUZ VERMELHA',time:65,noExtras:true,
   objective:'Corra no verde, congele no vermelho!',
-  desc:'Luz verde: corre pra chegada! Luz vermelha: quem se mexer\\nvolta pra largada (sem perder vida). Chegar dá bônus!',
+  desc:'Luz verde: corre pra chegada! Luz vermelha: quem se mexer\nvolta pra largada (sem perder vida). Chegar dá bônus!',
   init(){this.ms={phase:'green',t:rand(2.2,3.6),grace:0};
     participants().forEach((e,i)=>{e.racePts=0;e.bestX=0;e.caught=false;
       e.x=140;e.y=170+(i%6)*88;e.vx=e.vy=0;});},
@@ -3655,7 +3655,7 @@ MODES.push(
 },
 { id:'minado',name:'CAMPO MINADO',time:65,
   objective:'Revele casas seguras, fuja das minas!',
-  desc:'Pisar numa casa revela o que tem embaixo: segura vale ponto,\\nmina explode e tira vida. O número conta as minas vizinhas!',
+  desc:'Pisar numa casa revela o que tem embaixo: segura vale ponto,\nmina explode e tira vida. O número conta as minas vizinhas!',
   init(){this.ms={tiles:[],grace:1,revealed:0};
     spawnGrid();
     participants().forEach(e=>{e.lives=3;e.minePts=0;e.stepCd=0;});
@@ -3739,7 +3739,7 @@ MODES.push(
 },
 { id:'alvos',name:'ESTOURA ALVOS',time:50,
   objective:'Estoure os alvos! Dourado vale 3!',
-  desc:'Alvo redondo vale 1, dourado vale 3 — corre que eles somem!\\nCuidado com o alvo-bomba preto: ele te deixa tonto!',
+  desc:'Alvo redondo vale 1, dourado vale 3 — corre que eles somem!\nCuidado com o alvo-bomba preto: ele te deixa tonto!',
   init(){this.ms={targets:[],spawnT:0};spawnCircle(300);
     participants().forEach(e=>e.pts=0);
     for(let i=0;i<5;i++)this.spawnTarget();},
@@ -4189,7 +4189,7 @@ MODES.push(
 },
 { id:'muro',name:'MURO QUE EMPURRA',time:65,
   objective:'Passe pela abertura do muro!',
-  desc:'O muro atravessa a arena empurrando todo mundo.\\nPasse pelo buraco ou seja espremido: 3 vidas por herói!',
+  desc:'O muro atravessa a arena empurrando todo mundo.\nPasse pelo buraco ou seja espremido: 3 vidas por herói!',
   init(){this.ms={x:-90,dir:1,speed:148,state:'wait',t:1.5,passes:0,
       gapY:H/2,gapH:196};
     spawnCircle(290);participants().forEach(e=>e.lives=3);},
@@ -4420,7 +4420,7 @@ MODES.push(
 { id:'galinhas',name:'PEGA AS GALINHAS!',time:60,
   controls:'Joystick anda • encoste pra pegar • botão = ombrada!',
   objective:'Pegue galinhas e leve pro seu cercado!',
-  desc:'Encoste numa galinha pra pegar (até 3 na cabeça, mas cada\\numa deixa você mais lento!) e leve pro SEU cercado grande no canto da fazenda.\\nOmbrada derruba as galinhas do amigo — e dá pra roubar do\\ncercado alheio: entre e encoste numa galinha dele (1 por vez)!\\nA galinha DOURADA vale 3!',
+  desc:'Encoste numa galinha pra pegar (até 3 na cabeça, mas cada\numa deixa você mais lento!) e leve pro SEU cercado grande no canto da fazenda.\nOmbrada derruba as galinhas do amigo — e dá pra roubar do\ncercado alheio: entre e encoste numa galinha dele (1 por vez)!\nA galinha DOURADA vale 3!',
   init(){const C=CONFIG.galinhas,list=participants(),n=list.length;
     /* 4 cercados GRANDES nos cantos da arena (300x190), um por jogador.
        Ordem dos cantos: cima-esquerda, baixo-direita (2 jogadores ficam
@@ -5815,15 +5815,19 @@ function endRound(){
   $('#res-sub').textContent='Jogo '+(Host.qi+1)+' de '+Host.queue.length+
     (last?' • último jogo!':' • a seguir: '+modeById(Host.queue[Host.qi+1]).name);
   $('#res-next').textContent=last?'VER TODOS OS HERÓIS ★':'PRÓXIMO JOGO ▶';
-  $('#res-list').innerHTML=list.map(({e},i)=>
-    '<div class="rank-row'+(i===0?' first':'')+'" style="animation-delay:'+(i*70)+'ms">'+
-    '<span class="pos">'+(i+1)+'º</span><span class="av"></span>'+
-    '<span class="nm">'+esc(e.name)+
-    '<br><span class="dt">'+esc(mode.detail(e))+'</span></span>'+
-    '<span class="pts">+'+e.roundPts+'<br><small style="color:var(--turq)">'+e.total+' total</small></span></div>'
-  ).join('');
-  $$('#res-list .rank-row').forEach((row,i)=>{
-    row.querySelector('.av').appendChild(heroCanvas(list[i].e.avatar,30));});
+  // sem ranking: vencedor em destaque em cima, os outros em festa embaixo
+  const win=list[0]&&list[0].e;
+  $('#res-list').innerHTML=(win?
+    '<div class="winner-box"><div class="winner-crown">👑</div>'+
+    '<div class="winner-av"></div>'+
+    '<div class="winner-nm">'+esc(win.name)+'</div>'+
+    '<div class="winner-dt">VENCEU! '+esc(mode.detail(win))+'</div></div>':'')+
+    (list.length>1?'<div class="party-row">'+list.slice(1).map(({e})=>
+      '<div class="party-hero"><span class="av"></span>'+
+      '<span class="nm">'+esc(e.name)+'</span></div>').join('')+'</div>':'');
+  if(win)$('#res-list .winner-av').appendChild(heroCanvas(win.avatar,72));
+  $$('#res-list .party-hero').forEach((el,i)=>{
+    el.querySelector('.av').appendChild(heroCanvas(list[i+1].e.avatar,36));});
   $('#ov-results').classList.add('on');
   if(list[0]&&!list[0].e.isHost)sendTo(list[0].e.id,{k:'vib',ms:[90,50,90,50,220]});
   Sound.cheer();
@@ -5867,16 +5871,19 @@ function showFinal(){
     if(e===best('kos')&&e.stats.kos>0)return 'CAÇADOR DE KOs';
     if(e===best('falls')&&e.stats.falls>1)return 'VOADOR PROFISSIONAL';
     return pick(['LENDA DA ARENA','HERÓI DO POVO','QUASE LÁ!','ESPÍRITO DA FESTA','SOBREVIVENTE']);};
-  $('#final-grid').innerHTML=list.map((e,i)=>
-    '<div class="hero-card'+(i===0?' champ':'')+'" style="animation-delay:'+(i*80)+'ms">'+
-    '<div class="pos">'+(i===0?'★ CAMPEÃO ★':(i+1)+'º lugar')+'</div>'+
-    '<div class="av"></div><div class="nm">'+esc(e.name)+'</div>'+
-    '<div class="title">'+titleOf(e,i)+'</div>'+
-    '<div class="pts">'+e.total+' pts</div>'+
-    '<div class="stats">'+e.stats.hits+' empurrões • '+e.stats.kos+' KO<br>'+
-    e.stats.tomatoHits+' tomates • '+e.stats.falls+' queda(s)</div></div>').join('');
-  $$('#final-grid .hero-card').forEach((card,i)=>{
-    card.querySelector('.av').appendChild(heroCanvas(list[i].avatar,44));});
+  // sem ranking: campeão em cima, os outros heróis em festa embaixo
+  $('#final-grid').innerHTML=(champ?
+    '<div class="winner-box champ-box"><div class="winner-crown">🏆</div>'+
+    '<div class="winner-av"></div>'+
+    '<div class="winner-nm">'+esc(champ.name)+'</div>'+
+    '<div class="winner-dt">★ CAMPEÃO DO PARTY CLUB ★</div></div>':'')+
+    (list.length>1?'<div class="party-row">'+list.slice(1).map((e,i)=>
+      '<div class="party-hero"><span class="av"></span>'+
+      '<span class="nm">'+esc(e.name)+'</span>'+
+      '<span class="title">'+titleOf(e,i+1)+'</span></div>').join('')+'</div>':'');
+  if(champ)$('#final-grid .winner-av').appendChild(heroCanvas(champ.avatar,80));
+  $$('#final-grid .party-hero').forEach((el,i)=>{
+    el.querySelector('.av').appendChild(heroCanvas(list[i+1].avatar,40));});
   $('#ov-results').classList.remove('on');
   $('#ov-final').classList.add('on');
   Sound.fanfare();setTimeout(()=>Sound.cheer(),500);
@@ -6033,9 +6040,9 @@ function drawEntity(e){
     gg.addColorStop(0,(COLORS[e.avatar.color]||'#FF4F85')+'66');gg.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(e.x,e.y+vr*.72,vr*1.5,vr*.62,0,0,7);ctx.fill();}
   if(fallP>0)ctx.globalAlpha=1-fallP*.72;
-  drawHero(ctx,e.avatar,e.x,e.y-bob-zBob+fallY,vr*2*(1+jumpY/260),{
+  if(!e.ghost)drawHero(ctx,e.avatar,e.x,e.y-bob-zBob+fallY,vr*2*(1+jumpY/260),{
     squash:e.squash+(isZombie&&e.zJump?.16:0),speed,
-    alpha:e.ghost?.5:(fallP>0?1-fallP*.72:1),outline:!e.ghost,
+    alpha:(fallP>0?1-fallP*.72:1),outline:true,
     tilt:clamp(e.vx/2600,-.24,.24)+(e.spinT>0?Host.elapsed*16%(Math.PI*2):0)+
       (isZombie?Math.sin(Host.elapsed*7.5+e.phase)*.14:0)+fallP*.5});
   ctx.globalAlpha=1;
@@ -6094,19 +6101,47 @@ function drawEntity(e){
       drawChicken(ctx,e.x+sl[0],e.y-bob+sl[1],.95,e.face,ch.gold,
         Host.elapsed,{peckT:1,moving:speed>40,
           runPh:Host.elapsed*11+i*2.1,phase:ch.phase});});}
-  if(e.ghost){ // lençol de fantasma translúcido, sem palavra escrita
-    ctx.save();ctx.globalAlpha=.42+Math.sin(Host.elapsed*3+e.phase)*.07;
-    ctx.fillStyle='#EDEBFF';
+  if(e.ghost){ // fantasma clássico na cor do jogador + chapéu dele (sem rosto/corpo)
+    const gy=e.y+Math.sin(Host.elapsed*3.2+e.phase)*6; // flutua
+    const col=COLORS[e.avatar.color]||'#FF4F85';
+    ctx.save();
+    // sombra no chão
+    ctx.fillStyle='rgba(10,0,25,.30)';
+    ctx.beginPath();ctx.ellipse(e.x,e.y+vr*1.15,vr*.8,vr*.24,0,0,7);ctx.fill();
+    // corpo de fantasma: cabeça redonda, laterais retas, barra ondulada
+    ctx.globalAlpha=.82;
     ctx.beginPath();
-    ctx.arc(e.x,e.y-bob-vr*.18,vr*.98,Math.PI,0);
-    ctx.lineTo(e.x+vr*.98,e.y-bob+vr*.78);
-    for(let i=0;i<4;i++){const wx=e.x+vr*.98-(i+.5)*vr*.49;
-      ctx.quadraticCurveTo(wx,e.y-bob+vr*1.02,wx-vr*.245,e.y-bob+vr*.78);}
-    ctx.closePath();ctx.fill();
-    ctx.globalAlpha=.75;ctx.fillStyle='#241B52';
-    ctx.beginPath();ctx.arc(e.x-vr*.34,e.y-bob-vr*.22,vr*.13,0,7);
-    ctx.arc(e.x+vr*.34,e.y-bob-vr*.22,vr*.13,0,7);ctx.fill();
-    ctx.beginPath();ctx.ellipse(e.x,e.y-bob+vr*.14,vr*.15,vr*.2,0,0,7);ctx.fill();
+    ctx.arc(e.x,gy-vr*.28,vr*.92,Math.PI,0);
+    ctx.lineTo(e.x+vr*.92,gy+vr*.72);
+    for(let i=0;i<4;i++){const wx=e.x+vr*.92-(i+.5)*vr*.46;
+      ctx.quadraticCurveTo(wx,gy+vr*1.04,wx-vr*.23,gy+vr*.72);}
+    ctx.closePath();
+    ctx.fillStyle=col;ctx.fill();
+    ctx.globalAlpha=.35;ctx.fillStyle='#FFFFFF';
+    ctx.beginPath();ctx.ellipse(e.x-vr*.34,gy-vr*.62,vr*.34,vr*.2,-.5,0,7);ctx.fill();
+    ctx.globalAlpha=1;ctx.lineWidth=4;ctx.strokeStyle='rgba(16,14,36,.55)';
+    ctx.beginPath();
+    ctx.arc(e.x,gy-vr*.28,vr*.92,Math.PI,0);
+    ctx.lineTo(e.x+vr*.92,gy+vr*.72);
+    for(let i=0;i<4;i++){const wx=e.x+vr*.92-(i+.5)*vr*.46;
+      ctx.quadraticCurveTo(wx,gy+vr*1.04,wx-vr*.23,gy+vr*.72);}
+    ctx.closePath();ctx.stroke();
+    // olhinhos e boquinha de fantasma
+    ctx.fillStyle='#100E24';
+    ctx.beginPath();ctx.ellipse(e.x-vr*.32,gy-vr*.3,vr*.11,vr*.17,0,0,7);
+    ctx.ellipse(e.x+vr*.32,gy-vr*.3,vr*.11,vr*.17,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(e.x,gy+vr*.08,vr*.13,vr*.18,0,0,7);ctx.fill();
+    // bochechas
+    ctx.globalAlpha=.45;ctx.fillStyle='#FF9FB6';
+    ctx.beginPath();ctx.ellipse(e.x-vr*.56,gy-vr*.02,vr*.16,vr*.1,0,0,7);
+    ctx.ellipse(e.x+vr*.56,gy-vr*.02,vr*.16,vr*.1,0,0,7);ctx.fill();
+    ctx.globalAlpha=1;
+    // chapéu da pessoa por cima
+    const hs=hatSrc(e.avatar),hi=hs&&loadImg(hs);
+    if(hi&&hi.complete&&hi.naturalWidth){
+      ctx.imageSmoothingEnabled=false;
+      const hw=vr*2.3,hh=hw*(hi.naturalHeight/hi.naturalWidth||1);
+      ctx.drawImage(hi,e.x-hw/2,gy-vr*1.2-hh*.55,hw,hh);}
     ctx.restore();ctx.globalAlpha=1;}
   // escudo de nascimento: bolha translúcida (tanque/queimada)
   if(e.spawnShieldT>0&&!e.ghost&&Host.phase==='play'){
@@ -6234,8 +6269,21 @@ function drawIntro(){
   ctx.fillStyle='rgba(18,3,31,.62)';ctx.fillRect(0,0,W,H);
   const p=1-Math.max(0,Host.introT-2.9)/.5; // entrada do cartão
   const scale=.8+.2*clamp(p,0,1);
-  const linhas=m.desc.split('\n');
-  const cardH=326+linhas.length*38; // cresce com a descrição: nada sobrepõe
+  // descrição sempre dentro da caixa: normaliza \n literal e quebra por palavra
+  const wrap=(txt,maxW)=>{const out=[];
+    String(txt||'').replace(/\\n/g,'\n').split('\n').forEach(par=>{
+      let cur='';par.split(/\s+/).filter(Boolean).forEach(w=>{
+        const t=cur?cur+' '+w:w;
+        if(actx.measureText(t).width>maxW&&cur){out.push(cur);cur=w;}else cur=t;});
+      if(cur)out.push(cur);});
+    return out.length?out:[''];};
+  actx.font='800 29px Nunito';
+  let linhas=wrap(m.desc,796),descFs=29;
+  while(linhas.length>3&&descFs>21){descFs-=2;actx.font='800 '+descFs+'px Nunito';
+    linhas=wrap(m.desc,796);}
+  actx.font='800 25px Nunito';
+  const ctrlLinhas=wrap(m.controls||'Joystick anda • botão = ombrada • emotes no celular!',796);
+  const cardH=326+linhas.length*(descFs+9)+(ctrlLinhas.length-1)*32;
   ctx.save();ctx.translate(W/2,H/2);ctx.scale(scale,scale);
   ctx.fillStyle='#100E24';ctx.fillRect(-428,-cardH/2+12,872,cardH);
   ctx.fillStyle='#262154';ctx.fillRect(-440,-cardH/2,872,cardH);
@@ -6244,14 +6292,16 @@ function drawIntro(){
   let y=-cardH/2+52;
   ctx.font='800 20px Nunito';ctx.fillStyle='#42DDB0';
   ctx.fillText('JOGO '+(Host.qi+1)+' DE '+Host.queue.length,0,y);y+=62;
-  ctx.font='600 58px Fredoka';
+  let nameFs=58;ctx.font='600 '+nameFs+'px Fredoka';
+  while(ctx.measureText(m.name).width>796&&nameFs>30){nameFs-=4;
+    ctx.font='600 '+nameFs+'px Fredoka';}
   ctx.fillStyle='#100E24';ctx.fillText(m.name,4,y+4);
   ctx.fillStyle='#FFCA45';ctx.fillText(m.name,0,y);y+=52;
-  ctx.font='800 29px Nunito';ctx.fillStyle='#FFFFFF';
-  linhas.forEach(line=>{ctx.fillText(line,0,y);y+=38;});
+  ctx.font='800 '+descFs+'px Nunito';ctx.fillStyle='#FFFFFF';
+  linhas.forEach(line=>{ctx.fillText(line,0,y);y+=descFs+9;});
   y+=8;
   ctx.font='800 25px Nunito';ctx.fillStyle='#42DDB0';
-  ctx.fillText(m.controls||'Joystick anda • botão = ombrada • emotes no celular!',0,y);y+=46;
+  ctrlLinhas.forEach(line=>{ctx.fillText(line,0,y);y+=32;});y+=14;
   // quem vai jogar: número + nome na cor de cada um (máx 4, uma fileira)
   const roster=participants();
   ctx.font='800 24px Nunito';

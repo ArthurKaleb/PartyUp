@@ -694,3 +694,20 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
 }
 .custom-stage{align-self:stretch}
 #custom-preview{margin:auto 0}
+
+/* vencedor em destaque, sem ranking (26/12/2026) */
+.winner-box{text-align:center;padding:6px 0 2px;animation:heroPop .5s both}
+.winner-crown{font-size:44px;line-height:1;filter:drop-shadow(0 4px 10px rgba(255,202,69,.55))}
+.winner-av canvas{width:150px;height:150px;image-rendering:pixelated}
+.champ-box .winner-av canvas{width:170px;height:170px}
+.winner-nm{font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(30px,6vw,46px);
+  color:#FFCA45;text-shadow:3px 3px 0 #100E24;line-height:1.1;overflow-wrap:anywhere}
+.winner-dt{font-size:23px;color:var(--turq);margin-top:2px;overflow-wrap:anywhere}
+.party-row{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:14px}
+.party-hero{display:flex;flex-direction:column;align-items:center;gap:2px;animation:heroPop .45s both}
+.party-hero canvas{width:74px;height:74px;image-rendering:pixelated}
+.party-hero .nm{font-size:21px;line-height:1.1;max-width:130px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.party-hero .title{font-family:'Fredoka',monospace;font-size:9px;line-height:1.5;color:var(--turq)}
+.ov-card h2,.ov-card .sub{overflow-wrap:anywhere}
+#final-grid{display:block}
