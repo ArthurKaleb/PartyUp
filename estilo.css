@@ -1061,3 +1061,14 @@ button:disabled{transform:none}
   #m-customize small{font-size:14px}}
 @media (max-height:500px) and (orientation:landscape){
   #menu-hero{width:118px;height:118px;margin:-40px -32px -40px -24px}}
+
+/* ===== VOLTAR AO PADRÃO full width + respiro embaixo (26/12/2026) =====
+   Pedido do Luciano pela foto: botão pegando todo o width da caixa
+   das barras e botões de baixo sem colar na borda. */
+.hat-reset{grid-column:1/-1;justify-self:stretch;width:100%}
+.custom-actions{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+@media (max-width:820px) and (orientation:portrait){
+  #scr-customize{padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .custom-opts{padding-bottom:14px}
+  .custom-actions{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+}
