@@ -20,7 +20,7 @@ Todos têm **dificuldade progressiva**: FASE 2 aos 20s e FASE 3 aos 38s, com avi
 - 💣 **Pega-Pega Explosivo** — cada explosão encurta o pavio e atordoa quem tá perto
 - 🪖 **Guerra de Tanques** — tiro ricocheteia na parede, blocos orbitam, 3 vidas
 - 🏐 **Queimada Maluca** — mais bolas entram nas fases, arremesso acelera
-- 🏎️ **Carrinhos Bate-Bate** — turbo, poças de óleo que fazem derrapar, quique bônus
+- 🐔 **Pega as Galinhas!** — pegue galinhas (até 3 na cabeça) e leve pro seu cercado; ombrada derruba, dá pra roubar do cercado alheio e a dourada vale 3
 - 🎳 **Fuja do Bolão** — na FASE 2 entra um segundo bolão menor e mais rápido
 - 🧟 **Pega-Pega Zumbi** — zumbis aceleram, névoa fecha, infecção alcança mais longe
 - 🎨 **Cor Certa** — tempo encurta a cada rodada e uma casa isca pisca pra enganar
@@ -50,13 +50,13 @@ cenarios/<jogo>/fundo.webp   cenário completo da arena (1280x720)
 cenarios/<jogo>/objetos/     objetos daquele jogo (PNG transparente)
 ```
 
-Jogos: `sumo`, `lava`, `bomba`, `tanque`, `queimada`, `batebate`, `bolao`,
-`zumbi`, `cores`, `rastro`, `serras`, `pintor`.
+Jogos: `sumo`, `lava`, `bomba`, `tanque`, `queimada`, `bolao`,
+`zumbi`, `cores`, `rastro`, `serras`, `pintor`, `galinhas`.
 
 Objetos ligados ao gameplay (trocar muda o jogo na hora):
 `queimada/objetos/bola.png`, `bolao/objetos/bolao.png` e `bolao-pequeno.png`,
 `serras/objetos/serra.png`, `bomba/objetos/bomba.png`,
-`batebate/objetos/oleo.png`, `lava/objetos/bloco.png`.
+`lava/objetos/bloco.png`.
 Os demais objetos (árvore, barril, caixa, TNT, cacto, lápide, lanterna,
 engrenagem, troncos, baldes de tinta etc.) são a biblioteca de props de cada
 cenário, já desenhados dentro do `fundo.webp` — servem para montar um fundo
