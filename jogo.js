@@ -793,12 +793,12 @@ function animatePreview(id){cancelAnimationFrame(previewAnim);
 (function(){const mc=$('#menu-hero');if(!mc)return;const mx=mc.getContext('2d');
   (function loop(t){requestAnimationFrame(loop);
     if(document.hidden||!$('#scr-menu').classList.contains('on'))return;
-    mx.clearRect(0,0,128,128);
+    mx.clearRect(0,0,192,192);
     const cyc=(t%2100)/2100;let bob=Math.sin(t/300)*2.5,sq=Math.sin(t/300)*.04;
     if(cyc>.66&&cyc<.9){const p=(cyc-.66)/.24;
-      bob-=Math.sin(p*Math.PI)*9;sq+=p<.18?.13*Math.sin(p/.18*Math.PI)
+      bob-=Math.sin(p*Math.PI)*13;sq+=p<.18?.13*Math.sin(p/.18*Math.PI)
         :-.11*Math.sin((p-.18)/.82*Math.PI);}
-    drawHero(mx,Me.avatar,64,84+bob,64,{squash:sq});})(0);})();
+    drawHero(mx,Me.avatar,96,126+bob,96,{squash:sq});})(0);})();
 
 /* ================= MENU ================= */
 const MODES=[]; // preenchido na parte dos modos
