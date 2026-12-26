@@ -80,7 +80,9 @@ function garantirNos(){
     comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=6;
     srcA.connect(ganhoA);srcB.connect(ganhoB);
     ganhoA.connect(filtro);ganhoB.connect(filtro);
-    filtro.connect(comp);comp.connect((som()&&som().master)||c.destination);
+    filtro.connect(comp);
+    // barramento de música separado: impacto grande abaixa só ela
+    comp.connect((som()&&(som().musicBus||som().master))||c.destination);
     [canalA,canalB].forEach(a=>a.addEventListener('error',()=>{
       if(a===ativo&&atual)fallback(atual);
     }));
