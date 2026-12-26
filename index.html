@@ -600,7 +600,7 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
   #pad-score{margin-right:72px}#pad-score .sub{display:none}
   #pad-opts{position:absolute;top:66px;left:12px;margin:0;z-index:6}}
 
-/* Cor Certa no celular: símbolo + nome enormes (acessível a daltônicos) */
+/* Cor Certa no celular: nome da cor enorme na cor pedida */
 #pad-color-cue{position:absolute;top:112px;left:50%;transform:translateX(-50%);z-index:6;
   display:flex;align-items:center;gap:16px;padding:10px 26px 12px;border-radius:999px;
   border:4px solid rgba(16,14,36,.9);color:#fff;font-family:'Fredoka',sans-serif;
@@ -608,7 +608,6 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
   box-shadow:0 18px 44px rgba(0,0,0,.5),0 10px 40px rgba(255,255,255,.18);
   text-shadow:0 3px 0 rgba(16,14,36,.55);pointer-events:none;white-space:nowrap}
 #pad-color-cue[hidden]{display:none}
-#pad-color-symbol{font-size:1.35em;line-height:.9}
 @media (orientation:portrait){#pad-color-cue{top:150px;font-size:clamp(30px,9vw,44px)}}
 
 /* ============ PERSONALIZAR EM ABAS (25/12/2026, igual SUPER DUPER):
@@ -757,7 +756,7 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
   </div>
   <div id="pad-area">
     <div id="pad-banner"><div class="bt" id="pad-bt">SALA DE ESPERA</div><div class="bs" id="pad-bs">Ande à vontade — o host já começa!</div></div>
-    <div id="pad-color-cue" aria-live="polite" hidden><span id="pad-color-symbol">★</span><span id="pad-color-name">VERMELHO</span></div>
+    <div id="pad-color-cue" aria-live="polite" hidden><span id="pad-color-name">VERMELHO</span></div>
     <button id="pad-leave">SAIR</button>
     <div id="joy-zone">
       <div id="joy-base"></div><div id="joy-knob"></div>
@@ -4764,7 +4763,6 @@ function updatePadColorCue(cue){
   const el=$('#pad-color-cue');if(!el)return;
   if(!cue){el.hidden=true;return;}
   el.hidden=false;
-  $('#pad-color-symbol').textContent=cue[0]||'★';
   $('#pad-color-name').textContent=cue[1]||'';
   el.style.background=cue[2]||'#FF4F85';
   el.style.color=['#eccc68','#ffa502','#2ed573'].includes(cue[2])?'#17152E':'#FFFFFF';
@@ -5113,7 +5111,7 @@ function sendSnap(){
       const rank=participants().slice()
         .sort((a,b)=>(b.total+b.metric)-(a.total+a.metric)).indexOf(e)+1;
       const cue=m&&m.id==='cores'&&Host.phase==='play'&&m.ms?
-        [m.palette[m.ms.target][2],m.palette[m.ms.target][1],
+        ['',m.palette[m.ms.target][1],
          m.palette[m.ms.target][0]]:null;
       return [e.id,Math.round(e.metric),e.total,flags,sub,di.label,di.cd,
         Math.round(Math.max(0,e.dashCd)*100)/100,
@@ -7556,9 +7554,9 @@ MODES.push(
       actx.fillStyle='#ffa502';actx.fillText(txt,W/2,120);}}
 },
 { id:'cores',name:'COR CERTA',time:65,noExtras:true,
-  controls:'Joystick corre pro símbolo pedido • botão = ombrada!',
-  objective:'Fique na cor e no símbolo pedidos antes do tempo acabar!',
-  desc:'Anunciou a cor? Corre pra ela — cada cor tem um símbolo\n(★ ● ▲ ■ ♥ ☾), no piso, na faixa e no celular. A casa isca\npisca pra enganar, mas para antes do fim. Depois da rodada 8\nsó uma casa é a certa e as casas trocam de lugar!',
+  controls:'Joystick corre pra cor pedida • botão = ombrada!',
+  objective:'Fique na cor pedida antes do tempo acabar!',
+  desc:'Anunciou a cor? Corre pra ela antes do tempo acabar!\nA casa isca pisca pra enganar, mas para antes do fim.\nDepois da rodada 8 só uma casa é a certa e as casas\ntrocam de lugar!',
   palette:[['#ff4757','VERMELHO','★'],['#3742fa','AZUL','●'],
     ['#2ed573','VERDE','▲'],['#ffa502','LARANJA','■'],
     ['#eccc68','AMARELO','♥'],['#ff6b81','ROSA','☾']],
@@ -7596,8 +7594,8 @@ MODES.push(
     if(ms.round===4)announce('⚡ FASE 2!','Cuidado com a casa isca piscando!','#FF4F85');
     if(ms.round===8)announce('⚡ FASE 3!','Tempo curtíssimo, corre!','#FF4F85');
     if(ms.round===9)announce('⚡ SÓ UMA CASA CERTA!','E as casas trocam de lugar!','#FF4F85');
-    if(!first)announce(this.palette[ms.target][2]+' '+this.palette[ms.target][1]+'!',
-      'Corre pra cor e pro símbolo certos!','#FFFFFF');
+    if(!first)announce(this.palette[ms.target][1]+'!',
+      'Corre pra cor certa!','#FFFFFF');
     Sound.beep(true);},
   tileIndexAt(x,y){const tw=(W-160)/4,th=(H-200)/3;
     const i=Math.floor((x-80)/tw),j=Math.floor((y-130)/th);
@@ -7648,12 +7646,11 @@ MODES.push(
   detail(e){return e.colorPts+' pts de cor • '+Math.max(0,e.lives)+' vida(s)';},
   padSub(e){return e.ghost?'fantasma • jogue tomates!':
     '♥'.repeat(Math.max(0,e.lives))+' • vá pro '+
-    this.palette[this.ms.target][2]+' '+this.palette[this.ms.target][1]+'!';},
+    this.palette[this.ms.target][1]+'!';},
   draw(){const ms=this.ms,C=CONFIG.cores,tw=(W-160)/4,th=(H-200)/3;
     drawScene('cores');
     for(let i=0;i<4;i++)for(let j=0;j<3;j++){
       const k=j*4+i,c=this.palette[ms.tiles[k]][0];
-      const sym=this.palette[ms.tiles[k]][2];
       const x=80+i*tw,y=130+j*th;
       const fall=ms.tileFall[k]||0;
       const fy=fall*fall*132;
@@ -7665,20 +7662,27 @@ MODES.push(
       actx.globalAlpha=(dim?.3:1)*(1-fall*.72);
       actx.fillStyle='#100E24';actx.fillRect(x+4,y+8,tw-8,th-8);
       // isca: pisca a cor pedida, mas ENCERRA antes de 1s pro fim
-      // (o símbolo continua o da casa de verdade: daltônico não é enganado)
       const isFake=ms.phase==='count'&&ms.fake===k&&ms.t>C.iscaFim&&
         ms.total-ms.t>.22&&Math.floor(Host.elapsed*10)%2===0;
       const shown=isFake?this.palette[ms.target][0]:c;
+      // casa limpa só com a cor: gradiente suave, brilho no topo
+      // e sombra interna embaixo pra não ficar chapada
       const cg=actx.createLinearGradient(x,y,x,y+th);
-      cg.addColorStop(0,'#FFFFFF');cg.addColorStop(.18,shown);
-      cg.addColorStop(1,shown);
+      cg.addColorStop(0,shown);cg.addColorStop(1,shown);
       actx.fillStyle=cg;actx.fillRect(x+4,y+3,tw-8,th-11);
-      // símbolo grande da cor, no meio da casa
-      actx.font='700 78px Fredoka';actx.textAlign='center';
-      actx.fillStyle='rgba(16,14,36,.42)';
-      actx.fillText(sym,x+tw/2+3,y+th/2+30);
-      actx.fillStyle='rgba(255,255,255,.92)';
-      actx.fillText(sym,x+tw/2,y+th/2+27);
+      const luz=actx.createLinearGradient(x,y,x,y+th);
+      luz.addColorStop(0,'rgba(255,255,255,.38)');
+      luz.addColorStop(.35,'rgba(255,255,255,.06)');
+      luz.addColorStop(.75,'rgba(0,0,0,.05)');
+      luz.addColorStop(1,'rgba(0,0,0,.30)');
+      actx.fillStyle=luz;actx.fillRect(x+4,y+3,tw-8,th-11);
+      // brilho diagonal discreto
+      actx.save();actx.beginPath();actx.rect(x+4,y+3,tw-8,th-11);actx.clip();
+      actx.fillStyle='rgba(255,255,255,.10)';
+      actx.beginPath();
+      actx.moveTo(x+tw*.08,y+th);actx.lineTo(x+tw*.52,y);
+      actx.lineTo(x+tw*.78,y);actx.lineTo(x+tw*.34,y+th);
+      actx.closePath();actx.fill();actx.restore();
       if(ms.phase==='count'&&ms.tiles[k]===ms.target&&ms.t<.8){
         actx.strokeStyle='rgba(255,255,255,'+(.5+Math.sin(Host.elapsed*14)*.4)+')';
         actx.lineWidth=5;actx.strokeRect(x+9,y+8,tw-18,th-21);}
@@ -7696,14 +7700,14 @@ MODES.push(
         actx.font='34px "Fredoka"';actx.textAlign='center';
         actx.fillStyle='rgba(18,3,31,.75)';actx.fillText('✓',x+tw-30,y+42);}
       actx.restore();actx.globalAlpha=1;}
-    // faixa grande: símbolo + nome da cor pedida + contagem
+    // faixa grande: nome da cor pedida + contagem
     const tc=this.palette[ms.target];
     actx.fillStyle='#100E24';actx.fillRect(W/2-268,58,544,58);
     actx.fillStyle=tc[0];actx.fillRect(W/2-272,54,544,58);
     actx.lineWidth=4;actx.strokeStyle='#100E24';actx.strokeRect(W/2-272,54,544,58);
-    actx.font='700 32px Fredoka';actx.textAlign='center';
+    actx.font='700 38px Fredoka';actx.textAlign='center';
     actx.fillStyle=['#eccc68','#ffa502','#2ed573'].includes(tc[0])?'#17152E':'#FFFFFF';
-    actx.fillText(tc[2]+' '+tc[1]+'!'+
+    actx.fillText(tc[1]+'!'+
       (ms.phase==='count'?'  '+Math.ceil(Math.max(0,ms.t)):''),W/2,96);
     if(ms.phase==='count'){
       actx.fillStyle='rgba(18,3,31,.8)';actx.fillRect(W/2-272,116,544,10);
