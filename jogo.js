@@ -51,8 +51,18 @@ function loadImg(src){if(!src)return null;if(!imgCache[src]){const i=new Image()
 FACES.forEach(f=>loadImg(f.src));HATS.forEach(h=>loadImg(h.src));
 function faceSrc(av){return (av&&av.faceSrc)||(FACES.find(f=>f.id===(av&&av.face))||FACES[0]).src;}
 function hatSrc(av){if(!av||av.hat==='nenhum')return null;return av.hatSrc||(HATS.find(h=>h.id===av.hat)||{}).src||null;}
+/* Ajuste do chapéu (pedido do Luciano, 26/12/2026): tamanho padrão
+   MENOR (0,82 do tamanho antigo) e altura ajustável na personalização.
+   hatSize = escala do chapéu; hatAlt = sobe (+) / desce (−), em fração
+   do tamanho do corpo. Skin antiga sem os campos = padrão novo. */
+const HAT_SIZE_DEF=.82,HAT_SIZE_MIN=.5,HAT_SIZE_MAX=1.15,HAT_ALT_MIN=-.15,HAT_ALT_MAX=.15;
+function hatSize(av){const v=Number(av&&av.hatSize);
+  return clamp(Number.isFinite(v)?v:HAT_SIZE_DEF,HAT_SIZE_MIN,HAT_SIZE_MAX);}
+function hatAlt(av){const v=Number(av&&av.hatAlt);
+  return clamp(Number.isFinite(v)?v:0,HAT_ALT_MIN,HAT_ALT_MAX);}
 function randomAvatar(){const f=pick(FACES),h=pick(HATS);
-  return {shape:pick(SHAPES),color:pick(COLOR_IDS),face:f.id,faceSrc:f.src,hat:h.id,hatSrc:h.src||undefined};}
+  return {shape:pick(SHAPES),color:pick(COLOR_IDS),face:f.id,faceSrc:f.src,hat:h.id,hatSrc:h.src||undefined,
+    hatSize:HAT_SIZE_DEF,hatAlt:0};}
 
 /* ===== Herói refinado (pedido do Luciano, 26/12/2026): sem estilo
    pixelado, bordas levemente arredondadas, gradiente/gloss premium.
@@ -176,8 +186,8 @@ function drawHero(ctx,av,x,y,size,o){
   if(fi&&fi.complete&&fi.naturalWidth){const fs=size*.86;
     drawSmooth(ctx,fi,fsr,-fs/2,-fs/2+size*.04,fs,fs);}
   const hs=hatSrc(av),hi=hs&&loadImg(hs);
-  if(hi&&hi.complete&&hi.naturalWidth){const hw=size*1.24,hh=hw*(hi.naturalHeight/hi.naturalWidth||1);
-    drawSmooth(ctx,hi,hs,-hw/2,-r-hh*.62,hw,hh);}
+  if(hi&&hi.complete&&hi.naturalWidth){const hw=size*1.24*hatSize(av),hh=hw*(hi.naturalHeight/hi.naturalWidth||1);
+    drawSmooth(ctx,hi,hs,-hw/2,-r-hh*.62-hatAlt(av)*size,hw,hh);}
   ctx.restore();
 }
 function heroCanvas(av,size){const c=document.createElement('canvas');c.width=c.height=size*4;
@@ -340,7 +350,8 @@ function validAvatar(raw){
   return {shape:SHAPES.includes(raw.shape)?raw.shape:'square',
     color:COLORS[raw.color]?raw.color:'pink',
     face:face?face.id:FACES[0].id,faceSrc:face?face.src:FACES[0].src,
-    hat:hat?hat.id:'nenhum',hatSrc:hat&&hat.src?hat.src:undefined};
+    hat:hat?hat.id:'nenhum',hatSrc:hat&&hat.src?hat.src:undefined,
+    hatSize:hatSize(raw),hatAlt:hatAlt(raw)};
 }
 function saveHero(){try{localStorage.setItem(HERO_KEY,JSON.stringify(Me.avatar));}catch(e){}}
 (function loadHero(){
@@ -406,10 +417,38 @@ function buildCustomize(box,previewId,onChange){
   mk('rosto','ROSTO',FACES,(b,it)=>{const i=document.createElement('img');
     i.src=it.src;i.alt='';i.loading='lazy';b.appendChild(i);},
     ()=>Me.avatar.face,it=>{Me.avatar.face=it.id;Me.avatar.faceSrc=it.src;});
+  let refreshHatAdj=()=>{};
   mk('chapeu','CHAPÉU',HATS,(b,it)=>{if(it.src){const i=document.createElement('img');
       i.src=it.src;i.alt='';i.loading='lazy';b.appendChild(i);}
     else b.innerHTML='<span class="none-x">∅</span>';},
-    ()=>Me.avatar.hat,it=>{Me.avatar.hat=it.id;Me.avatar.hatSrc=it.src||undefined;});
+    ()=>Me.avatar.hat,it=>{Me.avatar.hat=it.id;Me.avatar.hatSrc=it.src||undefined;refreshHatAdj();});
+  /* Barras de ajuste do chapéu: altura (sobe/desce) e tamanho.
+     Prévia atualiza ao vivo (animatePreview lê Me.avatar); salva na skin. */
+  const adj=document.createElement('div');adj.className='hat-adj';
+  const mkBar=(label,min,max,step,get,set)=>{
+    const row=document.createElement('label');row.className='hat-bar';
+    const lab=document.createElement('span');lab.textContent=label;row.appendChild(lab);
+    const inp=document.createElement('input');inp.type='range';
+    inp.min=min;inp.max=max;inp.step=step;inp.value=get();
+    inp.setAttribute('aria-label',label);
+    inp.oninput=()=>{set(Number(inp.value));onChange&&onChange();};
+    row.appendChild(inp);adj.appendChild(row);return inp;};
+  const barAlt=mkBar('ALTURA DO CHAPÉU',-15,15,1,
+    ()=>Math.round(hatAlt(Me.avatar)*100),v=>Me.avatar.hatAlt=v/100);
+  const barTam=mkBar('TAMANHO DO CHAPÉU',50,115,1,
+    ()=>Math.round(hatSize(Me.avatar)*100),v=>Me.avatar.hatSize=v/100);
+  const reset=document.createElement('button');reset.type='button';
+  reset.className='hat-reset';reset.textContent='VOLTAR AO PADRÃO';
+  reset.onclick=()=>{Me.avatar.hatSize=HAT_SIZE_DEF;Me.avatar.hatAlt=0;
+    refreshHatAdj();Sound.pop();onChange&&onChange();};
+  adj.appendChild(reset);
+  panels.chapeu.appendChild(adj);
+  refreshHatAdj=()=>{const sem=Me.avatar.hat==='nenhum';
+    barAlt.value=Math.round(hatAlt(Me.avatar)*100);
+    barTam.value=Math.round(hatSize(Me.avatar)*100);
+    barAlt.disabled=barTam.disabled=reset.disabled=sem;
+    adj.classList.toggle('off',sem);};
+  refreshHatAdj();
   const rnd=document.createElement('button');rnd.type='button';rnd.className='btn-orange big-cta';
   rnd.textContent='SURPREENDA-ME! (herói aleatório)';
   rnd.onclick=()=>{Me.avatar=randomAvatar();Sound.coin();
@@ -692,6 +731,7 @@ function showEmote(e,i){if(!e||e.emoteCd>0)return;e.emoteCd=1.1;
   e.emote={txt:EMOTES[i]||'HA!',t:0};Sound.emote(i);
   burst(e.x,e.y-e.r-30,'#FFFFFF',5,120);}
 function ent(id,name,avatar,opts){
+  avatar=validAvatar(avatar)||randomAvatar();
   return Object.assign({id,name,avatar,isHost:false,isBot:false,input:{x:0,y:0},
     x:W/2,y:H/2,vx:0,vy:0,r:27,alive:true,ghost:false,total:0,metric:0,detail:'',
     stun:0,slowT:0,spinT:0,dashCd:0,dashT:0,face:1,squash:0,lastHitBy:null,lastHitT:0,ko:0,
@@ -6203,8 +6243,8 @@ function drawEntity(e){
     // chapéu da pessoa por cima
     const hs=hatSrc(e.avatar),hi=hs&&loadImg(hs);
     if(hi&&hi.complete&&hi.naturalWidth){
-      const hw=vr*2.3,hh=hw*(hi.naturalHeight/hi.naturalWidth||1);
-      drawSmooth(ctx,hi,hs,e.x-hw/2,gy-vr*1.2-hh*.55,hw,hh);}
+      const hw=vr*2.3*hatSize(e.avatar),hh=hw*(hi.naturalHeight/hi.naturalWidth||1);
+      drawSmooth(ctx,hi,hs,e.x-hw/2,gy-vr*1.2-hh*.55-hatAlt(e.avatar)*vr*2,hw,hh);}
     ctx.restore();ctx.globalAlpha=1;}
   // escudo de nascimento: bolha translúcida (tanque/queimada)
   if(e.spawnShieldT>0&&!e.ghost&&Host.phase==='play'){
