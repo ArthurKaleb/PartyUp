@@ -53,7 +53,7 @@ const MAPA={
   galinhas:{trilha:'passaros',vol:.44,rate:1},
   vencedor:{trilha:'vencedor',vol:.50,rate:1}           // resultados e final da festa
 };
-let atual=null, intensidadeAlvo=1;
+let atual=null, intensidadeAlvo=1, fora=false;   // fora = saiu do site: música parada
 let canalA=null, canalB=null, ativo=null;   // dois <audio> pro crossfade
 let ganhoA=null, ganhoB=null, filtro=null, nosProntos=false;
 const falhou=new Set();
@@ -61,6 +61,7 @@ const stats={trocas:0,fallbacks:0,porLugar:{}};
 
 function som(){return (typeof Sound!=='undefined')?Sound:null;}
 function ligado(){const s=som();return !s||s.on!==false;}
+function podeTocar(){return ligado()&&!fora&&!document.hidden;}
 function ctx(){const s=som();return (s&&s.ctx)||null;}
 
 function novoAudio(){
@@ -102,7 +103,7 @@ function rateDe(lugar){
 }
 function aplicar(rapido){
   if(!nosProntos||!ativo)return;
-  if(!ligado()){ativo.pause();return;}
+  if(!podeTocar()){ativo.pause();const o=ativo===canalA?canalB:canalA;if(o)o.pause();return;}
   const c=ctx(),t=c.currentTime,dur=rapido?.15:1.1;
   const gAtivo=ativo===canalA?ganhoA:ganhoB;
   const gOutro=ativo===canalA?ganhoB:ganhoA;
@@ -123,6 +124,7 @@ function fallback(lugar){
   const trilha=MAPA[lugar]&&MAPA[lugar].trilha;
   if(trilha)falhou.add(trilha);
   stats.fallbacks++;
+  if(fora||document.hidden)return;   // fora do site nada toca; ao voltar, voltar() retoma
   if(window.Musicas){
     const proc=['sumo','bomba','tanque','zumbi','rastro','pintor','galinhas']
       .includes(lugar)?lugar:'festa';
@@ -148,16 +150,29 @@ function tocar(lugar,intensidade){
   aplicar(false);retomar();
 }
 function retomar(){
-  if(!ativo||!ligado())return;
+  if(!ativo||!podeTocar())return;
   const p=ativo.play();
   if(p&&p.catch)p.catch(()=>{/* autoplay bloqueado: próximo toque retoma */});
 }
 function intensidade(n){
   intensidadeAlvo=n;
   if(atual&&falhou.has(MAPA[atual].trilha)){
-    if(window.Musicas)Musicas.intensidade(n);return;
+    if(window.Musicas&&podeTocar())Musicas.intensidade(n);return;
   }
   aplicar(true);
+}
+/* Saiu do site (aba/app/minimizar/bloquear/fechar): para de verdade.
+   Voltou: retoma a trilha da tela atual se o SOM estiver ON. */
+function suspender(){
+  fora=true;
+  if(canalA)canalA.pause();if(canalB)canalB.pause();
+  if(window.Musicas)Musicas.parar();
+}
+function voltar(){
+  fora=false;
+  if(!atual||!ligado())return;
+  if(falhou.has(MAPA[atual].trilha)){fallback(atual);return;}
+  aplicar(true);retomar();   // se o navegador exigir gesto, o 1º toque retoma
 }
 function parar(){
   atual=null;
@@ -165,7 +180,7 @@ function parar(){
   if(window.Musicas)Musicas.parar();
 }
 window.Trilhas={
-  tocar,intensidade,parar,retomar,aplicar:()=>aplicar(true),
+  tocar,intensidade,parar,retomar,suspender,voltar,aplicar:()=>aplicar(true),
   atual:()=>atual,mapa:MAPA,stats,
   tocando:()=>!!(ativo&&!ativo.paused&&ativo.currentTime>0),
   srcAtual:()=>ativo?decodeURIComponent(ativo.src.split('/').pop()):null

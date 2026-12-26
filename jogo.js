@@ -344,7 +344,7 @@ function heroCanvas(av,size){const c=document.createElement('canvas');c.width=c.
    analisador -> limitador -> saída. Efeito tem transiente + corpo
    grave + cauda curta; impacto grande abaixa a música por um
    instante (ducking leve), sem ela sumir nem bombear. */
-const Sound={ctx:null,on:true,musicTimer:0,step:0,_last:{},_duckUntil:0,
+const Sound={ctx:null,on:true,fora:false,musicTimer:0,step:0,_last:{},_duckUntil:0,
   init(){if(this.ctx)return;try{
     this.ctx=new(window.AudioContext||window.webkitAudioContext)();
     const c=this.ctx;
@@ -367,11 +367,12 @@ const Sound={ctx:null,on:true,musicTimer:0,step:0,_last:{},_duckUntil:0,
     for(let i=0;i<n;i++){const w=Math.random()*2-1;
       lp=lp*.72+w*.28;d[i]=w*.72+lp*.55;} // branco + um pouco de corpo
   }catch(e){}},
-  resume(){this.init();if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();},
+  resume(){if(document.hidden||this.fora)return;this.init();
+    if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();},
   /* evita 4 impactos no mesmo frame virarem uma parede clipada */
   _gate(nome,ms){const t=performance.now();
     if(t-(this._last[nome]||0)<ms)return false;this._last[nome]=t;return true;},
-  duck(nivel,dur){if(!this.ctx||!this.musicBus)return;
+  duck(nivel,dur){if(!this.ctx||!this.musicBus||this.fora||document.hidden)return;
     const t=this.ctx.currentTime,ate=t+(dur||.3);
     if(ate<this._duckUntil&&nivel>.7)return; // já abaixada: não bombeia
     this._duckUntil=Math.max(this._duckUntil,ate);
@@ -379,7 +380,7 @@ const Sound={ctx:null,on:true,musicTimer:0,step:0,_last:{},_duckUntil:0,
     g.cancelScheduledValues(t);
     g.setTargetAtTime(nivel,t,.012);
     g.setTargetAtTime(1,ate,.09);},
-  tone(f0,f1,dur,type,vol,when,opts){if(!this.ctx||!this.on)return;
+  tone(f0,f1,dur,type,vol,when,opts){if(!this.ctx||!this.on||this.fora||document.hidden)return;
     opts=opts||{};const t=this.ctx.currentTime+(when||0);
     const o=this.ctx.createOscillator(),g=this.ctx.createGain();
     o.type=type||'sine';o.frequency.setValueAtTime(Math.max(20,f0),t);
@@ -398,7 +399,7 @@ const Sound={ctx:null,on:true,musicTimer:0,step:0,_last:{},_duckUntil:0,
       g2.gain.exponentialRampToValueAtTime(v*opts.harm,t+atk);
       g2.gain.exponentialRampToValueAtTime(.001,t+dur*.8);
       o2.connect(g2);g2.connect(this.fx);o2.start(t);o2.stop(t+dur);}},
-  noise(dur,vol,freq,when,opts){if(!this.ctx||!this.on)return;
+  noise(dur,vol,freq,when,opts){if(!this.ctx||!this.on||this.fora||document.hidden)return;
     opts=opts||{};const t=this.ctx.currentTime+(when||0);
     const s=this.ctx.createBufferSource();s.buffer=this.noiseBuf;s.loop=true;
     const f=this.ctx.createBiquadFilter();
@@ -541,7 +542,30 @@ const Sound={ctx:null,on:true,musicTimer:0,step:0,_last:{},_duckUntil:0,
   startMusic(){if(window.Trilhas)Trilhas.tocar(Trilhas.atual()||'lobby',1);},
   stopMusic(){if(window.Trilhas)Trilhas.parar();}
 };
-document.addEventListener('pointerdown',()=>{Sound.resume();
+/* Música/efeitos SÓ no site (pedido do Luciano, 26/12/2026):
+   trocou de aba/app, minimizou, bloqueou ou fechou -> para tudo
+   (pausa as trilhas e suspende o contexto). Voltou -> retoma a
+   trilha da tela atual se o SOM estiver ON; se o navegador exigir
+   gesto, o pointerdown abaixo retoma no primeiro toque. */
+function audioSaiuDoSite(){
+  Sound.fora=true;
+  if(window.Trilhas)Trilhas.suspender();
+  if(Sound.ctx&&Sound.ctx.state==='running')Sound.ctx.suspend();
+}
+function audioVoltouAoSite(){
+  if(document.hidden)return;
+  const estavaFora=Sound.fora;Sound.fora=false;
+  if(!estavaFora||!Sound.on)return;
+  Sound.resume();
+  if(window.Trilhas)Trilhas.voltar();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)audioSaiuDoSite();else audioVoltouAoSite();});
+addEventListener('pagehide',audioSaiuDoSite);
+addEventListener('pageshow',audioVoltouAoSite);
+document.addEventListener('freeze',audioSaiuDoSite);
+document.addEventListener('resume',audioVoltouAoSite);
+document.addEventListener('pointerdown',()=>{if(!document.hidden&&Sound.fora)audioVoltouAoSite();Sound.resume();
   // tela inicial/grid/personalizar: música de tutorial (pedido do Luciano)
   if(window.Trilhas&&role!=='player'&&
      ['scr-menu','scr-pick','scr-customize'].some(id=>$('#'+id).classList.contains('on')))
