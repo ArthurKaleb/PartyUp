@@ -259,17 +259,10 @@ const Sound={ctx:null,on:true,musicTimer:0,step:0,
   emote(i){const base=[520,740,300,880][i||0];this.tone(base,base*1.5,.13,'triangle',.16);},
   fanfare(){[392,523,659,784,1046].forEach((f,i)=>this.tone(f,f,.34,'square',.13,i*.14));
     this.noise(1.4,.14,2800,.2);},
-  startMusic(){if(this.musicTimer||!this.ctx)return;
-    const bass=[110,0,110,0,131,0,98,0,110,0,110,0,165,0,147,131,
-                98,0,98,0,123,0,87,0,110,0,131,0,147,165,196,147];
-    const arp=[440,0,523,659,0,523,440,0,392,0,494,587,0,494,392,0];
-    this.musicTimer=setInterval(()=>{if(!this.on)return;const s=this.step++%32;
-      if(bass[s])this.tone(bass[s],bass[s],.17,'triangle',.16);
-      if(s%4===2)this.noise(.04,.045,6000);
-      if(s%8===4)this.noise(.09,.07,1800); // palmas
-      if(s%8===0)this.tone(55,40,.2,'sine',.28);
-      const a=arp[s%16];if(a&&s>=16)this.tone(a,a,.12,'square',.035);},205);},
-  stopMusic(){clearInterval(this.musicTimer);this.musicTimer=0;}
+  /* Música: um tema por jogo, na pasta musicas/ (motor + partituras).
+     Aqui só delega; intensidade dinâmica é ajustada no updateHost. */
+  startMusic(){if(window.Musicas)Musicas.tocar(Musicas.atual()||'festa',1);},
+  stopMusic(){if(window.Musicas)Musicas.parar();}
 };
 document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
 
@@ -880,6 +873,7 @@ $('#host-name').addEventListener('input',syncHostPlayer);
 function togglePause(){
   if(role!=='host'||(Host.phase!=='play'&&Host.phase!=='intro'))return;
   Host.paused=!Host.paused;
+  if(window.Musicas)Musicas.intensidade(Host.paused?.3:1);
   $('#host-pause').textContent=Host.paused?'CONTINUAR':'PAUSAR';
   socket.emit('host:event',{k:'banner',
     t:Host.paused?'PAUSADO':'VOLTOU!',s:Host.paused?'O host pausou — respira!':'Valendo!'});
@@ -4805,11 +4799,13 @@ function startRound(){
   $('#lobby-panel').style.display='none';$('#lobby-actions').style.display='none';
   $('#ov-results').classList.remove('on');$('#ov-final').classList.remove('on');
   fitArena();updateTouchOverlay();
+  if(window.Musicas)Musicas.tocar(mode.id,.4);
   Sound.whistle();sendSnap();
   socket.emit('host:event',{k:'banner',t:mode.name.toUpperCase(),s:mode.objective});
 }
 function endRound(){
   const mode=Host.mode;Host.phase='results';updateTouchOverlay();
+  if(window.Musicas)Musicas.intensidade(.4);
   const list=participants().map(e=>({e,m:mode.metric(e)}))
     .sort((a,b)=>b.m-a.m);
   const max=Math.max(1,...list.map(x=>x.m));
@@ -4850,9 +4846,11 @@ function backToLobby(){
   $('#lobby-panel').style.display='';$('#lobby-actions').style.display='';
   participants().forEach(e=>{e.alive=true;e.ghost=false;e.bomb=false;spawnLobby(e);});
   fitArena();updateTouchOverlay();updateLobbyInfo();sendSnap();
+  if(window.Musicas)Musicas.tocar('festa',1);
 }
 function showFinal(){
   Host.phase='final';updateTouchOverlay();
+  if(window.Musicas)Musicas.tocar('festa',2);
   participants().forEach(e=>{e.bomb=false;e.ghost=false;e.alive=true;});
   const list=participants().slice().sort((a,b)=>b.total-a.total);
   const champ=list[0];
@@ -4909,6 +4907,17 @@ function updateHost(dt){
       Sound.beep(true);sendSnap();}
   }else if(Host.phase==='play'){
     Host.elapsed+=dt;Host.t-=dt;
+    // música dinâmica: fases e segundos finais sobem a intensidade
+    Host._musT=(Host._musT||0)+dt;
+    if(window.Musicas&&Host._musT>.4){Host._musT=0;
+      let inten=Host.elapsed>38?3:Host.elapsed>20?2:1;
+      if(Host.t<=10)inten=3;else if(Host.t<=18)inten=Math.max(inten,2);
+      const ms=Host.mode&&Host.mode.ms;
+      if(Host.mode&&Host.mode.id==='bomba'&&ms&&(ms.duel||ms.fuse<3))inten=3;
+      if(Host.mode&&Host.mode.id==='zumbi'){
+        const zs=participants().filter(e=>e.zombie).length;
+        if(zs>=3)inten=3;else if(zs>=2)inten=Math.max(inten,2);}
+      Musicas.intensidade(inten);}
     updateBots(dt);
     Host.mode.update(dt);updateExtras(dt);
     if(Host.t<=10.5&&Host.t>0){const s=Math.ceil(Host.t);

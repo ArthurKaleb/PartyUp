@@ -29,7 +29,7 @@ Eventos malucos mudam a rodada (chão de gelo, ventania, apagão — menos no Zu
 
 ## Tecnologia
 
-`index.html` + `estilo.css` + `jogo.js` (lógica) + `rede.js` (transporte) + `peerjs.js`/`qrcode.js`. Conexão host↔celulares via WebRTC (PeerJS) com fallback automático por relay MQTT. O host precisa manter a aba aberta durante a partida. O teto de 4 jogadores é a constante `MAX_PLAYERS` em `jogo.js`, usada no lobby, nos bots e na recusa de entrada (a rede pergunta ao jogo antes de aceitar um celular novo).
+`index.html` + `estilo.css` + `jogo.js` (lógica) + `rede.js` (transporte) + `peerjs.js`/`qrcode.js` + `musicas/` (uma música temática e dinâmica por jogo, procedural em WebAudio — ver `musicas/LEIA-ME.md`). Conexão host↔celulares via WebRTC (PeerJS) com fallback automático por relay MQTT. O host precisa manter a aba aberta durante a partida. O teto de 4 jogadores é a constante `MAX_PLAYERS` em `jogo.js`, usada no lobby, nos bots e na recusa de entrada (a rede pergunta ao jogo antes de aceitar um celular novo).
 
 ## Assets trocáveis (pastas do projeto)
 
@@ -45,6 +45,7 @@ chapeus/                     chapéus dos heróis (PNG, entram dinâmicos)
 assets/logo.png              logo do jogo
 cenarios/<jogo>/fundo.webp   cenário completo da arena (1280x720)
 cenarios/<jogo>/objetos/     objetos daquele jogo (PNG transparente)
+musicas/<jogo>.js            música temática do jogo (partitura em código)
 ```
 
 Jogos: `sumo`, `bomba`, `tanque`, `zumbi`, `rastro`, `pintor`,
