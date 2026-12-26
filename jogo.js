@@ -81,24 +81,59 @@ function shapePath(ctx,shape,r){
   else if(shape==='prism')
     roundedPoly(ctx,[[-r*.72,-r*.95],[r*.95,-r*.55],[r*.72,r*.95],[-r*.95,r*.55]],r*.22);
   else ctx.roundRect(-r*.92,-r*.92,r*1.84,r*1.84,r*.3);}
-/* Amplia rosto/chapéu (sprites pequenos dele) em etapas com suavização,
-   em cache por imagem+tamanho: suave sem serrilhado e sem borrão lavado. */
+/* Amplia rosto/chapéu (sprites pequenos dele: 16-32px) com EPX, algoritmo
+   que preserva bordas: amplia dobrando e arredonda diagonais sem borrar,
+   depois realce leve (unsharp) + alfa endurecido. Resultado nítido e
+   refinado, sem serrilhado pixelado e sem borrão. Cache por imagem+tamanho. */
 const smoothCache={};
+function epxStep(d,w,h){
+  const out=new Uint8ClampedArray(w*2*h*2*4);
+  const px=(x,y)=>{x=x<0?0:x>=w?w-1:x;y=y<0?0:y>=h?h-1:y;return (y*w+x)*4;};
+  const eq=(a,b)=>{
+    if(d[a+3]===0||d[b+3]===0)return d[a+3]===d[b+3];
+    return Math.abs(d[a]-d[b])<=28&&Math.abs(d[a+1]-d[b+1])<=28&&
+           Math.abs(d[a+2]-d[b+2])<=28;};
+  const put=(x,y,src)=>{const o=(y*w*2+x)*4;
+    out[o]=d[src];out[o+1]=d[src+1];out[o+2]=d[src+2];out[o+3]=d[src+3];};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const c=px(x,y),a=px(x,y-1),b=px(x-1,y),r=px(x+1,y),e=px(x,y+1);
+    put(x*2,  y*2,  eq(b,a)&&!eq(b,r)&&!eq(a,r)?b:c);
+    put(x*2+1,y*2,  eq(a,r)&&!eq(a,b)&&!eq(r,e)?r:c);
+    put(x*2,  y*2+1,eq(b,e)&&!eq(b,a)&&!eq(e,r)?b:c);
+    put(x*2+1,y*2+1,eq(r,e)&&!eq(r,a)&&!eq(e,b)?r:c);}
+  return out;}
+function sharpenPass(d,w,h){
+  const src=new Uint8ClampedArray(d),k=.42;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
+    const up=(Math.max(0,y-1)*w+x)*4,dn=(Math.min(h-1,y+1)*w+x)*4;
+    const lf=(y*w+Math.max(0,x-1))*4,rt=(y*w+Math.min(w-1,x+1))*4;
+    for(let ch=0;ch<4;ch++)
+      d[i+ch]=src[i+ch]*(1+4*k)-k*(src[up+ch]+src[dn+ch]+src[lf+ch]+src[rt+ch]);
+    // alfa endurecido: contorno firme, sem vazar borrado
+    d[i+3]=clamp((d[i+3]-90)*255/75,0,255);
+    if(d[i+3]>8){ // contraste/saturação firmes só onde há desenho
+      const avg=(d[i]+d[i+1]+d[i+2])/3;
+      for(let ch=0;ch<3;ch++){
+        let v=avg+(d[i+ch]-avg)*1.07;
+        d[i+ch]=clamp((v-128)*1.06+128,0,255);}}}}
 function smoothImg(img,src,w,h){
   const target=Math.max(w,h);
   const bucket=target<=72?96:target<=150?192:target<=300?384:512;
   const key=src+'@'+bucket;
   if(smoothCache[key])return smoothCache[key];
-  let cur=img,cw=img.naturalWidth,ch=img.naturalHeight;
-  while(Math.max(cw,ch)<bucket){
-    const nw=Math.min(bucket,Math.round(cw*2)),nh=Math.round(ch*nw/cw);
-    const c=document.createElement('canvas');c.width=nw;c.height=Math.max(1,nh);
-    const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-    x.drawImage(cur,0,0,nw,c.height);cur=c;cw=nw;ch=c.height;}
-  smoothCache[key]=cur;return cur;}
+  let cw=img.naturalWidth,ch=img.naturalHeight;
+  const c0=document.createElement('canvas');c0.width=cw;c0.height=ch;
+  const x0=c0.getContext('2d',{willReadFrequently:true});
+  x0.drawImage(img,0,0);
+  let data=x0.getImageData(0,0,cw,ch).data;
+  while(Math.max(cw,ch)<bucket){data=epxStep(data,cw,ch);cw*=2;ch*=2;}
+  sharpenPass(data,cw,ch);
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;
+  c.getContext('2d').putImageData(new ImageData(data,cw,ch),0,0);
+  smoothCache[key]=c;return c;}
 function drawSmooth(ctx,img,src,x,y,w,h){
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  try{ctx.filter='contrast(1.28) saturate(1.12)';}catch(e){}
   ctx.drawImage(smoothImg(img,src,w,h),x,y,w,h);ctx.restore();}
 
 /* Desenha um herói centrado em (x,y), tamanho = diâmetro do corpo. */
