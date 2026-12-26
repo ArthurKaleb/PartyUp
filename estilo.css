@@ -1099,3 +1099,23 @@ button:disabled{transform:none}
   #join-btn{grid-area:btn;margin-top:4px;padding:11px}
   #join-back{grid-area:back;margin-top:0;padding:5px}
 }
+
+/* ===== PERSONALIZAR: respiro no topo, sem mensagens, grade maior,
+   barras embaixo + barras do rosto (26/12/2026, foto do Luciano) =====
+   Topo sem colar na borda; textos de instrução das abas removidos no
+   jogo.js; a grade de chapéus/rostos ocupa todo o espaço livre e as
+   barras descem pra logo acima dos botões, sem buraco vazio. */
+#scr-customize{padding-top:calc(24px + env(safe-area-inset-top,0px))}
+.custom-panel.on{padding-top:10px}
+.custom-panel[data-panel=chapeu] .pick-row,
+.custom-panel[data-panel=rosto] .pick-row{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}
+.custom-panel .hat-adj{flex:none;margin-top:8px}
+@media (max-width:820px) and (orientation:portrait){
+  #scr-customize{padding-top:calc(20px + env(safe-area-inset-top,0px))}
+  .custom-panel.on{padding-top:8px}
+  .custom-panel[data-panel=chapeu] .pick-row,
+  .custom-panel[data-panel=rosto] .pick-row{flex:1 1 auto;min-height:0}
+}
+@media (max-height:500px) and (min-width:600px){
+  #scr-customize{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+}

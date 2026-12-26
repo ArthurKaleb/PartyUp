@@ -92,9 +92,16 @@ function hatSize(av){const v=Number(av&&av.hatSize);
   return clamp(Number.isFinite(v)?v:HAT_SIZE_DEF,HAT_SIZE_MIN,HAT_SIZE_MAX);}
 function hatAlt(av){const v=Number(av&&av.hatAlt);
   return clamp(Number.isFinite(v)?v:0,HAT_ALT_MIN,HAT_ALT_MAX);}
+/* Ajuste do rosto (26/12/2026): mesmo padrão do chapéu. Padrão = rosto
+   como sempre foi (tamanho 1, altura 0); skin antiga sem campos = padrão. */
+const FACE_SIZE_DEF=1,FACE_SIZE_MIN=.55,FACE_SIZE_MAX=1.25,FACE_ALT_MIN=-.15,FACE_ALT_MAX=.15;
+function faceSize(av){const v=Number(av&&av.faceSize);
+  return clamp(Number.isFinite(v)?v:FACE_SIZE_DEF,FACE_SIZE_MIN,FACE_SIZE_MAX);}
+function faceAlt(av){const v=Number(av&&av.faceAlt);
+  return clamp(Number.isFinite(v)?v:0,FACE_ALT_MIN,FACE_ALT_MAX);}
 function randomAvatar(){const f=pick(FACES),h=pick(HATS);
   return {shape:pick(SHAPES),color:pick(COLOR_IDS),face:f.id,faceSrc:f.src,hat:h.id,hatSrc:h.src||undefined,
-    hatSize:HAT_SIZE_DEF,hatAlt:0};}
+    hatSize:HAT_SIZE_DEF,hatAlt:0,faceSize:FACE_SIZE_DEF,faceAlt:0};}
 
 /* ===== Herói refinado (pedido do Luciano, 26/12/2026): sem estilo
    pixelado, bordas levemente arredondadas, gradiente/gloss premium.
@@ -237,7 +244,7 @@ function heroSprite(av,o){
   const fi=loadImg(fsr),hi=hs&&loadImg(hs);
   if(!fi||!fi.complete||!fi.naturalWidth)return null;
   if(hs&&(!hi||!hi.complete||!hi.naturalWidth))return null;
-  const key=[av.shape,av.color,fsr,hs||'',hatSize(av),hatAlt(av),
+  const key=[av.shape,av.color,fsr,hs||'',hatSize(av),hatAlt(av),faceSize(av),faceAlt(av),
     o.outline?1:0,o.noShadow?1:0].join('|');
   if(HERO_SPRITE[key])return HERO_SPRITE[key];
   const c=document.createElement('canvas');c.width=c.height=384;
@@ -300,8 +307,8 @@ function drawHeroVector(ctx,av,x,y,size,o){
   shapePath(ctx,av.shape,r);ctx.stroke();ctx.restore();
   const fsr=faceSrc(av),fi=loadImg(fsr);
   if(fi&&fi.complete&&fi.naturalWidth){const sf=SHAPE_FACE[av.shape]||[1,0];
-    const fs=size*.86*sf[0];
-    drawSmooth(ctx,fi,fsr,-fs/2+sf[1]*r,-fs/2+size*.04,fs,fs);}
+    const fs=size*.86*sf[0]*faceSize(av);
+    drawSmooth(ctx,fi,fsr,-fs/2+sf[1]*r,-fs/2+size*.04-faceAlt(av)*size,fs,fs);}
   const hs=hatSrc(av),hi=hs&&loadImg(hs);
   if(hi&&hi.complete&&hi.naturalWidth){const hw=size*1.24*hatSize(av),hh=hw*(hi.naturalHeight/hi.naturalWidth||1);
     drawSmooth(ctx,hi,hs,-hw/2,-r*(SHAPE_TOP[av.shape]||1)-hh*.62-hatAlt(av)*size,hw,hh);}
@@ -689,7 +696,7 @@ function validAvatar(raw){
     color:COLORS[raw.color]?raw.color:'pink',
     face:face?face.id:FACES[0].id,faceSrc:face?face.src:FACES[0].src,
     hat:hat?hat.id:'nenhum',hatSrc:hat&&hat.src?hat.src:undefined,
-    hatSize:hatSize(raw),hatAlt:hatAlt(raw)};
+    hatSize:hatSize(raw),hatAlt:hatAlt(raw),faceSize:faceSize(raw),faceAlt:faceAlt(raw)};
 }
 function saveHero(){try{localStorage.setItem(HERO_KEY,JSON.stringify(Me.avatar));}catch(e){}}
 (function loadHero(){
@@ -705,9 +712,6 @@ function buildCustomize(box,previewId,onChange){
      uma categoria por vez; prévia fixa fora daqui, atualizando ao vivo. */
   box.innerHTML='';
   const TABS=[['forma','FORMA'],['cor','COR'],['rosto','ROSTO'],['chapeu','CHAPÉU']];
-  const HINTS={forma:'Escolha o formato do corpo do seu herói',
-    cor:'Escolha a cor do corpo',rosto:'Escolha o rosto (das suas imagens)',
-    chapeu:'Escolha um chapéu — ou ∅ pra ir sem chapéu'};
   let active=box.dataset.tab||'forma';
   if(!TABS.some(t=>t[0]===active))active='forma';
   const bar=document.createElement('div');bar.className='custom-tabs';
@@ -719,8 +723,7 @@ function buildCustomize(box,previewId,onChange){
     t.onclick=()=>{active=id;box.dataset.tab=id;Sound.select();paint();};
     bar.appendChild(t);
     const p=document.createElement('div');p.className='custom-panel';p.dataset.panel=id;
-    const h=document.createElement('p');h.className='custom-hint';h.textContent=HINTS[id];
-    p.appendChild(h);box.appendChild(p);panels[id]=p;
+    box.appendChild(p);panels[id]=p;
   });
   const paint=()=>{
     bar.querySelectorAll('.custom-tab').forEach(t=>{
@@ -760,33 +763,41 @@ function buildCustomize(box,previewId,onChange){
   mk('chapeu','CHAPÉU',HATS,(b,it)=>{if(it.src){b.appendChild(gelIcon(it.src));}
     else b.innerHTML='<span class="none-x">∅</span>';},
     ()=>Me.avatar.hat,it=>{Me.avatar.hat=it.id;Me.avatar.hatSrc=it.src||undefined;refreshHatAdj();});
-  /* Barras de ajuste do chapéu: altura (sobe/desce) e tamanho.
-     Prévia atualiza ao vivo (animatePreview lê Me.avatar); salva na skin. */
-  const adj=document.createElement('div');adj.className='hat-adj';
-  const mkBar=(label,min,max,step,get,set)=>{
-    const row=document.createElement('label');row.className='hat-bar';
-    const lab=document.createElement('span');lab.textContent=label;row.appendChild(lab);
-    const inp=document.createElement('input');inp.type='range';
-    inp.min=min;inp.max=max;inp.step=step;inp.value=get();
-    inp.setAttribute('aria-label',label);
-    inp.oninput=()=>{set(Number(inp.value));Sound.tick();onChange&&onChange();};
-    row.appendChild(inp);adj.appendChild(row);return inp;};
-  const barAlt=mkBar('ALTURA DO CHAPÉU',-15,15,1,
-    ()=>Math.round(hatAlt(Me.avatar)*100),v=>Me.avatar.hatAlt=v/100);
-  const barTam=mkBar('TAMANHO DO CHAPÉU',50,115,1,
-    ()=>Math.round(hatSize(Me.avatar)*100),v=>Me.avatar.hatSize=v/100);
-  const reset=document.createElement('button');reset.type='button';
-  reset.className='hat-reset';reset.textContent='VOLTAR AO PADRÃO';
-  reset.onclick=()=>{Me.avatar.hatSize=HAT_SIZE_DEF;Me.avatar.hatAlt=0;
-    refreshHatAdj();Sound.back();onChange&&onChange();};
-  adj.appendChild(reset);
-  panels.chapeu.appendChild(adj);
-  refreshHatAdj=()=>{const sem=Me.avatar.hat==='nenhum';
-    barAlt.value=Math.round(hatAlt(Me.avatar)*100);
-    barTam.value=Math.round(hatSize(Me.avatar)*100);
-    barAlt.disabled=barTam.disabled=reset.disabled=sem;
-    adj.classList.toggle('off',sem);};
-  refreshHatAdj();
+  /* Barras de ajuste (chapéu e rosto): altura (sobe/desce) e tamanho,
+     amarelas, lado a lado, VOLTAR AO PADRÃO full width. Prévia ao vivo
+     (animatePreview lê Me.avatar); valores salvos na skin e na rede. */
+  const mkAdj=(panel,altLabel,tamLabel,altMin,altMax,tamMin,tamMax,getAlt,setAlt,getTam,setTam,onReset,isOff)=>{
+    const adj=document.createElement('div');adj.className='hat-adj';
+    const mkBar=(label,min,max,get,set)=>{
+      const row=document.createElement('label');row.className='hat-bar';
+      const lab=document.createElement('span');lab.textContent=label;row.appendChild(lab);
+      const inp=document.createElement('input');inp.type='range';
+      inp.min=min;inp.max=max;inp.step=1;inp.value=get();
+      inp.setAttribute('aria-label',label);
+      inp.oninput=()=>{set(Number(inp.value));Sound.tick();onChange&&onChange();};
+      row.appendChild(inp);adj.appendChild(row);return inp;};
+    const barAlt=mkBar(altLabel,altMin,altMax,getAlt,setAlt);
+    const barTam=mkBar(tamLabel,tamMin,tamMax,getTam,setTam);
+    const reset=document.createElement('button');reset.type='button';
+    reset.className='hat-reset';reset.textContent='VOLTAR AO PADRÃO';
+    reset.onclick=()=>{onReset();refresh();Sound.back();onChange&&onChange();};
+    adj.appendChild(reset);panel.appendChild(adj);
+    const refresh=()=>{const off=isOff&&isOff();
+      barAlt.value=getAlt();barTam.value=getTam();
+      barAlt.disabled=barTam.disabled=reset.disabled=!!off;
+      adj.classList.toggle('off',!!off);};
+    refresh();return refresh;};
+  const refreshFaceAdj=mkAdj(panels.rosto,'ALTURA DO ROSTO','TAMANHO DO ROSTO',
+    -15,15,55,125,
+    ()=>Math.round(faceAlt(Me.avatar)*100),v=>Me.avatar.faceAlt=v/100,
+    ()=>Math.round(faceSize(Me.avatar)*100),v=>Me.avatar.faceSize=v/100,
+    ()=>{Me.avatar.faceSize=FACE_SIZE_DEF;Me.avatar.faceAlt=0;},null);
+  refreshHatAdj=mkAdj(panels.chapeu,'ALTURA DO CHAPÉU','TAMANHO DO CHAPÉU',
+    -15,15,50,115,
+    ()=>Math.round(hatAlt(Me.avatar)*100),v=>Me.avatar.hatAlt=v/100,
+    ()=>Math.round(hatSize(Me.avatar)*100),v=>Me.avatar.hatSize=v/100,
+    ()=>{Me.avatar.hatSize=HAT_SIZE_DEF;Me.avatar.hatAlt=0;},
+    ()=>Me.avatar.hat==='nenhum');
   const rnd=document.createElement('button');rnd.type='button';rnd.className='btn-orange big-cta custom-random';
   rnd.textContent='SURPREENDA-ME! (herói aleatório)';
   rnd.onclick=()=>{Me.avatar=randomAvatar();Sound.coin();
