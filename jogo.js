@@ -4815,57 +4815,29 @@ MODES.push(
       actx.beginPath();actx.roundRect(x+13,y+13,pen.w-26,pen.h-26,14);
       actx.stroke();actx.setLineDash([]);
       actx.restore();
-      // galinheiro no canto interno (telhado na cor do dono)
-      const hx=pen.x+sx*(pen.w/2-56),hy=topo?y+58:y+pen.h-58;
-      actx.fillStyle='rgba(0,0,0,.25)';
-      actx.beginPath();actx.ellipse(hx,hy+30,48,10,0,0,7);actx.fill();
-      actx.fillStyle=sgrad(actx,hx-42,hy,hx+42,hy,
-        [[0,'#B57F45'],[.5,'#C98A4B'],[1,'#9C6633']]);
-      actx.beginPath();actx.roundRect(hx-42,hy-24,84,54,8);actx.fill();
-      actx.lineWidth=3.5;actx.strokeStyle='rgba(90,55,20,.8)';actx.stroke();
-      actx.strokeStyle='rgba(110,69,31,.55)';actx.lineWidth=2.5;
-      for(const dx of[-21,0,21]){actx.beginPath();
-        actx.moveTo(hx+dx,hy-22);actx.lineTo(hx+dx,hy+28);actx.stroke();}
-      actx.fillStyle=col;actx.strokeStyle=ink;actx.lineWidth=3.5;
-      actx.beginPath();actx.moveTo(hx-52,hy-20);actx.lineTo(hx,hy-52);
-      actx.lineTo(hx+52,hy-20);actx.closePath();actx.fill();actx.stroke();
-      actx.fillStyle='rgba(255,255,255,.35)';
-      actx.beginPath();actx.moveTo(hx-52,hy-20);actx.lineTo(hx,hy-52);
-      actx.lineTo(hx-8,hy-20);actx.closePath();actx.fill();
-      actx.fillStyle='#3A2410';
-      actx.beginPath();actx.moveTo(hx-15,hy+30);actx.lineTo(hx-15,hy+2);
-      actx.arc(hx,hy+2,15,Math.PI,0);actx.lineTo(hx+15,hy+30);
-      actx.closePath();actx.fill();
-      actx.strokeStyle='#7A4C22';actx.lineWidth=5;actx.lineCap='round';
-      actx.beginPath();actx.moveTo(hx-24,hy+34);actx.lineTo(hx+24,hy+34);
-      actx.stroke();
-      // cerca de madeira: trilhos com portão no lado de dentro
+      // cerca TODA na cor do dono (pedido do Luciano): trilhos com
+      // portão no lado de dentro, sem pontas/bandeirinhas
       const gateX=pen.x+sx*pen.w/2,outerX=pen.x-sx*pen.w/2;
       const rail=(x1,y1,x2,y2)=>{actx.lineCap='round';
         actx.strokeStyle=ink;actx.lineWidth=11;
         actx.beginPath();actx.moveTo(x1,y1);actx.lineTo(x2,y2);actx.stroke();
-        actx.strokeStyle=ladrao&&Math.floor(t*7)%2?'#FF2222':'#A06A35';
+        actx.strokeStyle=shade(col,-28);
         actx.lineWidth=7;
         actx.beginPath();actx.moveTo(x1,y1);actx.lineTo(x2,y2);actx.stroke();
-        actx.strokeStyle=col;actx.lineWidth=2.6;
+        actx.strokeStyle=shade(col,42);actx.lineWidth=2.6;
         actx.beginPath();actx.moveTo(x1,y1-2.4);actx.lineTo(x2,y2-2.4);
         actx.stroke();};
       rail(x,y,x+pen.w,y);rail(x,y+pen.h,x+pen.w,y+pen.h);
       rail(outerX,y,outerX,y+pen.h);
       rail(gateX,y,gateX,pen.y-40);rail(gateX,pen.y+40,gateX,y+pen.h);
-      // mourões com capuz na cor do dono
+      // mourões arredondados, todos na cor do dono
       const post=(px,py,big)=>{const w=big?19:15,h=big?36:29;
         actx.fillStyle='rgba(0,0,0,.25)';
         actx.beginPath();actx.ellipse(px,py+h/2+2,w*.8,5,0,0,7);actx.fill();
         actx.fillStyle=sgrad(actx,px-w/2,py,px+w/2,py,
-          [[0,'#C98A4B'],[1,'#7A4C22']]);
-        actx.beginPath();actx.roundRect(px-w/2,py-h/2,w,h,6);actx.fill();
-        actx.lineWidth=3;actx.strokeStyle=ink;actx.stroke();
-        actx.fillStyle=ladrao&&Math.floor(t*7)%2?'#FF2222':col;
-        actx.beginPath();actx.arc(px,py-h/2,big?11:9,Math.PI,0);
-        actx.closePath();actx.fill();actx.stroke();
-        actx.fillStyle='rgba(255,255,255,.8)';
-        actx.beginPath();actx.arc(px-3,py-h/2-4,2.6,0,7);actx.fill();};
+          [[0,shade(col,34)],[.55,col],[1,shade(col,-38)]]);
+        actx.beginPath();actx.roundRect(px-w/2,py-h/2,w,h,w/2);actx.fill();
+        actx.lineWidth=3;actx.strokeStyle=ink;actx.stroke();};
       for(let px=x+8;px<=x+pen.w-4;px+=42){post(px,y);post(px,y+pen.h);}
       for(let py=y+38;py<=y+pen.h-30;py+=40)post(outerX,py);
       for(let py=y+38;py<=y+pen.h-30;py+=40)
@@ -4873,13 +4845,7 @@ MODES.push(
       post(x,y,true);post(x+pen.w,y,true);
       post(x,y+pen.h,true);post(x+pen.w,y+pen.h,true);
       post(gateX,pen.y-40,true);post(gateX,pen.y+40,true);
-      // bandeirinhas do portão (cor do dono + creme)
-      for(let k=0;k<5;k++){const fy=pen.y-32+k*16,
-          fx=gateX+sx*(10+Math.sin(k/4*Math.PI)*13);
-        actx.fillStyle=k%2?'#FFF3D6':col;actx.strokeStyle=ink;
-        actx.lineWidth=2;actx.beginPath();
-        actx.moveTo(fx,fy-7);actx.lineTo(fx+sx*17,fy);actx.lineTo(fx,fy+7);
-        actx.closePath();actx.fill();actx.stroke();}}
+}
     // galinhas livres e guardadas (carregadas vão sobre o herói)
     const soltas=ms.chickens.filter(c=>c.state!=='carried')
       .sort((a,b)=>a.y-b.y);
