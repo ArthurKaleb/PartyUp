@@ -51,7 +51,7 @@ label.lab{line-height:1.7;display:block;font-family:'Fredoka',monospace;font-siz
 /* ---------- MENU ---------- */
 #scr-menu{justify-content:safe center;padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:0}
 .logo{text-align:center;user-select:none;margin-bottom:6px}
-.logo-img{display:block;width:min(700px,94vw);height:auto;margin:0 auto;
+.logo-img{display:block;width:min(460px,78vw);height:auto;max-height:36dvh;object-fit:contain;margin:0 auto;
   animation:logoBob 2.2s ease-in-out infinite;filter:drop-shadow(0 10px 22px rgba(255,46,136,.28))}
 .logo .l1{font-family:'Fredoka',monospace;font-size:clamp(38px,10vw,84px);color:var(--cream);
   text-shadow:5px 5px 0 var(--pink),10px 10px 0 var(--ink);letter-spacing:4px;
@@ -69,21 +69,21 @@ label.lab{line-height:1.7;display:block;font-family:'Fredoka',monospace;font-siz
 #menu-hero{width:64px;height:64px;flex:none;margin:-8px 0 -8px -4px;image-rendering:pixelated}
 #m-customize .mc-txt{flex:1;min-width:0}
 @media (max-height:980px){
-  .logo-img{width:min(600px,94vw)}
+  .logo-img{width:min(460px,78vw)}
   .logo .l1{font-size:clamp(34px,8vw,66px)}
   .logo .l2{font-size:clamp(46px,12vw,96px)}
   .menu-btns{gap:13px;margin-top:24px}
   .menu-btns button{padding:15px 16px}
   }
 @media (max-height:840px){
-  .logo-img{width:min(520px,94vw)}
+  .logo-img{width:min(460px,78vw)}
   .logo .l1{font-size:clamp(32px,7vw,56px)}
   .logo .l2{font-size:clamp(44px,11vw,82px);margin-top:8px}
   .menu-btns{gap:12px;margin-top:20px}
   .menu-btns button{padding:13px 16px}
   }
 @media (max-height:660px){
-  .logo-img{width:min(440px,94vw)}
+  .logo-img{width:min(460px,78vw)}
     .menu-btns small{font-size:18px}
 }
 
