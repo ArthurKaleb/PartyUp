@@ -269,7 +269,6 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--turq);outline-o
   box-shadow:var(--shadow);image-rendering:pixelated}
 .join-how{font-size:22px;line-height:1.25;text-align:center;color:var(--cream)}
 .join-how b{color:var(--turq)}
-#join-url{font-size:17px;word-break:break-all;text-align:center;opacity:.8;margin-top:6px}
 #queue-list{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}
 .queue-item{display:flex;gap:10px;align-items:center;background:var(--panel2);border:3px solid var(--ink);
   box-shadow:3px 3px 0 var(--ink);padding:4px 10px;font-size:21px;line-height:1.15}
@@ -433,7 +432,6 @@ label.lab{font-family:'Fredoka',sans-serif;font-size:14px;letter-spacing:.06em;c
 #room-code{font-family:'Fredoka',sans-serif;font-size:clamp(26px,3vw,36px);color:var(--lime);text-shadow:0 3px 0 rgba(0,0,0,.4)}
 #qr-img{border:none;border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
 .join-how{font-size:16.5px;font-weight:800;color:#E6E2FF}
-#join-url{font-size:13.5px;color:#A79FE0}
 .queue-item{background:var(--panel2);border:none;border-radius:12px;box-shadow:none;
   font-size:15.5px;font-weight:800;padding:7px 12px}
 #change-games{font-size:15px}
@@ -524,7 +522,7 @@ label.lab{color:#0B4F7C}
 
 /* capas saturadas com glow (personagens os mesmos) */
 .game-card canvas{filter:saturate(1.45) contrast(1.06) brightness(1.04)}
-.game-card{box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 18px rgba(255,79,133,.18)}
+.game-card{box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .game-card.sel{box-shadow:0 16px 34px rgba(255,202,69,.4),0 0 26px rgba(255,202,69,.55)}
 
 .game-card .capa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -543,18 +541,28 @@ body{background:#0D0A24}
 label.lab{color:var(--turq)}
 .check-row{color:#fff}
 .logo{position:relative}
-.logo::before{content:'';position:absolute;left:50%;top:52%;width:min(860px,98vw);aspect-ratio:2.1;
-  transform:translate(-50%,-50%);pointer-events:none;z-index:-1;filter:blur(6px);
-  background:radial-gradient(ellipse at center,rgba(255,79,133,.34) 0%,rgba(119,87,245,.24) 48%,transparent 72%)}
-.logo-img{filter:drop-shadow(0 18px 42px rgba(255,79,133,.38)) drop-shadow(0 12px 24px rgba(0,0,0,.6))}
+/* logo limpa, sem glow/halo (pedido do Luciano) — só sombra neutra */
+.logo-img{filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
 .btn-pink{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35),0 18px 44px rgba(255,79,133,.38),0 10px 24px rgba(0,0,0,.45)}
 .btn-turq{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.4),0 18px 44px rgba(66,221,176,.32),0 10px 24px rgba(0,0,0,.45)}
 .btn-lime{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.45),0 18px 44px rgba(255,202,69,.32),0 10px 24px rgba(0,0,0,.45)}
 .btn-orange{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.4),0 18px 44px rgba(255,159,69,.32),0 10px 24px rgba(0,0,0,.45)}
 .btn-violet{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35),0 18px 44px rgba(119,87,245,.40),0 10px 24px rgba(0,0,0,.45)}
 .menu-btns button{filter:saturate(1.12)}
+/* cartões NÃO brilham em repouso (pedido do Luciano): sombra neutra;
+   o glow difuso na cor do jogo aparece só com o cursor por cima */
 .game-card{border:2px solid rgba(255,255,255,.10);
-  box-shadow:0 14px 32px rgba(0,0,0,.5),0 12px 44px var(--acc,rgba(119,87,245,.30))}
+  box-shadow:0 14px 32px rgba(0,0,0,.5);
+  transition:transform .18s ease,box-shadow .22s ease,border-color .22s ease}
+@media (hover:hover){
+  .game-card:hover{transform:translateY(-5px) scale(1.015);
+    border-color:color-mix(in srgb,var(--acc,#7757F5) 65%,transparent);
+    box-shadow:0 20px 40px rgba(0,0,0,.55),
+      0 18px 60px color-mix(in srgb,var(--acc,#7757F5) 72%,transparent),
+      0 0 38px color-mix(in srgb,var(--acc,#7757F5) 50%,transparent)}
+  .game-card.sel:hover{box-shadow:0 20px 42px rgba(0,0,0,.55),
+      0 16px 58px rgba(255,202,69,.55),0 0 34px rgba(255,202,69,.45)}
+}
 .game-card .ginfo{background:linear-gradient(180deg,#2A2360,#1E1A48)}
 .game-card .capa{filter:saturate(1.15) contrast(1.04)}
 .game-card.sel{outline:4px solid var(--lime);
@@ -700,7 +708,6 @@ input[type=text]:focus{background:#1B1740;border-color:var(--pink);box-shadow:0 
       <div class="join-how">Aponte a câmera pro QR Code<br>ou abra o jogo no celular e digite:</div>
       <div id="room-code">CLUB-······</div>
       <img id="qr-img" alt="QR Code para entrar na sala">
-      <div id="join-url"></div>
       <label class="lab">JOGOS DA RODADA</label>
       <div id="queue-list"></div>
       <button id="change-games" class="btn-turq">TROCAR JOGOS</button>
@@ -4465,11 +4472,7 @@ document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
     glow.addColorStop(0,'rgba(255,79,133,.20)');glow.addColorStop(.5,'rgba(119,87,245,.14)');
     glow.addColorStop(1,'rgba(119,87,245,0)');
     x.fillStyle=glow;x.fillRect(0,0,W,H);
-    parts.forEach(p=>{p.y+=p.v/60;if(p.y>1.02){p.y=-.02;p.x=Math.random();}
-      p.r+=p.vr;const px=p.x*W+Math.sin(t/900+p.ph)*16,py=p.y*H;
-      x.save();x.translate(px,py);x.rotate(p.r);x.fillStyle=p.col;x.globalAlpha=.8;
-      x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});
-    x.globalAlpha=1;
+    // sem confetes/partículas caindo no fundo (pedido do Luciano)
   }
   function nuvem(cx,cy,s){
     x.fillStyle='rgba(125,211,252,.55)';
@@ -4488,23 +4491,14 @@ document.addEventListener('pointerdown',()=>Sound.resume(),{passive:true});
     x.lineTo(W,H);x.closePath();x.fill();
   }
   function fundoClaro(t){
-    // tela inicial: padrão de losangos escuros animado + glow neon
+    // tela inicial: só o padrão de losangos escuros animado
     // (sem balões, sem mar, sem confete — pedido do Luciano)
     const g=x.createLinearGradient(0,0,0,H);
     g.addColorStop(0,'#2A1E63');g.addColorStop(.55,'#1B1740');g.addColorStop(1,'#0D0A24');
     x.fillStyle=g;x.fillRect(0,0,W,H);
     facetas(['#2A2060','#1E1848'],1,t);
-    const cx=W/2,cy=H*.36;
-    const glow=x.createRadialGradient(cx,cy,10,cx,cy,Math.min(W,H)*.8);
-    glow.addColorStop(0,'rgba(255,79,133,.26)');glow.addColorStop(.5,'rgba(119,87,245,.16)');
-    glow.addColorStop(1,'rgba(119,87,245,0)');
-    x.fillStyle=glow;x.fillRect(0,0,W,H);
-    // faíscas neon discretas
-    for(let i=0;i<46;i++){const px=(i*197)%W,py=(i*263)%H;
-      const a=.18+.5*Math.abs(Math.sin(t/1000+i*1.7));
-      x.fillStyle=cols[i%cols.length];x.globalAlpha=a;
-      const sz=2+(i%3);x.fillRect(px,py,sz,sz);}
-    x.globalAlpha=1;
+    // só os losangos animados: sem glow atrás da logo e sem
+    // confetes/partículas no fundo da inicial (pedido do Luciano)
   }
   (function loop(t){requestAnimationFrame(loop);
     if(document.hidden)return;
@@ -4768,7 +4762,6 @@ function createRoom(){
     document.querySelector('.join-how').innerHTML='Aponte a câmera pro QR Code<br>ou abra o jogo no celular e digite:';
     const base=location.href.split(/[?#]/)[0];
     const joinUrl=base+'?sala='+res.code;
-    $('#join-url').textContent=joinUrl;
     try{const qr=qrcode(0,'M');qr.addData(joinUrl);qr.make();
       $('#qr-img').src=qr.createDataURL(7,10);}catch(e){$('#qr-img').style.display='none';}
     show('scr-host');startHostLoop();fitArena();Sound.startMusic();
@@ -8097,41 +8090,30 @@ function tryDashLobby(e){ // ombrada de brincadeira no lobby
 }
 
 function drawLobbyDecor(){
+  // Sala de espera: só o piso xadrez (drawFloor) com glows macios de luz
+  // difusa por cima — sem confete, sem globo, sem anéis (pedido do Luciano).
   const ctx=actx,t=Host.elapsed;
-  // pista de dança no centro: anéis que pulsam no ritmo
-  const pulse=1+Math.sin(t*4)*.02;
-  for(let i=3;i>=1;i--){ctx.beginPath();
-    ctx.ellipse(W/2,H/2+40,300*i/3*pulse,168*i/3*pulse,0,0,7);
-    ctx.fillStyle=['rgba(255,46,136,.10)','rgba(23,230,212,.10)','rgba(200,245,66,.10)'][i-1];ctx.fill();
-    ctx.lineWidth=4;ctx.strokeStyle=['rgba(255,46,136,.45)','rgba(23,230,212,.45)','rgba(200,245,66,.45)'][i-1];ctx.stroke();}
-  // confete parado no chão (padrão fixo, sem piscar)
-  const cols=['#FF4F85','#42DDB0','#FFCA45','#FFCA45','#FF9F45'];
-  for(let i=0;i<90;i++){const px=(i*173)%(W-80)+40,py=(i*211)%(H-120)+70;
-    ctx.save();ctx.translate(px,py);ctx.rotate(i*1.7);
-    ctx.globalAlpha=.5;ctx.fillStyle=cols[i%5];ctx.fillRect(-5,-2,10,4);ctx.restore();}
-  ctx.globalAlpha=1;
-  // globo espelhado pendurado no topo, com feixes girando devagar
-  const gx=W/2,gy=76;
-  ctx.save();ctx.globalAlpha=.07;
-  for(let i=0;i<6;i++){const a=t*.35+i*Math.PI/3;
-    ctx.fillStyle=cols[i%5];ctx.beginPath();ctx.moveTo(gx,gy);
-    ctx.lineTo(gx+Math.cos(a)*560,gy+Math.abs(Math.sin(a))*430+120);
-    ctx.lineTo(gx+Math.cos(a+.16)*560,gy+Math.abs(Math.sin(a+.16))*430+120);
-    ctx.closePath();ctx.fill();}
-  ctx.restore();
-  ctx.strokeStyle='rgba(255,243,214,.6)';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,gy-26);ctx.stroke();
-  ctx.beginPath();ctx.arc(gx,gy,27,0,7);ctx.fillStyle='#cfd8ff';ctx.fill();
-  ctx.lineWidth=4;ctx.strokeStyle='#100E24';ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.85)';
-  for(let i=0;i<14;i++){const a=i*2.4+t*.8;
-    ctx.fillRect(gx+Math.cos(a)*17-3,gy+Math.sin(a*1.3)*15-3,6,6);}
+  const breathe=.92+.08*Math.sin(t*1.4);
+  const pool=(cx,cy,r,col)=>{const g=ctx.createRadialGradient(cx,cy,10,cx,cy,r);
+    g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);};
+  // luz principal violeta/rosa no centro da arena
+  pool(W/2,H/2+30,560,'rgba(119,87,245,'+(.30*breathe)+')');
+  pool(W/2,H/2+30,340,'rgba(255,79,133,'+(.19*breathe)+')');
+  // poças de luz suaves nos cantos (menta e dourado, bem difusas)
+  pool(150,H-110,320,'rgba(66,221,176,.15)');
+  pool(W-150,H-110,320,'rgba(255,202,69,.15)');
+  pool(W/2,40,420,'rgba(255,159,69,.08)');
+  // vinheta nas bordas pra dar profundidade ao xadrez
+  const v=ctx.createRadialGradient(W/2,H/2,340,W/2,H/2,820);
+  v.addColorStop(0,'rgba(8,5,24,0)');v.addColorStop(1,'rgba(8,5,24,.45)');
+  ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
 }
 function drawArena(){
   const ctx=actx;ctx.save();
   if(Host.shake>0)ctx.translate(rand(-Host.shake,Host.shake),rand(-Host.shake,Host.shake));
   if(Host.phase==='lobby'||!Host.mode){
-    drawFloor('#201C42','#262154');drawLobbyDecor();drawWalls('#FF4F85');
+    drawFloor('#1D1845','#282161');drawLobbyDecor();drawWalls('#FF4F85');
     ctx.font='600 46px Fredoka';ctx.textAlign='center';
     ctx.fillStyle='#100E24';ctx.fillText('SALA DE ESPERA',W/2+4,114);
     ctx.fillStyle='#FFCA45';ctx.fillText('SALA DE ESPERA',W/2,110);
