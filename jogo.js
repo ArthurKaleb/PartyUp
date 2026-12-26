@@ -733,8 +733,9 @@ const MODES=[]; // preenchido na parte dos modos
 /* ===== TELA CHEIA no celular (26/12/2026) =====
    O navegador NÃO deixa forçar tela cheia ao abrir a página: a
    Fullscreen API exige um gesto do usuário. Então: botão ⛶ discreto
-   no canto da tela inicial + tentativa automática no toque de
-   CRIAR SALA / ENTRAR (aparelho de toque), travando deitado onde o
+   no canto da tela inicial + tentativa automática em QUALQUER botão
+   do menu (criar/entrar/personalizar), SÓ em aparelho de toque —
+   no computador nada automático, lá é F11 manual. Travando deitado onde o
    navegador permite. iPhone/Safari não tem tela cheia de elemento:
    lá o caminho é o PWA (manifest + metas no index) — "Adicionar à
    Tela de Início" abre sem as barras. Fallback sempre gracioso. */
@@ -755,15 +756,17 @@ const FS={supported:!!(document.documentElement.requestFullscreen||
   toggle(lockLandscape){
     if(this.on){this.exit();return Promise.resolve(true);}
     return this.enter(lockLandscape).then(()=>true).catch(()=>false);},
-  /* gesto de começar (criar/entrar): só em aparelho de toque, sem
-     atrapalhar quem está na TV/computador */
+  /* qualquer botão do menu: só em aparelho de toque/celular;
+     computador/TV nada automático (F11 manual). Já em tela cheia
+     não faz nada (não sai nem pisca); recusa do navegador é
+     silenciosa aqui — aviso só no botão dedicado ⛶. */
   autoStart(){
     if(this.on||!this.supported)return;
     if(!matchMedia('(pointer:coarse)').matches)return;
     this.enter(true).catch(()=>{});}};
 $('#m-host').onclick=()=>{Sound.resume();Sound.confirm();FS.autoStart();openPick(false);};
 $('#m-join').onclick=()=>{Sound.resume();Sound.click();FS.autoStart();openJoin();};
-$('#m-customize').onclick=()=>{Sound.resume();Sound.click();openCustomize();};
+$('#m-customize').onclick=()=>{Sound.resume();Sound.click();FS.autoStart();openCustomize();};
 function openCustomize(){
   show('scr-customize');
   buildCustomize($('#customize-box'),'custom-preview',saveHero);
