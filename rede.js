@@ -64,11 +64,31 @@
       if (/^https:\/\/arthurkaleb\.github\.io\/PartyUp\/[^\s"'<>\\]+$/.test(v)) return v;
       return null;
     };
+    /* Formas e cores: as MESMAS listas do jogo.js (13 formas, 33 cores).
+       A lista antiga daqui (5 formas, 12 cores) fazia herói de forma/cor
+       nova chegar no host quadrado e vermelho. Ao adicionar forma ou cor
+       no jogo.js, adicionar aqui também. */
+    var safeNum = function (v, def, min, max) {
+      var n = Number(v);
+      return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : def;
+    };
     var out = {
-      shape: pick(a.shape, ['square', 'circle', 'triangle', 'prism', 'capsule'], 'square'),
-      color: pick(a.color, ['red','blue','yellow','green','purple','pink','cyan','orange','lime','coral','sky','grape'], 'red'),
+      shape: pick(a.shape, ['square', 'circle', 'triangle', 'prism', 'capsule',
+        'star', 'heart', 'drop', 'diamond', 'cloud', 'egg', 'hexagon', 'moon'], 'square'),
+      color: pick(a.color, ['scarlet', 'red', 'coral', 'tangerine', 'orange', 'peach',
+        'gold', 'yellow', 'lemon', 'lime', 'chartreuse', 'green', 'emerald',
+        'teal', 'cyan', 'aqua', 'sky', 'blue', 'royal', 'indigo', 'purple',
+        'grape', 'violet', 'magenta', 'pink', 'rose', 'bubblegum', 'white',
+        'silver', 'gray', 'brown', 'chocolate', 'black'], 'red'),
       face: safeId(a.face, 'padrao'),
-      hat: safeId(a.hat, 'nenhum')
+      hat: safeId(a.hat, 'nenhum'),
+      /* Ajustes de rosto/chapéu da personalização viajam junto, nos mesmos
+         limites do jogo.js — sem eles, o herói chegava no host com o
+         tamanho/altura padrão, diferente do que a pessoa montou. */
+      hatSize: safeNum(a.hatSize, .82, .5, 1.15),
+      hatAlt: safeNum(a.hatAlt, 0, -.15, .15),
+      faceSize: safeNum(a.faceSize, 1, .55, 1.25),
+      faceAlt: safeNum(a.faceAlt, 0, -.15, .15)
     };
     var fs = safeSrc(a.faceSrc), hs = safeSrc(a.hatSrc);
     if (fs) out.faceSrc = fs;
