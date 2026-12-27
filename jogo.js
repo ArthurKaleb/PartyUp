@@ -4892,17 +4892,18 @@ SCENES.corrida=function(x){const rnd=sr(808);grassBase(x,rnd);
   x.globalAlpha=1;x.fillStyle='#171233';rrPath(x,516,30,248,34,10);x.fill();
   x.font='700 24px Fredoka';x.textAlign='center';x.fillStyle='#FFCA45';
   x.fillText('🏁 GRANDE PRÊMIO',640,55);
-  const lg=x.createRadialGradient(610,350,20,640,368,190);
+  const lg=x.createRadialGradient(610,388,16,640,400,150);
   lg.addColorStop(0,'#7ED6F2');lg.addColorStop(1,'#2E8FC4');
-  x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.ellipse(644,378,196,104,0,0,7);x.fill();
-  x.fillStyle=lg;x.beginPath();x.ellipse(640,368,196,104,0,0,7);x.fill();
+  x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.ellipse(644,408,154,64,0,0,7);x.fill();
+  x.fillStyle=lg;x.beginPath();x.ellipse(640,400,154,64,0,0,7);x.fill();
   x.lineWidth=6;x.strokeStyle='rgba(23,90,52,.8)';x.stroke();
   x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=4;
-  for(let i=0;i<7;i++){x.beginPath();
-    x.arc(520+i*42,340+((i*37)%58),20,Math.PI*.15,Math.PI*.8);x.stroke();}
-  tree(x,74,132,1.05,rnd);tree(x,W-74,132,1,rnd);
-  tree(x,66,H-52,.95,rnd);tree(x,W-66,H-52,1.05,rnd);
-  tree(x,640,104,.72,rnd);tree(x,300,H-44,.8,rnd);tree(x,980,H-44,.8,rnd);
+  for(let i=0;i<5;i++){x.beginPath();
+    x.arc(548+i*46,386+((i*29)%30),17,Math.PI*.15,Math.PI*.8);x.stroke();}
+  tree(x,64,150,1.0,rnd);tree(x,W-64,150,.95,rnd);
+  tree(x,58,H-48,.9,rnd);tree(x,W-58,H-48,1.0,rnd);
+  tree(x,420,402,.8,rnd);tree(x,872,402,.8,rnd);
+  tree(x,640,318,.66,rnd);
   for(let i=0;i<70;i++){x.fillStyle=cols[i%6];x.globalAlpha=.8;
     x.beginPath();x.arc(30+rnd()*(W-60),96+rnd()*(H-130),3.8,0,7);x.fill();}
   x.globalAlpha=1;vignette(x,.15);};
@@ -4945,9 +4946,12 @@ SCENES.futebol=function(x){const rnd=sr(909);
   vignette(x,.14);};
 
 /* pista do circuito: centro amostrado (Catmull-Rom fechado) */
-const TRACK_PTS=[[300,548],[560,578],[820,522],[1032,566],[1128,452],
-  [986,372],[782,452],[586,348],[742,224],[982,188],[1118,252],
-  [1046,128],[796,150],[566,196],[356,140],[188,196],[150,344],[252,438]];
+/* Circuito clássico de kart: reta principal longa embaixo, curva
+   larga à direita, reta de cima com uma ondulação suave (sem esses
+   apertados) e curva larga à esquerda. Simples de ler num olhar. */
+const TRACK_PTS=[[640,596],[920,588],[1072,540],[1150,442],
+  [1132,332],[1024,248],[856,210],[700,240],[540,204],[382,196],
+  [248,238],[168,332],[176,456],[240,546],[340,592]];
 const TRACK=(()=>{const pts=[],P=TRACK_PTS,n=P.length,per=16;
   for(let i=0;i<n;i++){const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
     for(let k=0;k<per;k++){const t=k/per,t2=t*t,t3=t2*t;
@@ -4963,13 +4967,13 @@ function trackCanvas(){if(trackCanvas._c)return trackCanvas._c;
     x.closePath();};
   x.lineJoin=x.lineCap='round';
   /* área de escape de areia + zebra + asfalto limpo */
-  path();x.lineWidth=196;x.strokeStyle='#D9BE8C';x.stroke();
-  path();x.lineWidth=178;x.strokeStyle='#C9A96E';x.stroke();
-  path();x.lineWidth=164;x.strokeStyle='#F4F1E8';x.stroke();
-  x.setLineDash([30,30]);path();x.lineWidth=164;x.strokeStyle='#D93A4A';x.stroke();
+  path();x.lineWidth=216;x.strokeStyle='#D9BE8C';x.stroke();
+  path();x.lineWidth=198;x.strokeStyle='#C9A96E';x.stroke();
+  path();x.lineWidth=184;x.strokeStyle='#F4F1E8';x.stroke();
+  x.setLineDash([30,30]);path();x.lineWidth=184;x.strokeStyle='#D93A4A';x.stroke();
   x.setLineDash([]);
-  path();x.lineWidth=148;x.strokeStyle='#3E4257';x.stroke();
-  path();x.lineWidth=138;x.strokeStyle='#4A4F66';x.stroke();
+  path();x.lineWidth=168;x.strokeStyle='#3E4257';x.stroke();
+  path();x.lineWidth=158;x.strokeStyle='#4A4F66';x.stroke();
   x.setLineDash([26,30]);path();x.lineWidth=5;
   x.strokeStyle='rgba(255,243,214,.75)';x.stroke();x.setLineDash([]);
   /* linha de largada xadrez no ponto 0 */
@@ -4977,14 +4981,14 @@ function trackCanvas(){if(trackCanvas._c)return trackCanvas._c;
   x.save();x.translate(p.x,p.y);x.rotate(ang);
   for(let r2=0;r2<8;r2++)for(let c2=0;c2<2;c2++){
     x.fillStyle=(r2+c2)%2?'#171233':'#FFFFFF';
-    x.fillRect(-11+c2*11,-72+r2*18,11,18);}
+    x.fillRect(-11+c2*11,-80+r2*20,11,20);}
   x.restore();
   /* pilhas de pneus nas curvas (sombra + função visual de borda) */
-  for(const idx of[18,52,86,122,158,196,238,268]){
+  for(const idx of[32,48,64,80,160,176,192]){
     const tp=TRACK[idx%TRACK.length],nq=TRACK[(idx+4)%TRACK.length];
     const a=Math.atan2(nq.y-tp.y,nq.x-tp.x)+Math.PI/2;
-    for(const side of[-1,1]){const px=tp.x+Math.cos(a)*side*104,
-        py=tp.y+Math.sin(a)*side*104;
+    for(const side of[1]){const px=tp.x+Math.cos(a)*side*118,
+        py=tp.y+Math.sin(a)*side*118;
       x.fillStyle='rgba(0,0,0,.28)';
       x.beginPath();x.ellipse(px,py+13,27,8,0,0,7);x.fill();
       ['#D93A4A','#F4F1E8','#2E8FC4'].forEach((col,k)=>{
@@ -5209,10 +5213,10 @@ MODES.push(
 { id:'corrida',name:'CORRIDA DE CARROS',time:75,noExtras:true,
   controls:'Joystick dirige • botão = TURBO!',
   objective:'Complete 5 voltas no circuito!',
-  desc:'Circuito de verdade: reta, chicane, esses e curva fechada!\\nFora da pista a grama e a areia seguram o carro. Botão é TURBO pra reta — e empurrar o rival pra fora da zebra vale!',
+  desc:'Circuito de kart de verdade: reta longa e curvas largas pra ultrapassar lado a lado!\\nFora da pista a grama e a areia seguram o carro. Botão é TURBO pra reta — e empurrar o rival pra fora da zebra vale!',
   init(){const list=participants();
     this.ms={phase:1,laps:5,finished:0};
-    list.forEach((e,i)=>{const back=10+i*9,lane=(i%2?34:-34);
+    list.forEach((e,i)=>{const back=8+Math.floor(i/2)*13,lane=(i%2?40:-40);
       const idx=(TRACK.length-back)%TRACK.length,p=TRACK[idx],
         q=TRACK[(idx+4)%TRACK.length];
       const ang=Math.atan2(q.y-p.y,q.x-p.x);
@@ -5244,7 +5248,7 @@ MODES.push(
       e.emoteCd=Math.max(0,e.emoteCd-dt);
       if(e.emote){e.emote.t+=dt;if(e.emote.t>1.5)e.emote=null;}
       const off=this.nearestIdx(e);
-      e.offroad=off>76;e.sand=off>76&&off<=104;
+      e.offroad=off>86;e.sand=off>86&&off<=114;
       const mag=Math.hypot(e.input.x,e.input.y);
       let throttle=0;
       if(mag>.14&&e.stun<=0){const want=Math.atan2(e.input.y,e.input.x);
@@ -5252,9 +5256,9 @@ MODES.push(
         const turn=3.35*clamp(Math.abs(e.carSpd)/240,.35,1.15);
         e.carAng+=clamp(diff,-turn*dt,turn*dt);
         throttle=clamp(Math.cos(diff),-.25,1)*Math.min(1,mag+.25);}
-      const maxSpd=(e.turboT>0?615:e.offroad?(e.sand?305:205):462)*
+      const maxSpd=(e.turboT>0?568:e.offroad?(e.sand?292:198):418)*
         (e.isBot?(e.botSkill||.85)*1.02:1);
-      const accel=throttle>0?430*throttle:throttle*260;
+      const accel=throttle>0?402*throttle:throttle*252;
       e.carSpd+=accel*dt;
       e.carSpd*=Math.exp(-(e.offroad?1.15:.32)*dt);
       e.carSpd=clamp(e.carSpd,-90,maxSpd);
@@ -5961,10 +5965,11 @@ else if(id==='tanque'){
   }else if(id==='corrida'){
     bg('#2E8C46','#1F6B34');
     x.lineJoin=x.lineCap='round';
-    const pista=()=>{x.beginPath();x.moveTo(52,132);
-      x.quadraticCurveTo(130,158,196,124);x.quadraticCurveTo(286,78,252,44);
-      x.quadraticCurveTo(222,14,150,30);x.quadraticCurveTo(84,44,104,78);
-      x.quadraticCurveTo(120,104,52,132);x.closePath();};
+    const pista=()=>{x.beginPath();x.moveTo(66,138);
+      x.lineTo(238,138);x.quadraticCurveTo(292,138,292,96);
+      x.quadraticCurveTo(292,58,238,50);x.quadraticCurveTo(196,44,160,54);
+      x.quadraticCurveTo(116,42,72,52);x.quadraticCurveTo(28,62,28,98);
+      x.quadraticCurveTo(28,138,66,138);x.closePath();};
     pista();x.lineWidth=42;x.strokeStyle='#D9BE8C';x.stroke();
     pista();x.lineWidth=36;x.strokeStyle='#F4F1E8';x.stroke();
     x.setLineDash([12,12]);pista();x.lineWidth=36;x.strokeStyle='#D93A4A';x.stroke();
@@ -5978,9 +5983,9 @@ else if(id==='tanque'){
       [[-14,-13],[14,-13],[-14,13],[14,13]].forEach(w=>rect(w[0]-7,w[1]-4,14,9,'#1C1C2E',2));
       rect(-24,-14,48,28,col,4);rect(-12,-10,22,20,'#23233D',3);
       x.fillStyle='rgba(255,255,255,.9)';x.fillRect(-22,-3,44,6);x.restore();};
-    carro(196,124,-.35,'#FF6B35');carro(104,66,.5,'#00C2FF');
-    carro(252,62,2.5,'#FFCA45');
-    hero(0,196,108,40);hero(3,104,50,36);
+    carro(210,138,0,'#FF6B35');carro(96,54,3.1,'#00C2FF');
+    carro(288,96,-1.5,'#FFCA45');
+    hero(0,210,112,40);hero(3,96,32,34);
     x.strokeStyle='#FFFFFF';x.lineWidth=4;
     [[132,140,108,146],[138,152,116,158]].forEach(l=>{
       x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[2],l[3]);x.stroke();});
