@@ -4276,12 +4276,13 @@ function pushOutRect(e,r){const nx=clamp(e.x,r.x,r.x+r.w),ny=clamp(e.y,r.y,r.y+r
    bots leem do mesmo lugar.
    ============================================================ */
 const BANCO_GEO={
-  carX:152,carW:232,carH:104,slotsY:[150,290,430,570],slotOrder:[0,3,1,2],
-  streetL:318,streetR:682,facadeX:714,facadeW:28,
-  gaps:[[116,238],[302,426],[490,612]],
-  facadeSegs:[[64,116],[238,302],[426,490],[612,692]],
-  counters:[{x:806,y:172,w:220,h:54},{x:806,y:494,w:220,h:54}],
-  vault:{x:1142,y:360,r:90}};
+  carX:185,carW:252,carH:104,slotsY:[137,295,452,595],slotOrder:[0,3,1,2],
+  streetL:340,streetR:855,facadeX:905,facadeW:100,
+  gaps:[[208,522]],
+  facadeSegs:[[0,208],[522,720]],
+  counters:[{x:1028,y:196,w:88,h:80},{x:1028,y:286,w:88,h:80},
+    {x:1028,y:376,w:88,h:80},{x:1028,y:466,w:88,h:80}],
+  vault:{x:1225,y:360,r:62}};
 function bancoCanvas(w,h,fn){const c=document.createElement('canvas');
   c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.scale(2,2);fn(x);
   return c;}
@@ -4363,6 +4364,39 @@ function bancoCarSprite(col){
     x.fillStyle='rgba(16,14,36,.25)';x.fillRect(-116,3,34,4);
     x.fillRect(62,3,54,4);});
   BANCO_CAR_SPRITE[col]=c;return c;}
+/* van de fuga saturada na cor do dono: gira o matiz dos pixels
+   vermelhos da imagem base, preservando dinheiro/vidros/sombra */
+const BANCO_VAN_SPRITE={};
+function bancoVanSprite(col){
+  if(BANCO_VAN_SPRITE[col])return BANCO_VAN_SPRITE[col];
+  const img=assetImg('cenas/banco/objetos/van-fuga.png');
+  if(!img)return null;
+  const c=document.createElement('canvas');
+  c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const x=c.getContext('2d');x.drawImage(img,0,0);
+  const m=/^#?([0-9a-f]{6})$/i.exec(col||'');
+  if(m){const n=parseInt(m[1],16);
+    let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    let hue=0;const d=mx-mn;
+    if(d){if(mx===r)hue=((g-b)/d)%6;else if(mx===g)hue=(b-r)/d+2;
+      else hue=(r-g)/d+4;hue*=60;if(hue<0)hue+=360;}
+    const id=x.getImageData(0,0,c.width,c.height),px=id.data;
+    for(let i=0;i<px.length;i+=4){
+      const R=px[i],G=px[i+1],B=px[i+2];
+      if(R>90&&R>G*1.7&&R>B*1.7){
+        const mx2=Math.max(R,G,B),mn2=Math.min(R,G,B);
+        const lum=(mx2+mn2)/510;
+        const sat=mx2===mn2?0:(mx2-mn2)/(255-Math.abs(mx2+mn2-255));
+        const h=hue/360,cc=(1-Math.abs(2*lum-1))*sat;
+        const xx=cc*(1-Math.abs((h*6)%2-1)),mm=lum-cc/2;
+        const seg=Math.floor(h*6)%6;
+        const comp=[[cc,xx,0],[xx,cc,0],[0,cc,xx],[0,xx,cc],
+          [xx,0,cc],[cc,0,xx]][seg];
+        px[i]=(comp[0]+mm)*255;px[i+1]=(comp[1]+mm)*255;
+        px[i+2]=(comp[2]+mm)*255;}}
+    x.putImageData(id,0,0);}
+  BANCO_VAN_SPRITE[col]=c;return c;}
 /* viatura top-down vertical; dir=1 desce (frente embaixo), -1 sobe.
    Luzes vermelho/azul são dinâmicas, desenhadas por cima. */
 const BANCO_POLICE_SPRITE={};
@@ -5117,8 +5151,8 @@ function trackCanvas(){if(trackCanvas._c)return trackCanvas._c;
 MODES.push(
 { id:'banco',name:'ASSALTO AO BANCO',time:60,noExtras:true,
   controls:'Joystick anda • encoste pra pegar e depositar • botão = ombrada!',
-  objective:'Roube o banco e deposite no seu carro!',
-  desc:'Entre no BANCO (direita), pegue pilhas de dinheiro e barras de OURO (valem 3) — até 3 na cabeça, e cada uma pesa!\\nAtravesse a RUA e deposite no SEU carro colorido (esquerda). Viatura que encosta atordoa e derruba TUDO no chão pra galera roubar — ombrada também derruba!',
+  objective:'Roube o banco e deposite na sua van!',
+  desc:'Entre no BANCO (direita), pegue pilhas de dinheiro e barras de OURO (valem 3) — até 3 na cabeça, e cada uma pesa!\\nAtravesse a RUA e deposite na SUA van colorida (esquerda). Carro do trânsito que encosta atordoa e derruba TUDO no chão pra galera roubar — ombrada também derruba!',
   init(){const C=CONFIG.banco,G=BANCO_GEO,list=participants(),n=list.length;
     this.ms={phase:1,phasePrev:1,loot:[],cars:[],police:[],
       spawnT:0,goldT:rand(11,15),sirenT:0,warned10:false,
@@ -5132,14 +5166,14 @@ MODES.push(
       e.bankPlan=null;e.bankPlanT=rand(.4,1.4);
       e.bankGreed=Math.random()<.42?2:3;
       e.bankStuckT=0;e.bankSideT=0;e.speedMul=1;e.bankGainAt=0;
-      e.x=G.carX+G.carW/2+38;e.y=sy;e.vx=e.vy=0;e.face=1;});
+      e.x=G.carX+G.carW/2+24;e.y=sy;e.vx=e.vy=0;e.face=1;});
     /* estoque visível já no início, com 1 ouro garantido na disputa */
     const total=C.estoqueBase+n;
     for(let i=0;i<total;i++)this.spawnLoot(i===0);
     /* viaturas patrulhando a rua: uma desce, outra sobe */
     this.ms.police=[
-      {x:424,y:118,dir:1,factor:.97,phase:0},
-      {x:578,y:602,dir:-1,factor:1.03,phase:2.1}];},
+      {x:490,y:560,dir:-1,factor:.97,phase:0,kind:'amarelo'},
+      {x:720,y:160,dir:1,factor:1.03,phase:2.1,kind:'verde'}];},
   policeVel(){const C=CONFIG.banco;
     return C.policiaVel[this.ms.phase||1]||C.policiaVel[1];},
   spawnLoot(forceGold){const C=CONFIG.banco,G=BANCO_GEO,ms=this.ms;
@@ -5147,17 +5181,17 @@ MODES.push(
     const gold=forceGold||Math.random()<C.ouroChance[ph];
     let bx=900,by=360,achou=false;
     for(let tent=0;tent<60;tent++){
-      if(Math.random()<.36){bx=rand(948,1038);by=rand(238,482);}
-      else{bx=rand(786,1038);by=rand(124,646);}
+      if(Math.random()<.45){bx=rand(940,1000);by=rand(215,515);}
+      else{bx=rand(930,1175);by=rand(105,640);}
       if(G.counters.some(c=>bx>c.x-38&&bx<c.x+c.w+38&&
           by>c.y-38&&by<c.y+c.h+38))continue;
       if(dist(bx,by,G.vault.x,G.vault.y)<G.vault.r+54)continue;
       if(ms.loot.some(o=>dist(bx,by,o.x,o.y)<64))continue;
       if(participants().some(e=>dist(bx,by,e.x,e.y)<76))continue;
-      if(dist(bx,by,1018,604)<78)continue;
+      if(dist(bx,by,1170,105)<72||dist(bx,by,1170,625)<72)continue;
       achou=true;break;}
-    if(!achou){const seguros=[[880,306],[880,424],[792,364],
-        [986,142],[986,588],[792,140],[792,596]];
+    if(!achou){const seguros=[[965,250],[965,470],[965,360],
+        [1072,150],[1072,580],[965,140],[965,600]];
       seguros.sort((p,q)=>Math.min(...ms.loot.map(o=>dist(q[0],q[1],o.x,o.y)))-
         Math.min(...ms.loot.map(o=>dist(p[0],p[1],o.x,o.y))));
       bx=seguros[0][0];by=seguros[0][1];}
@@ -5170,6 +5204,7 @@ MODES.push(
   solids(){const G=BANCO_GEO;
     return G.counters.concat(
       G.facadeSegs.map(s=>({x:G.facadeX,y:s[0],w:G.facadeW,h:s[1]-s[0]})),
+      [{x:1200,y:0,w:80,h:720}],
       this.ms.cars.map(c=>c.rect));},
   dropAll(e){if(!e.carry||!e.carry.length)return 0;
     const G=BANCO_GEO,items=e.carry;e.carry=[];
@@ -5211,19 +5246,19 @@ MODES.push(
     const side=e.x<car.x?-1:1;
     e.vx=side*440;e.vy=car.dir*190;e.squash=.48;e.sqV=2.4;
     Host.shake=Math.min(CONFIG.legibilidade.shakeMax,Host.shake+5);
-    burst(e.x,e.y,'#FF4757',16,320);burst(e.x,e.y,'#4D7CFE',14,280);
-    Sound.crash();Sound.siren(true);
-    floater(e.x,e.y-66,had?'🚓 POLÍCIA! DERRUBOU TUDO!':'🚓 ATROPELADO!',
+    burst(e.x,e.y,'#FF4757',16,320);burst(e.x,e.y,'#FFCA45',14,280);
+    Sound.crash();Sound.horn();
+    floater(e.x,e.y-66,had?'🚗 ATROPELADO! DERRUBOU TUDO!':'🚗 ATROPELADO!',
       '#FF8FA3');
     if(!e.isHost)sendTo(e.id,{k:'vib',ms:[170,60,170]});},
   update(dt){const C=CONFIG.banco,G=BANCO_GEO,ms=this.ms;
     const ph=phaseCheck(ms,Host.elapsed>38?
-      '🚓 Mais uma viatura na rua e OURO no cofre!':
-      '🚓 As viaturas aceleraram!');
+      '🚗 Mais um carro na rua e OURO no cofre!':
+      '🚗 O trânsito acelerou!');
     if(ph!==ms.phasePrev){ms.phasePrev=ph;
       if(ph>=3&&ms.police.length<3){
-        ms.police.push({x:501,y:-130,dir:1,factor:1,phase:4.2});
-        Sound.siren(true);}}
+        ms.police.push({x:490,y:850,dir:-1,factor:1.08,phase:4.2,kind:'amarelo'});
+        Sound.horn();}}
     stepPhysics(dt,{bounds:'rect',marginL:30,marginR:W-30,
       marginT:70,marginB:H-30,speed:352});
     const solids=this.solids();
@@ -5242,20 +5277,12 @@ MODES.push(
     const vel=this.policeVel();
     for(const car of ms.police){
       car.y+=car.dir*vel*car.factor*dt;
-      if(car.dir>0&&car.y>H+120)car.y=-120;
-      if(car.dir<0&&car.y<-120)car.y=H+120;}
-    ms.sirenT-=dt;
-    if(ms.sirenT<=0){
-      let nearD=1e9;
-      for(const e of aliveList())if(!e.isBot)
-        for(const car of ms.police)
-          nearD=Math.min(nearD,dist(e.x,e.y,car.x,car.y));
-      if(nearD<380){Sound.siren(nearD<250);ms.sirenT=.6;}
-      else ms.sirenT=.3;}
+      if(car.dir>0&&car.y>H+150)car.y=-150;
+      if(car.dir<0&&car.y<-150)car.y=H+150;}
     for(const e of aliveList()){
       if(e.invuln>0)continue;
       for(const car of ms.police)
-        if(Math.abs(e.x-car.x)<46&&Math.abs(e.y-car.y)<80){
+        if(Math.abs(e.x-car.x)<58&&Math.abs(e.y-car.y)<108){
           this.policeHit(e,car);break;}}
     /* saque no chão: desliza, para e espera ser roubado */
     for(const it of ms.loot){
@@ -5296,7 +5323,7 @@ MODES.push(
         burst(e.van.x+96,e.van.y-24,'#FFCA45',22,320);
         burst(e.x,e.y-30,'#7ED957',14,240);
         Sound.register();Sound.cash();
-        floater(e.x,e.y-66,'+'+pts+' 💰 NO CARRO!','#FFCA45');
+        floater(e.x,e.y-66,'+'+pts+' 💰 NA VAN!','#FFCA45');
         if(!e.isHost)sendTo(e.id,{k:'vib',ms:80});}
       if(e.carry.length>=C.capacidade)continue;
       for(let i=ms.loot.length-1;i>=0;i--){const it=ms.loot[i];
@@ -5311,21 +5338,21 @@ MODES.push(
           break;}}}
     if(!ms.warned10&&Host.t<=10.5&&Host.phase==='play'){
       ms.warned10=true;
-      announce('⏰ 10 SEGUNDOS!','Deposita o saque no seu carro!','#FFCA45');
+      announce('⏰ 10 SEGUNDOS!','Deposita o saque na sua van!','#FFCA45');
       Sound.horn();}
     participants().forEach(e=>e.metric=this.metric(e));},
   metric(e){const carry=(e.carry||[]).reduce((s,it)=>s+it.value,0);
     return Math.max(0,(e.bankPts||0)*1000+(e.bankGold||0)*40+
       carry*5-Math.min(9,e.bankDrops||0));},
-  detail(e){return (e.bankPts||0)+' depositado(s) no carro'+
+  detail(e){return (e.bankPts||0)+' depositado(s) na van'+
     ((e.bankGold||0)?' • '+e.bankGold+' ouro ★':'')+
     ((e.carry&&e.carry.length)?' • '+e.carry.length+' carregando':'');},
   padSub(e){const carry=e.carry||[];
-    if(e.stun>0)return '🚓 ATORDOADO! Levanta e corre!';
+    if(e.stun>0)return '🚗 ATORDOADO! Levanta e corre!';
     if(carry.length){const val=carry.reduce((s,it)=>s+it.value,0);
       return '💰'.repeat(carry.length)+' vale '+val+
-        ' → SEU CARRO! ($'+(e.bankPts||0)+')';}
-    return '$'+(e.bankPts||0)+' no carro • pegue no banco, cuidado com a viatura!';},
+        ' → SUA VAN! ($'+(e.bankPts||0)+')';}
+    return '$'+(e.bankPts||0)+' na van • pegue no banco, cuidado com o trânsito!';},
   /* ===== bot do assalto: rouba, atravessa prevendo a viatura,
      deposita, rouba saque caído e dá ombrada em rival carregado ===== */
   botThink(b,dt){const C=CONFIG.banco,G=BANCO_GEO,ms=this.ms;
@@ -5334,7 +5361,7 @@ MODES.push(
     const carry=b.carry?b.carry.length:0;
     const carryVal=(b.carry||[]).reduce((s,it)=>s+it.value,0);
     const foes=aliveList().filter(o=>o!==b);
-    const carPoint={x:b.van.x+G.carW/2+38,y:b.van.y};
+    const carPoint={x:b.van.x+G.carW/2+24,y:b.van.y};
     const distCar=dist(b.x,b.y,carPoint.x,carPoint.y);
     b.bankPlanT=(b.bankPlanT||0)-dt;
     if(b.bankPlanT<=0){b.bankPlanT=rand(1.6,3.1);
@@ -5366,17 +5393,17 @@ MODES.push(
         dist(b.x,b.y,loot.x,loot.y)>370)){
       tx=loot.x;ty=loot.y;mode='loot';}
     else if(carry>0){tx=carPoint.x;ty=carPoint.y;mode='car';}
-    else{tx=936+Math.sin(Host.elapsed*.7+b.phase)*90;
+    else{tx=1060+Math.sin(Host.elapsed*.7+b.phase)*70;
       ty=360+Math.cos(Host.elapsed*.9+b.phase)*175;mode='loot';}
     /* rota pelas entradas da fachada (não atravessa parede) */
-    const crossing=(b.x<700&&tx>756)||(b.x>756&&tx<700);
+    const crossing=(b.x<880&&tx>940)||(b.x>940&&tx<880);
     if(crossing){
       let bestGap=null,bs=1e18;
       for(const[gt,gb]of G.gaps){const gy=(gt+gb)/2;
         const score=Math.abs(gy-b.y)+Math.abs(gy-ty);
         if(score<bs){bs=score;bestGap=gy;}}
-      if(dist(b.x,b.y,G.facadeX+14,bestGap)>30){
-        tx=G.facadeX+14;ty=bestGap;}}
+      if(dist(b.x,b.y,G.facadeX+50,bestGap)>30){
+        tx=G.facadeX+50;ty=bestGap;}}
     /* rota contornando balcão/cofre: sem isso a repulsão do obstáculo
        cria um equilíbrio e o bot orbita o balcão pra sempre */
     const segCruza=(rx,ry,rw,rh)=>{
@@ -5408,14 +5435,14 @@ MODES.push(
     let ax=dx,ay=dy,mag=.97;
     /* espera na calçada se a viatura vai cruzar o caminho dele */
     const vel=this.policeVel();
-    const naCalcada=b.x<342||b.x>660;
-    const atravessando=(b.x<500&&tx>430)||(b.x>500&&tx<570);
+    const naCalcada=b.x<372||b.x>828;
+    const atravessando=(b.x<600&&tx>500)||(b.x>600&&tx<700);
     if(naCalcada&&atravessando&&skill>.66&&mode!=='hunt'){
       for(const car of ms.police){
         const tViatura=(b.y-car.y)*car.dir/(vel*car.factor);
         const tPista=Math.abs(car.x-b.x)/315;
         if(tViatura>0&&Math.abs(tViatura-tPista)<.52){
-          ax=(b.x<500?304:696)-b.x;ay=0;
+          ax=(b.x<600?318:878)-b.x;ay=0;
           const al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;mag=.55;
           break;}}}
     /* desvia da viatura prevendo onde ela vai estar */
@@ -5468,7 +5495,7 @@ MODES.push(
     drawScene('banco');
     /* faróis + giroflex tingindo o asfalto (sob os heróis) */
     for(const car of ms.police){
-      const frontY=car.y+car.dir*78;
+      const frontY=car.y+car.dir*112;
       const cone=actx.createLinearGradient(car.x,frontY,
         car.x,frontY+car.dir*190);
       cone.addColorStop(0,'rgba(255,240,180,.34)');
@@ -5478,11 +5505,7 @@ MODES.push(
       actx.lineTo(car.x+74,frontY+car.dir*192);
       actx.lineTo(car.x-74,frontY+car.dir*192);
       actx.closePath();actx.fill();
-      const flash=Math.floor(t*7+car.phase)%2===0;
-      actx.drawImage(glowSprite(flash?'rgba(255,60,80,.5)':'rgba(70,120,255,.5)'),
-        car.x-118,car.y-118,236,236);
-      actx.drawImage(glowSprite(flash?'rgba(70,120,255,.34)':'rgba(255,60,80,.34)'),
-        car.x-84,car.y-84,168,168);}
+    }
     /* saque no chão (caído ganha anel pulsante: rouba quem chegar) */
     const lootSorted=ms.loot.slice().sort((a,b)=>a.y-b.y);
     for(const it of lootSorted){
@@ -5493,27 +5516,15 @@ MODES.push(
         actx.stroke();}
       const pop=easeOutBack(clamp(it.age*3.4,0,1),2.2);
       bancoDrawLoot(actx,it.x,it.y,it,t,pop);}
-    /* balcões e cofre ilustrados (reserva: sprites desenhados em cache) */
-    const balcaoImg=assetImg('cenas/banco/objetos/balcao.png');
-    for(const c of G.counters){
-      if(balcaoImg)actx.drawImage(balcaoImg,c.x+c.w/2-126,c.y+c.h/2-54,252,107);
-      else actx.drawImage(bancoCounterSprite(),c.x+c.w/2-126,c.y+c.h/2-43,252,86);}
-    const cofreImg=assetImg('cenas/banco/objetos/cofre.png');
-    if(cofreImg)actx.drawImage(cofreImg,G.vault.x-237,G.vault.y-89,320,177);
-    else actx.drawImage(bancoVaultSprite(),G.vault.x-112,G.vault.y-112,248,224);
-    /* ATM e carrinho sobre o fundo ilustrado (na reserva já vêm na cena) */
-    if(assetImg('cenas/banco/fundo.webp')){
-      drawAssetObj('cenas/banco/objetos/caixa-eletronico.png',1215,168,76,52,Math.PI/2);
-      drawAssetObj('cenas/banco/objetos/caixa-eletronico.png',1215,552,76,52,Math.PI/2);
-      drawAssetObj('cenas/banco/objetos/carrinho.png',1018,604,110,79);}
+    /* mesas e cofre ja vem no fundo ilustrado */
     const vGlow=actx.createRadialGradient(G.vault.x,G.vault.y,10,
       G.vault.x,G.vault.y,118);
     vGlow.addColorStop(0,'rgba(255,214,110,'+(.20+.09*Math.sin(t*3.2))+')');
     vGlow.addColorStop(1,'rgba(255,190,70,0)');
     actx.fillStyle=vGlow;actx.beginPath();
-    actx.arc(G.vault.x,G.vault.y,118,0,7);actx.fill();
+    actx.arc(G.vault.x,G.vault.y,96,0,7);actx.fill();
     for(let i=0;i<5;i++){const a=t*1.7+i*1.26;
-      const sx=G.vault.x+Math.cos(a)*58,sy=G.vault.y+Math.sin(a)*48;
+      const sx=G.vault.x-24+Math.cos(a)*34,sy=G.vault.y+Math.sin(a)*62;
       const tw=.6+.4*Math.sin(t*7+i*2.2);
       actx.save();actx.translate(sx,sy);actx.scale(tw,tw);
       actx.fillStyle='#FFF3D6';actx.beginPath();
@@ -5529,14 +5540,14 @@ MODES.push(
       const pop=car.popT||0;
       actx.save();actx.translate(car.x,car.y);
       actx.scale(1+pop*.055,1-pop*.045);
-      const fugaSpr=tintedAsset('cenas/banco/objetos/carro-fuga.png',col);
-      if(fugaSpr)actx.drawImage(fugaSpr,-136,-72,272,144);
-      else actx.drawImage(bancoCarSprite(col),-136,-72,272,144);
+      const fugaSpr=bancoVanSprite(col);
+      if(fugaSpr)actx.drawImage(fugaSpr,-126,-59,252,118);
+      else actx.drawImage(bancoCarSprite(col),-126,-59,252,118);
       actx.restore();
       if(voltando){ /* alvo de depósito pulsando ao lado do carro */
         actx.strokeStyle=col;actx.lineWidth=4.5;
         actx.setLineDash([10,8]);actx.lineDashOffset=-t*46;
-        actx.beginPath();actx.arc(car.x+G.carW/2+38,car.y,
+        actx.beginPath();actx.arc(car.x+G.carW/2+24,car.y,
           35+Math.sin(t*6)*4,0,7);actx.stroke();actx.setLineDash([]);}
       /* plaquinha no teto: número, nome e total depositado */
       const label=(e.num||'?')+' '+(e.symbol||'★')+' '+e.name+
@@ -5555,22 +5566,14 @@ MODES.push(
       actx.fillText(label,car.x,car.y+fs*.36);}
     arenaGlow('rgba(255,190,90,.07)');},
   drawTop(){const ms=this.ms,t=Host.elapsed,ink='#100E24';
-    /* viaturas por cima (atropelou, passou por cima) + giroflex */
+    /* carros civis por cima (atropelou, passou por cima) */
     for(const car of ms.police){
-      if(!drawAssetObj('cenas/banco/objetos/viatura.png',car.x,car.y,124,196,car.dir<0?Math.PI:0))
-        actx.drawImage(bancoPoliceSprite(car.dir),car.x-62,car.y-98,124,196);
-      const flash=Math.floor(t*7+car.phase)%2===0;
-      const light=(lx,col,on)=>{
-        if(on)actx.drawImage(glowSprite(col),car.x+lx-42,car.y-42,84,84);
-        actx.fillStyle=on?col.replace('.55','1'):col.replace('.55','.38');
-        rrPath(actx,car.x+lx-14,car.y-8,28,16,6);actx.fill();
-        actx.lineWidth=3;actx.strokeStyle=ink;
-        rrPath(actx,car.x+lx-14,car.y-8,28,16,6);actx.stroke();
-        if(on){actx.fillStyle='rgba(255,255,255,.85)';
-          actx.beginPath();actx.ellipse(car.x+lx-4,car.y-3,6,3.4,-.4,0,7);
-          actx.fill();}};
-      light(-15,'rgba(255,45,70,.55)',flash);
-      light(15,'rgba(60,110,255,.55)',!flash);}
+      const spr=car.kind==='verde'?'cenas/banco/objetos/carro-civil-verde.png'
+        :'cenas/banco/objetos/carro-civil-amarelo.png';
+      const rot=car.kind==='verde'?(car.dir<0?Math.PI:0)
+        :(car.dir>0?Math.PI:0);
+      if(!drawAssetObj(spr,car.x,car.y,142,252,rot))
+        actx.drawImage(bancoPoliceSprite(car.dir),car.x-62,car.y-98,124,196);}
     /* saque nas costas/cabeça + estrelinhas do atordoamento */
     for(const e of aliveList()){
       if(e.carry&&e.carry.length){
@@ -5591,8 +5594,8 @@ MODES.push(
     /* alarme visual discreto nas fases finais */
     if((ms.phase||1)>=2&&Math.floor(t*2.2)%2===0){
       actx.fillStyle='rgba(255,45,70,.045)';actx.fillRect(0,0,W,H);
-      actx.fillStyle='rgba(60,110,255,.04)';
-      actx.fillRect(318,0,364,H);}}
+      actx.fillStyle='rgba(255,45,70,.03)';
+      actx.fillRect(340,0,515,H);}}
 },
 { id:'corrida',name:'CORRIDA DE CARROS',time:75,noExtras:true,
   controls:'Joystick dirige • botão = TURBO!',

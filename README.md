@@ -29,7 +29,7 @@ volta com o mesmo herói.
 - **Pega as Galinhas!** — pegue galinhas e leve pro seu cercado; a
   dourada vale 3 e dá pra roubar do cercado alheio
 - **Assalto ao Banco** — pegue o saque no banco, atravesse a rua
-  fugindo das viaturas e deposite no seu carro
+  fugindo do trânsito e deposite na sua van
 - **Corrida de Carros** — circuito de kart, 5 voltas, botão é turbo
 - **Futebol** — times, bola com física e chute carregável
 
