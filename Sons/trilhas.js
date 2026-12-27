@@ -17,7 +17,7 @@
      devagar e abafada, via rate/filtro).
    - Funhouse Frazzle: 3:07, casa de diversões maluca
      -> Pinte o Chão.
-   - Dinossauro (runner) usa Admission to Perdition acelerada
+   - Dinossauro (runner top-down) usa Admission to Perdition acelerada
      (1.07): tensão de fuga, diferente da Bomba (1.0) e do
      Zumbi (0.90 abafada).
    - Winner Takes All: 2:14, "o vencedor leva tudo"
