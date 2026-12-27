@@ -319,9 +319,11 @@ function drawHeroVector(ctx,av,x,y,size,o){
    canvas desenhado com o mesmo EPX nítido dos personagens + gloss gel
    (brilho suave por cima, recortado no alfa do desenho) + sombra macia.
    Desenha uma vez (e de novo quando a imagem chega), custo zero no frame. */
+const GEL_ICON_CACHE={};
 function gelIcon(src){
   const c=document.createElement('canvas');c.width=c.height=192;c.className='gel-icon';
   c.setAttribute('aria-hidden','true');
+  if(GEL_ICON_CACHE[src]){c.getContext('2d').drawImage(GEL_ICON_CACHE[src],0,0);return c;}
   const draw=()=>{const img=loadImg(src);
     if(!img||!img.complete||!img.naturalWidth)return;
     const x=c.getContext('2d');x.clearRect(0,0,192,192);
@@ -336,14 +338,20 @@ function gelIcon(src){
     x.fillStyle=gloss;x.fillRect(0,0,192,192);
     const base=x.createLinearGradient(0,118,0,192);
     base.addColorStop(0,'rgba(10,0,25,0)');base.addColorStop(1,'rgba(10,0,25,.20)');
-    x.fillStyle=base;x.fillRect(0,0,192,192);x.restore();};
+    x.fillStyle=base;x.fillRect(0,0,192,192);x.restore();
+    GEL_ICON_CACHE[src]=c;};
   const img=loadImg(src);
   if(img&&img.complete&&img.naturalWidth)draw();
   else if(img)img.addEventListener('load',draw,{once:true});
   return c;}
-function heroCanvas(av,size){const c=document.createElement('canvas');c.width=c.height=size*4;
+const HERO_CANVAS_CACHE={};
+function heroCanvas(av,size){
+  const key=[av.shape,av.color,av.face,faceSize(av),faceAlt(av),size].join('|');
+  const c=document.createElement('canvas');c.width=c.height=size*4;
+  if(HERO_CANVAS_CACHE[key]){c.getContext('2d').drawImage(HERO_CANVAS_CACHE[key],0,0);return c;}
   const x=c.getContext('2d');x.scale(2,2);
-  drawHero(x,av,size,size*1.08,size*1.15,{noShadow:true});return c;}
+  drawHero(x,av,size,size*1.08,size*1.15,{noShadow:true});
+  HERO_CANVAS_CACHE[key]=c;return c;}
 
 /* ================= SOM (efeitos fortes, com corpo) =================
    26/12/2026 — pedido do Luciano: botão e efeitos mais fortes.
@@ -584,9 +592,9 @@ document.addEventListener('pointerdown',()=>{if(!document.hidden&&Sound.fora)aud
    nuvens pixel, colinas, balões e confete). Nas outras telas volta o roxo
    escuro de balada, pra arena e textos continuarem legíveis. A troca é
    suave, com crossfade. */
-(function(){const c=$('#bgfx'),x=c.getContext('2d');let W,H,parts=[],mix=1,lastT=0;
+(function(){const c=$('#bgfx'),x=c.getContext('2d');let W,H,parts=[],mix=1,lastT=0,layerCache=null;
   const cols=['#FF4F85','#42DDB0','#FFCA45','#FF9F45','#7757F5','#FFFFFF'];
-  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;layerCache=null;}
   addEventListener('resize',rs);rs();
   for(let i=0;i<80;i++)parts.push({x:Math.random(),y:Math.random(),s:rand(4,11),v:rand(.008,.03),
     r:rand(0,6.3),vr:rand(-.02,.02),col:pick(cols),ph:rand(0,6.3)});
@@ -601,67 +609,61 @@ document.addEventListener('pointerdown',()=>{if(!document.hidden&&Sound.fora)aud
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 
-  function facetas(tons,alpha,t){
-    // losangos em dois tons de azul (referência do Luciano), deslizando
-    // em animação infinita: o padrão se repete a cada dw/dh, sem emenda
-    const dw=96,dh=156;
-    const ox=((t||0)*0.028)%dw, oy=((t||0)*0.016)%dh;
-    for(let row=-3;row*dh/2<H+dh*2;row++){
-      for(let col=-3;col*dw<W+dw*3;col++){
-        const cy=row*dh/2+oy,cx=col*dw+(row%2?dw/2:0)+ox;
-        const pulso=0.92+0.08*Math.sin((t||0)/1100+(row+col)*0.55);
-        x.globalAlpha=alpha*pulso;
-        x.fillStyle=tons[Math.abs(row)%2];
-        x.beginPath();
-        x.moveTo(cx,cy-dh/2);
-        x.lineTo(cx+dw/2,cy);
-        x.lineTo(cx,cy+dh/2);
-        x.lineTo(cx-dw/2,cy);
-        x.closePath();x.fill();
-      }
-    }
-    x.globalAlpha=1;
-    const vg=x.createLinearGradient(0,0,0,H);
-    vg.addColorStop(0,'rgba(119,87,245,.14)');vg.addColorStop(1,'rgba(5,2,20,.55)');
-    x.fillStyle=vg;x.fillRect(0,0,W,H);
-  }
-  function fundoEscuro(t){
-    const g=x.createLinearGradient(0,0,W,H);
-    g.addColorStop(0,'#241B52');g.addColorStop(.55,'#171233');g.addColorStop(1,'#0D0A24');
-    x.fillStyle=g;x.fillRect(0,0,W,H);
-    facetas(['#241B52','#1B1740'],1,t);
-    const glow=x.createRadialGradient(W/2,H*.3,10,W/2,H*.3,Math.min(W,H)*.85);
-    glow.addColorStop(0,'rgba(255,79,133,.20)');glow.addColorStop(.5,'rgba(119,87,245,.14)');
-    glow.addColorStop(1,'rgba(119,87,245,0)');
-    x.fillStyle=glow;x.fillRect(0,0,W,H);
-    // sem confetes/partículas caindo no fundo (pedido do Luciano)
-  }
-  function nuvem(cx,cy,s){
-    x.fillStyle='rgba(125,211,252,.55)';
-    x.fillRect(cx-58*s,cy+16*s,128*s,20*s);
-    x.fillStyle='rgba(255,255,255,.95)';
-    x.fillRect(cx-64*s,cy,132*s,26*s);
-    x.fillRect(cx-42*s,cy-20*s,62*s,24*s);
-    x.fillRect(cx+2*s,cy-30*s,52*s,34*s);
-    x.fillRect(cx-70*s,cy+8*s,18*s,16*s);
-    x.fillRect(cx+58*s,cy+8*s,18*s,16*s);
-  }
-  function colina(base,amp,col,ph){
-    x.fillStyle=col;x.beginPath();x.moveTo(0,H);
-    for(let px=0;px<=W;px+=24)
-      x.lineTo(px,H-base+Math.sin(px/290+ph)*amp+Math.sin(px/97+ph*2)*amp*.28);
-    x.lineTo(W,H);x.closePath();x.fill();
-  }
+  /* Anti tela preta/travamento (26/12/2026): antes cada frame
+     redesenhava ~170 losangos + 3 gradientes em tela cheia fora da
+     partida — longtasks de 50-90ms (CPU estrangulada) disputando com
+     a troca de tela. Agora: padrão de losangos pré-renderizado num
+     tile (desliza igual, sem emenda), camadas estáticas em cache e
+     teto de 30fps no fundo. Mesmo visual, custo de poucos drawImage. */
+  const tileCache={};let lastDraw=0;
+  function diamondTile(tons){
+    const key=tons.join(',');
+    if(tileCache[key])return tileCache[key];
+    const c=document.createElement('canvas');c.width=96;c.height=156;
+    const g=c.getContext('2d');
+    const dia=(cx,cy,col)=>{g.fillStyle=col;g.beginPath();
+      g.moveTo(cx,cy-78);g.lineTo(cx+48,cy);g.lineTo(cx,cy+78);
+      g.lineTo(cx-48,cy);g.closePath();g.fill();};
+    [[0,0],[96,0],[0,156],[96,156]].forEach(([cx,cy])=>dia(cx,cy,tons[0]));
+    [[48,78],[-48,78],[144,78]].forEach(([cx,cy])=>dia(cx,cy,tons[1]));
+    tileCache[key]=c;return c;}
+  function layers(){
+    if(layerCache)return layerCache;
+    const mk=fn=>{const c=document.createElement('canvas');
+      c.width=W;c.height=H;fn(c.getContext('2d'));return c;};
+    const vinheta=g=>{const vg=g.createLinearGradient(0,0,0,H);
+      vg.addColorStop(0,'rgba(119,87,245,.14)');
+      vg.addColorStop(1,'rgba(5,2,20,.55)');
+      g.fillStyle=vg;g.fillRect(0,0,W,H);};
+    layerCache={
+      baseEscuro:mk(g=>{const gr=g.createLinearGradient(0,0,W,H);
+        gr.addColorStop(0,'#241B52');gr.addColorStop(.55,'#171233');
+        gr.addColorStop(1,'#0D0A24');g.fillStyle=gr;g.fillRect(0,0,W,H);}),
+      baseClaro:mk(g=>{const gr=g.createLinearGradient(0,0,0,H);
+        gr.addColorStop(0,'#2A1E63');gr.addColorStop(.55,'#1B1740');
+        gr.addColorStop(1,'#0D0A24');g.fillStyle=gr;g.fillRect(0,0,W,H);}),
+      overEscuro:mk(g=>{vinheta(g);
+        const glow=g.createRadialGradient(W/2,H*.3,10,W/2,H*.3,Math.min(W,H)*.85);
+        glow.addColorStop(0,'rgba(255,79,133,.20)');
+        glow.addColorStop(.5,'rgba(119,87,245,.14)');
+        glow.addColorStop(1,'rgba(119,87,245,0)');
+        g.fillStyle=glow;g.fillRect(0,0,W,H);}),
+      overClaro:mk(vinheta)};
+    return layerCache;}
+  function stack(base,tons,over,t,alpha){
+    const L=layers();
+    x.globalAlpha=alpha;x.drawImage(L[base],0,0);
+    const ox=((t||0)*0.028)%96,oy=((t||0)*0.016)%156;
+    x.save();x.translate(ox-96,oy-156);
+    x.fillStyle=x.createPattern(diamondTile(tons),'repeat');
+    x.globalAlpha=alpha*(0.96+0.04*Math.sin((t||0)/1100));
+    x.fillRect(0,0,W+192,H+312);x.restore();
+    x.globalAlpha=alpha;x.drawImage(L[over],0,0);x.globalAlpha=1;}
+  function fundoEscuro(t){stack('baseEscuro',['#241B52','#1B1740'],'overEscuro',t,1);}
   function fundoClaro(t){
     // tela inicial: só o padrão de losangos escuros animado
     // (sem balões, sem mar, sem confete — pedido do Luciano)
-    const g=x.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#2A1E63');g.addColorStop(.55,'#1B1740');g.addColorStop(1,'#0D0A24');
-    x.fillStyle=g;x.fillRect(0,0,W,H);
-    facetas(['#2A2060','#1E1848'],1,t);
-    // só os losangos animados: sem glow atrás da logo e sem
-    // confetes/partículas no fundo da inicial (pedido do Luciano)
-  }
+    stack('baseClaro',['#2A2060','#1E1848'],'overClaro',t,1);}
   (function loop(t){requestAnimationFrame(loop);
     if(document.hidden)return;
     /* Performance (26/12/2026): em partida no host (e no controle do
@@ -672,6 +674,8 @@ document.addEventListener('pointerdown',()=>{if(!document.hidden&&Sound.fora)aud
         $('#lobby-panel').style.display==='none')||
       $('#scr-pad').classList.contains('on');
     if(emPartida){lastT=t;return;}
+    if(t-lastDraw<33)return; // fundo a 30fps: losango desliza igual
+    lastDraw=t;
     const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
     const target=$('#scr-menu').classList.contains('on')?1:0;
     mix+=clamp(target-mix,-dt*2.4,dt*2.4);
@@ -725,7 +729,7 @@ function buildCustomize(box,previewId,onChange){
     const p=document.createElement('div');p.className='custom-panel';p.dataset.panel=id;
     box.appendChild(p);panels[id]=p;
   });
-  const paint=()=>{
+  let paint=()=>{
     bar.querySelectorAll('.custom-tab').forEach(t=>{
       t.classList.toggle('on',t.dataset.tab===active);
       t.setAttribute('aria-selected',t.dataset.tab===active?'true':'false');});
@@ -748,21 +752,6 @@ function buildCustomize(box,previewId,onChange){
       row.appendChild(b);});
     return row;
   };
-  shapeRow=mk('forma','FORMATO',SHAPES.map(id=>({id,name:SHAPE_NAMES[id]})),(b,it)=>{
-    const c=heroCanvas({...Me.avatar,shape:it.id,hat:'nenhum',hatSrc:undefined},40);
-    c.style.width=c.style.height='46px';b.appendChild(c);},
-    ()=>Me.avatar.shape,it=>Me.avatar.shape=it.id);
-  mk('cor','COR',COLOR_IDS.map(id=>({id,name:COLOR_NAMES[id]})),(b,it)=>{const s=document.createElement('span');
-    s.className='sw';const c=COLORS[it.id];
-    s.style.background='linear-gradient(145deg,'+shade(c,46)+','+c+' 55%,'+shade(c,-36)+')';
-    b.appendChild(s);},
-    ()=>Me.avatar.color,it=>Me.avatar.color=it.id);
-  mk('rosto','ROSTO',FACES,(b,it)=>{b.appendChild(gelIcon(it.src));},
-    ()=>Me.avatar.face,it=>{Me.avatar.face=it.id;Me.avatar.faceSrc=it.src;});
-  let refreshHatAdj=()=>{};
-  mk('chapeu','CHAPÉU',HATS,(b,it)=>{if(it.src){b.appendChild(gelIcon(it.src));}
-    else b.innerHTML='<span class="none-x">∅</span>';},
-    ()=>Me.avatar.hat,it=>{Me.avatar.hat=it.id;Me.avatar.hatSrc=it.src||undefined;refreshHatAdj();});
   /* Barras de ajuste (chapéu e rosto): altura (sobe/desce) e tamanho,
      amarelas, lado a lado, VOLTAR AO PADRÃO full width. Prévia ao vivo
      (animatePreview lê Me.avatar); valores salvos na skin e na rede. */
@@ -787,17 +776,42 @@ function buildCustomize(box,previewId,onChange){
       barAlt.disabled=barTam.disabled=reset.disabled=!!off;
       adj.classList.toggle('off',!!off);};
     refresh();return refresh;};
-  const refreshFaceAdj=mkAdj(panels.rosto,'ALTURA DO ROSTO','TAMANHO DO ROSTO',
-    -15,15,55,125,
-    ()=>Math.round(faceAlt(Me.avatar)*100),v=>Me.avatar.faceAlt=v/100,
-    ()=>Math.round(faceSize(Me.avatar)*100),v=>Me.avatar.faceSize=v/100,
-    ()=>{Me.avatar.faceSize=FACE_SIZE_DEF;Me.avatar.faceAlt=0;},null);
-  refreshHatAdj=mkAdj(panels.chapeu,'ALTURA DO CHAPÉU','TAMANHO DO CHAPÉU',
-    -15,15,50,115,
-    ()=>Math.round(hatAlt(Me.avatar)*100),v=>Me.avatar.hatAlt=v/100,
-    ()=>Math.round(hatSize(Me.avatar)*100),v=>Me.avatar.hatSize=v/100,
-    ()=>{Me.avatar.hatSize=HAT_SIZE_DEF;Me.avatar.hatAlt=0;},
-    ()=>Me.avatar.hat==='nenhum');
+  let refreshHatAdj=()=>{};
+  /* Anti tela preta (26/12/2026): cada aba só é construída na primeira
+     vez que abre. Antes as 4 abas nasciam juntas — ~40 ícones gel com
+     EPX síncrono travavam a troca de tela por segundos no celular.
+     Com cache + pré-aquecimento em idle (prewarm), abrir é instantâneo. */
+  const built={};
+  const builders={
+    forma(){shapeRow=mk('forma','FORMATO',SHAPES.map(id=>({id,name:SHAPE_NAMES[id]})),(b,it)=>{
+      const c=heroCanvas({...Me.avatar,shape:it.id,hat:'nenhum',hatSrc:undefined},40);
+      c.style.width=c.style.height='46px';b.appendChild(c);},
+      ()=>Me.avatar.shape,it=>Me.avatar.shape=it.id);},
+    cor(){mk('cor','COR',COLOR_IDS.map(id=>({id,name:COLOR_NAMES[id]})),(b,it)=>{const s=document.createElement('span');
+      s.className='sw';const c=COLORS[it.id];
+      s.style.background='linear-gradient(145deg,'+shade(c,46)+','+c+' 55%,'+shade(c,-36)+')';
+      b.appendChild(s);},
+      ()=>Me.avatar.color,it=>Me.avatar.color=it.id);},
+    rosto(){mk('rosto','ROSTO',FACES,(b,it)=>{b.appendChild(gelIcon(it.src));},
+      ()=>Me.avatar.face,it=>{Me.avatar.face=it.id;Me.avatar.faceSrc=it.src;});
+      mkAdj(panels.rosto,'ALTURA DO ROSTO','TAMANHO DO ROSTO',
+        -15,15,55,125,
+        ()=>Math.round(faceAlt(Me.avatar)*100),v=>Me.avatar.faceAlt=v/100,
+        ()=>Math.round(faceSize(Me.avatar)*100),v=>Me.avatar.faceSize=v/100,
+        ()=>{Me.avatar.faceSize=FACE_SIZE_DEF;Me.avatar.faceAlt=0;},null);},
+    chapeu(){mk('chapeu','CHAPÉU',HATS,(b,it)=>{if(it.src){b.appendChild(gelIcon(it.src));}
+      else b.innerHTML='<span class="none-x">∅</span>';},
+      ()=>Me.avatar.hat,it=>{Me.avatar.hat=it.id;Me.avatar.hatSrc=it.src||undefined;refreshHatAdj();});
+      refreshHatAdj=mkAdj(panels.chapeu,'ALTURA DO CHAPÉU','TAMANHO DO CHAPÉU',
+        -15,15,50,115,
+        ()=>Math.round(hatAlt(Me.avatar)*100),v=>Me.avatar.hatAlt=v/100,
+        ()=>Math.round(hatSize(Me.avatar)*100),v=>Me.avatar.hatSize=v/100,
+        ()=>{Me.avatar.hatSize=HAT_SIZE_DEF;Me.avatar.hatAlt=0;},
+        ()=>Me.avatar.hat==='nenhum');},
+  };
+  const buildPanel=id=>{if(!built[id]){built[id]=true;builders[id]();}};
+  const paint0=paint;
+  paint=()=>{buildPanel(active);paint0();};
   const rnd=document.createElement('button');rnd.type='button';rnd.className='btn-orange big-cta custom-random';
   rnd.textContent='SURPREENDA-ME! (herói aleatório)';
   rnd.onclick=()=>{Me.avatar=randomAvatar();Sound.coin();
@@ -877,14 +891,21 @@ const FS={supported:!!(document.documentElement.requestFullscreen||
   autoStart(){
     if(this.on||!this.supported)return;
     if(!matchMedia('(pointer:coarse)').matches)return;
-    this.enter().catch(()=>{});}};
+    /* espera a tela nova pintar antes do resize do fullscreen —
+       pedir junto com a troca gerava flash preto no Android.
+       A ativação transitória do toque dura segundos, 420ms é seguro. */
+    setTimeout(()=>{if(!this.on)this.enter().catch(()=>{});},420);}};
 $('#m-host').onclick=()=>{Sound.resume();Sound.confirm();FS.autoStart();openPick(false);};
 $('#m-join').onclick=()=>{Sound.resume();Sound.click();FS.autoStart();openJoin();};
 $('#m-customize').onclick=()=>{Sound.resume();Sound.click();FS.autoStart();openCustomize();};
 function openCustomize(){
   show('scr-customize');
-  buildCustomize($('#customize-box'),'custom-preview',saveHero);
   animatePreview('custom-preview');
+  /* constrói depois do primeiro quadro pintado: a tela aparece na
+     hora (roxa, com título e prévia) e a grade entra em seguida */
+  requestAnimationFrame(()=>setTimeout(()=>{
+    if($('#scr-customize').classList.contains('on'))
+      buildCustomize($('#customize-box'),'custom-preview',saveHero);},0));
 }
 function closeCustomize(salvar){
   saveHero();if(salvar===false)Sound.back();else Sound.confirm();show('scr-menu');
@@ -904,9 +925,9 @@ $('#join-btn').onclick=()=>{
   const code=$('#join-code').value.trim().toUpperCase();
   if(!code){Sound.error();$('#join-err').textContent='Digite o código que aparece na TV.';return;}
   Sound.confirm();Me.name=name;Me.code=code;
-  const btn=$('#join-btn');btn.disabled=true;btn.textContent='CONECTANDO…';$('#join-err').textContent='';
+  const btn=$('#join-btn');btn.disabled=true;btn.textContent='CONECTANDO…';btn.classList.add('btn-wait');$('#join-err').textContent='';
   socket.emit('player:join',{code,name,avatar:cloneAvatar(Me.avatar)},res=>{
-    btn.disabled=false;btn.textContent='ENTRAR NO PARTY CLUB';
+    btn.disabled=false;btn.textContent='ENTRAR NO PARTY CLUB';btn.classList.remove('btn-wait');
     if(!res||!res.ok){Sound.error();$('#join-err').textContent=(res&&res.error)||'Não consegui entrar. Confira o código e tente de novo.';return;}
     role='player';Me.id=res.id;Me.code=res.code;
     $('#pad-name').textContent=name.toUpperCase();
@@ -1156,10 +1177,10 @@ function createRoom(){
   updateQueueSummary();
   $('#host-plays').checked=false;$('#host-name-wrap').hidden=true;
   syncHostPlayer();updateLobbyInfo();
-  const btn=$('#pick-confirm');btn.disabled=true;btn.textContent='CRIANDO SALA…';
+  const btn=$('#pick-confirm');btn.disabled=true;btn.textContent='CRIANDO SALA…';btn.classList.add('btn-wait');
   socket.emit('host:create',{canJoin:()=>salaTemVaga(),
     fullMessage:'Sala cheia! Máximo de '+MAX_PLAYERS+' jogadores'},res=>{
-    syncPickUI();
+    btn.classList.remove('btn-wait');syncPickUI();
     if(!res||!res.ok){toast((res&&res.error)||'Não consegui criar a sala. Confira a internet e tente de novo.');return;}
     role='host';Host.code=res.code;
     $('#room-code').textContent=res.code;
@@ -4410,23 +4431,23 @@ function buildPick(){
     'aria-label="'+esc(m.name)+': '+esc(m.objective)+'" '+
     'style="--acc:'+MODE_ACCENT[m.id]+';animation-delay:'+(i*45)+'ms">'+
     '<span class="thumb"><canvas width="320" height="180" aria-hidden="true"></canvas>'+
-    '<img class="capa" src="capas/'+m.id+'.webp" alt="" loading="lazy" onerror="this.remove()"></span>'+
+    '<img class="capa" src="capas/'+m.id+'.webp" alt="" loading="eager" decoding="async" onerror="this.remove()"></span>'+
     '<span class="chip">'+m.time+'s</span>'+
     '<span class="badge" aria-hidden="true">✓</span>'+
     '<span class="ginfo"><span class="gname">'+esc(m.name)+'</span>'+
     '<span class="gdesc">'+esc(m.objective)+'</span></span></button>').join('');
   $$('#pick-grid .game-card').forEach(card=>{
     card.onclick=()=>togglePick(card.dataset.mode);});
-  drawPickThumbs();
 }
 function openPick(editing){
   pickEditing=!!editing;
   const ids=MODES.map(m=>m.id);
   pickShortcut=(Host.selected.length===ids.length&&
     Host.selected.every((id,i)=>id===ids[i]))?'completa':null;
-  show('scr-pick');drawPickThumbs();syncPickUI();
+  show('scr-pick');syncPickUI();
   if(window.Trilhas)Trilhas.tocar('tutorial',.8);
-  setTimeout(drawPickThumbs,550); // rostos/chapéus terminando de carregar
+  /* thumbs uma vez só, depois da tela pintar (anti tela preta) */
+  requestAnimationFrame(()=>setTimeout(drawPickThumbs,0));
 }
 function togglePick(id){
   const i=Host.selected.indexOf(id);
@@ -4487,11 +4508,17 @@ const THUMB_HEROES=[
   {shape:'capsule',color:'green',face:'desconfiado',hat:'coroa'},
   {shape:'prism',color:'purple',face:'robo',hat:'mago'},
   {shape:'square',color:'orange',face:'ciclope',hat:'antenas'}];
+let thumbsDone=false;
 function drawPickThumbs(){
+  if(thumbsDone)return;
+  const imgsProntas=[...FACES,...HATS].every(it=>{if(!it.src)return true;
+    const i=loadImg(it.src);return i&&i.complete&&i.naturalWidth;});
   $$('#pick-grid .game-card').forEach(card=>{
     const c=card.querySelector('canvas');
     if(c){const x=c.getContext('2d');drawThumb(x,card.dataset.mode);thumbGlow(x,card.dataset.mode);}
   });
+  if(imgsProntas)thumbsDone=true;
+  else setTimeout(drawPickThumbs,600); // rostos/chapéus terminando de carregar
 }
 /* acabamento das capas: glow, bokeh desfocado e vinheta — personagens intactos */
 function thumbGlow(x,id){
@@ -5763,6 +5790,34 @@ function drawBanner(){
     ctx.fillText(b.sub,W/2,by+64);}
   ctx.restore();ctx.globalAlpha=1;
 }
+
+/* ===== Pré-aquecimento em idle (anti tela preta, 26/12/2026) =====
+   O trabalho pesado das telas (EPX dos ícones gel, ícones de forma,
+   thumbs do grid) é feito aos poucos enquanto a pessoa está no menu,
+   um item por fatia de tempo ocioso — nunca no toque de abrir a tela.
+   Se ela tocar antes de terminar, o cache parcial já ajuda e o resto
+   constrói preguiçoso por aba. */
+(function prewarm(){
+  const tarefas=[];
+  FACES.forEach(f=>{if(f.src)tarefas.push(()=>gelIcon(f.src));});
+  HATS.forEach(h=>{if(h.src)tarefas.push(()=>gelIcon(h.src));});
+  SHAPES.forEach(sh=>tarefas.push(()=>
+    heroCanvas({...Me.avatar,shape:sh,hat:'nenhum',hatSrc:undefined},40)));
+  tarefas.push(()=>drawPickThumbs());
+  let i=0;
+  const passo=deadline=>{
+    while(i<tarefas.length&&(!deadline||deadline.timeRemaining()>6)){
+      try{tarefas[i++]();}catch(e){i++;}
+      if(!deadline)break; // sem idle callback: um por vez
+    }
+    if(i<tarefas.length)agenda();
+  };
+  const agenda=()=>{
+    if(window.requestIdleCallback)requestIdleCallback(passo,{timeout:1200});
+    else setTimeout(()=>passo(null),90);
+  };
+  setTimeout(agenda,700); // menu pinta e a música começa primeiro
+})();
 
 /* ================= BOOT ================= */
 buildPick();
