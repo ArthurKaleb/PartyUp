@@ -16,7 +16,10 @@
      clima de perdição -> Bomba (tensão) e Zumbi (mais
      devagar e abafada, via rate/filtro).
    - Funhouse Frazzle: 3:07, casa de diversões maluca
-     -> Pinte o Chão e, acelerada, Rastro Mortal.
+     -> Pinte o Chão.
+   - Dinossauro usa Admission to Perdition acelerada (1.04):
+     tensão de perseguição, diferente da Bomba (1.0) e do
+     Zumbi (0.90 abafada).
    - Winner Takes All: 2:14, "o vencedor leva tudo"
      -> tela do vencedor/final e, desacelerada, Tanques
      (metais em marcha).
@@ -48,7 +51,7 @@ const MAPA={
   bomba:   {trilha:'perdicao',vol:.44,rate:1},
   tanque:  {trilha:'vencedor',vol:.44,rate:.94},
   zumbi:   {trilha:'perdicao',vol:.40,rate:.90,filtro:1400},
-  rastro:  {trilha:'diversao',vol:.46,rate:1.07},
+  dinossauro:{trilha:'perdicao',vol:.46,rate:1.04},
   pintor:  {trilha:'diversao',vol:.44,rate:.98},
   galinhas:{trilha:'passaros',vol:.44,rate:1},
   vencedor:{trilha:'vencedor',vol:.50,rate:1}           // resultados e final da festa
@@ -126,7 +129,7 @@ function fallback(lugar){
   stats.fallbacks++;
   if(fora||document.hidden)return;   // fora do site nada toca; ao voltar, voltar() retoma
   if(window.Musicas){
-    const proc=['sumo','bomba','tanque','zumbi','rastro','pintor','galinhas']
+    const proc=['sumo','bomba','tanque','zumbi','dinossauro','pintor','galinhas']
       .includes(lugar)?lugar:'festa';
     Musicas.tocar(proc,intensidadeAlvo);
   }

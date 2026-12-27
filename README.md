@@ -20,12 +20,12 @@ Todos têm **dificuldade progressiva**: FASE 2 aos 20s e FASE 3 aos 38s, com avi
 - 🪖 **Guerra de Tanques** — tiro ricocheteia na parede, blocos orbitam, 4 vidas
 - 🐔 **Pega as Galinhas!** — 4 cercados grandes nos cantos da fazenda (um por jogador, com plaquinha e contador) e o bando no terreiro de terra no centro: pegue galinhas (até 3 na cabeça) e leve pro seu cercado; ombrada derruba, dá pra roubar do cercado alheio (1 por entrada) e a dourada vale 3
 - 🧟 **Pega-Pega Zumbi** — zumbis aceleram, névoa fecha, infecção alcança mais longe
-- 🌈 **Rastro Mortal** — velocidade sobe, arena encolhe, rastro dura menos
+- 🦖 **Fuja do Dinossauro!** — dino gigante entra pela mata e persegue todo mundo na clareira de areia; caixotes bloqueiam e ele quebra na cabeçada, ombrada empurra o rival pra boca dele; FASE 2 ele investe (com aviso) e varre com o rabo, FASE 3 fica furioso. Último vivo vence
 - 🖌️ **Pinte o Chão** — grade 10x6, a tinta apaga com o tempo, casa dourada pinta 3x3 e casa pintada nos 10s finais vale o dobro de verdade
 
 Eventos malucos mudam a rodada (chão de gelo, ventania, apagão — menos no Zumbi, que já tem o próprio caos), dá pra mandar emotes pelo celular que aparecem na TV, e quem cai vira fantasminha tomateiro. Placar entre rodadas, títulos engraçados pra todo mundo na tela final TODOS OS HERÓIS.
 
-**Balanceamento pra 2–4 heróis (26/12/2026):** spawns nos cantos/lados em todos os jogos (nunca enfileirados), plataforma do Sumô maior e encolhendo mais devagar, Zumbi inicial mais lento com névoa mais leve e pontuação que premia infectar, Rastro com vida de rastro menor e placar de rounds grande, e desempates por tempo sobrevivido/KOs. Rodadas de eliminação duram em média 25–50s com 4 heróis.
+**Balanceamento pra 2–4 heróis (26/12/2026):** spawns nos cantos/lados em todos os jogos (nunca enfileirados), plataforma do Sumô maior e encolhendo mais devagar, Zumbi inicial mais lento com névoa mais leve e pontuação que premia infectar, Dinossauro mais lento que o herói mas cortando caminho (investida telegrafada dá pra desviar), e desempates por tempo sobrevivido/KOs. Rodadas de eliminação duram em média 25–50s com 4 heróis.
 
 ## Tecnologia
 
@@ -49,7 +49,7 @@ Sons/*.mp3                   trilhas de áudio
 Sons/trilhas.js              mapa trilha -> tela/jogo + tocador (crossfade, dinâmico)
 ```
 
-Jogos: `sumo`, `bomba`, `tanque`, `zumbi`, `rastro`, `pintor`,
+Jogos: `sumo`, `bomba`, `tanque`, `zumbi`, `dinossauro`, `pintor`,
 `galinhas`.
 
 Objetos ligados ao gameplay (trocar muda o jogo na hora):
@@ -61,6 +61,6 @@ novo ou trocar junto com ele.
 
 Tamanhos recomendados: fundo 1280x720 (WebP); objetos PNG com transparência
 no dobro do tamanho de uso (ex.: bomba 160x160).
-Efeitos (glow, partículas, névoa, rastro) continuam em código.
+Efeitos (glow, partículas, névoa, folhas caindo) continuam em código. O dinossauro é desenhado em código; `capas/dinossauro.webp` e `cenarios/dinossauro/fundo.webp` podem ser subidos depois pra trocar capa/cenário sem mexer em código.
 
 > Cache: os links de CSS/JS no `index.html` levam `?v=AAAAMMDDx` — a cada publicação nova, subir essa versão (ex.: `20261226b` → `20261226c`) pra ninguém ficar preso em arquivo velho no navegador.
