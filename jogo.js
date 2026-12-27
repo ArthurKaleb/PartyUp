@@ -1138,6 +1138,11 @@ const W=1280,H=720;
    margens assimétricas — topo 68 por causa do HUD (61px), lados/baixo 32.
    Herói r=22 com visual 1,18× = ~52px de diâmetro (antes 69px). */
 const ARENA={l:32,r:W-32,t:68,b:H-32};
+/* Area jogavel do Zumbi = miolo do fundo anterior (borda de pedras
+   grossa em volta). Personagem e lapide ficam DENTRO dela: o fundo da
+   referencia tinha cerca bem mais pra dentro que os limites do jogo,
+   e todo mundo parecia sair do cenario (correcao 27/12/2026). */
+const ZUMBI_ARENA={l:102,r:W-102,t:94,b:H-92};
 const HERO_R=22,HERO_VR=1.18;
 /* Teto da sala (ordem do Luciano): no máximo 4 jogadores em campo em
    todos os jogos — host jogando + até 3 celulares, e os bots só completam
@@ -2467,28 +2472,30 @@ tanque(x){const rnd=sr(404);
   barrel(x,66,H-210,.8);
   vignette(x,.2);},
 zumbi(x){const rnd=sr(808);
-  x.fillStyle=sgrad(x,0,0,0,H,[[0,'#3B3484'],[.55,'#322B74'],[1,'#2A2464']]);
+  x.fillStyle=sgrad(x,0,0,0,H,[[0,'#3A2A5E'],[.55,'#2E2149'],[1,'#241839']]);
   x.fillRect(0,0,W,H);
-  patches(x,rnd,20,'#241E58',.35);patches(x,rnd,12,'#4A429A',.22);
-  /* lajes de pedra planas no chao (decoracao, sem colisao) */
-  x.fillStyle='rgba(140,150,205,.20)';
-  for(const[px,py]of[[380,180],[760,170],[330,430],[700,300],[860,470],[480,580],[980,600]]){
-    x.beginPath();x.roundRect(px,py,118,118,10);x.fill();}
-  stoneWall(x,'#8E97BC','#C3CBE4','#565E8C');
-  /* arvores roxas fora dos cantos/laterais */
-  for(const[px,py,r]of[[30,60,150],[W-30,60,160],[20,360,140],[W-20,380,150],
-      [40,H-30,140],[W-40,H-30,150]]){
-    const g=x.createRadialGradient(px,py,10,px,py,r);
-    g.addColorStop(0,'#7A3FD1');g.addColorStop(.7,'#5B2BA8');g.addColorStop(1,'rgba(70,32,140,0)');
-    x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();}
-  /* mao de zumbi no chao, centro-baixo (detalhe da referencia) */
-  x.fillStyle='rgba(18,14,48,.55)';
-  x.beginPath();x.ellipse(620,512,26,34,0,0,7);x.fill();
-  x.lineCap='round';x.strokeStyle='rgba(18,14,48,.55)';x.lineWidth=11;
-  for(let i=0;i<5;i++){const a=-1.2+i*.55;
-    x.beginPath();x.moveTo(620,492);
-    x.lineTo(620+Math.sin(a)*52,492-Math.cos(a)*52);x.stroke();}
-  vignette(x,.3);},
+  patches(x,rnd,24,'#1C1230',.3);patches(x,rnd,16,'#4A3577',.2);
+  speckle(x,rnd,560,['#1C1230','#5B4396','#2E5E3E'],.26,5);
+  /* caminho de pedra no meio */
+  x.fillStyle='rgba(150,140,180,.16)';
+  for(let i=0;i<9;i++){x.beginPath();
+    x.ellipse(150+i*125,H/2+Math.sin(i*1.7)*90,58,30,i*.4,0,7);x.fill();}
+  stoneWall(x,'#4A4266','#6E6390','#2E2847');
+  tomb(x,120,116,1.15,rnd);tomb(x,320,108,.92,rnd);tomb(x,960,108,.95,rnd);
+  tomb(x,1160,116,1.15,rnd);tomb(x,150,H-30,1.05,rnd);tomb(x,440,H-26,.88,rnd);
+  tomb(x,840,H-26,.88,rnd);tomb(x,1140,H-30,1.05,rnd);
+  tomb(x,54,360,.92,rnd);tomb(x,W-54,360,.92,rnd);
+  deadTree(x,70,170,1.15);deadTree(x,W-70,H-54,1.1);
+  lantern(x,220,140,1.15);lantern(x,1060,140,1.15);
+  lantern(x,220,H-40,1.15);lantern(x,1060,H-40,1.15);
+  x.fillStyle='#241B33';
+  for(let px=60;px<W-40;px+=42){x.fillRect(px,44,5,26);
+    x.beginPath();x.moveTo(px-3,44);x.lineTo(px+2.5,32);x.lineTo(px+8,44);
+    x.closePath();x.fill();
+    x.fillRect(px,H-70,5,26);
+    x.beginPath();x.moveTo(px-3,H-44);x.lineTo(px+2.5,H-32);x.lineTo(px+8,H-44);
+    x.closePath();x.fill();}
+  vignette(x,.36);},
 dinossauro(x){/* runner top-down: mundo rolando em drawDinoWorld */
   x.fillStyle='#174A24';x.fillRect(0,0,W,H);
   x.fillStyle='#E2BC82';x.fillRect(0,148,W,612-148);},
@@ -3039,11 +3046,11 @@ MODES.push(
     const M=(x,y,rot,s)=>({kind:'lapide-menor',x,y,rot,w:84*(s||1),h:64*(s||1),
       dw:104*(s||1),dh:85*(s||1)});
     this.ms={phase:1,obstacles:[
-      L(442,320,-.20),L(703,386,.10),L(1041,513,.30),
-      M(551,183,.12),M(1075,190,.65),M(214,294,0),M(999,320,0),
-      M(256,451,.55,.85),M(239,539,.62),M(442,546,.08),M(729,559,-.10),
+      L(442,320,-.20),L(703,386,.10),L(1032,478,.30),
+      M(551,183,.12),M(1060,190,.65),M(224,294,0),M(999,320,0),
+      M(256,451,.55,.85),M(248,528,.62),M(442,536,.08),M(729,548,-.10),
       {kind:'cruz-pedra',x:838,y:187,rot:0,w:88,h:70,dw:108,dh:90}],
-      candles:[[318,196],[612,300],[772,452],[928,598],[352,438],[640,612]]};
+      candles:[[318,196],[612,300],[772,452],[920,592],[352,438],[640,606]]};
     spawnCorners(520,235);
     participants().forEach(e=>{e.zombie=false;e.humanT=0;e.infects=0;e.zGrace=0;
       e.zombieT=0;e.firstZombie=false;e.zJump=null;e.zAirT=0;
@@ -3085,7 +3092,8 @@ MODES.push(
           e.vx=j.dx*CONFIG.zumbi.saltoForca;
           e.vy=j.dy*CONFIG.zumbi.saltoForca;
           burst(e.x,e.y+18,'#2ed573',16,260);Sound.dash();Sound.boing();}}}
-    stepPhysics(dt,{bounds:'rect',speed:355});
+    stepPhysics(dt,{bounds:'rect',speed:355,marginL:ZUMBI_ARENA.l,
+      marginR:ZUMBI_ARENA.r,marginT:ZUMBI_ARENA.t,marginB:ZUMBI_ARENA.b});
     /* obstaculos do cemiterio: colisao com o retangulo INCLINADO (OBB),
        empurrando pra fora pelo eixo de menor penetracao no espaco local
        do obstaculo (vale pra humano, zumbi e bot) */
@@ -3104,6 +3112,14 @@ MODES.push(
         const nvlx=px<py?(lx>=0?Math.max(vlx,0):Math.min(vlx,0)):vlx;
         const nvly=px<py?vly:(ly>=0?Math.max(vly,0):Math.min(vly,0));
         e.vx=nvlx*c2-nvly*s2;e.vy=nvlx*s2+nvly*c2;}}
+    /* trava final dentro do cenario: nem ombrada, salto, empurrao entre
+       herois ou colisao com lapide joga ninguem pra fora da borda de
+       pedra (fantasma tomateiro tambem fica dentro) */
+    for(const e of participants())if(e.alive||e.ghost){
+      if(e.x<ZUMBI_ARENA.l+e.r){e.x=ZUMBI_ARENA.l+e.r;e.vx=Math.max(e.vx,0);}
+      if(e.x>ZUMBI_ARENA.r-e.r){e.x=ZUMBI_ARENA.r-e.r;e.vx=Math.min(e.vx,0);}
+      if(e.y<ZUMBI_ARENA.t+e.r){e.y=ZUMBI_ARENA.t+e.r;e.vy=Math.max(e.vy,0);}
+      if(e.y>ZUMBI_ARENA.b-e.r){e.y=ZUMBI_ARENA.b-e.r;e.vy=Math.min(e.vy,0);}}
     /* bracos do zumbi: angulo continuo 360 seguindo joystick/movimento,
        interpolado pelo caminho mais curto (sem travar de lado) */
     for(const e of aliveList())if(e.zombie){
