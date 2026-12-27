@@ -17,8 +17,8 @@
      devagar e abafada, via rate/filtro).
    - Funhouse Frazzle: 3:07, casa de diversões maluca
      -> Pinte o Chão.
-   - Dinossauro usa Admission to Perdition acelerada (1.04):
-     tensão de perseguição, diferente da Bomba (1.0) e do
+   - Dinossauro (runner) usa Admission to Perdition acelerada
+     (1.07): tensão de fuga, diferente da Bomba (1.0) e do
      Zumbi (0.90 abafada).
    - Winner Takes All: 2:14, "o vencedor leva tudo"
      -> tela do vencedor/final e, desacelerada, Tanques
@@ -55,7 +55,7 @@ const MAPA={
   bomba:   {trilha:'perdicao',vol:.44,rate:1},
   tanque:  {trilha:'vencedor',vol:.44,rate:.94},
   zumbi:   {trilha:'perdicao',vol:.40,rate:.90,filtro:1400},
-  dinossauro:{trilha:'perdicao',vol:.46,rate:1.04},
+  dinossauro:{trilha:'perdicao',vol:.46,rate:1.07},
   pintor:  {trilha:'diversao',vol:.44,rate:.98},
   galinhas:{trilha:'passaros',vol:.44,rate:1},
   banco:   {trilha:'diversao',vol:.44,rate:1.06},

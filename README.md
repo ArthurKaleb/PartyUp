@@ -11,7 +11,7 @@ Irmão bagunceiro do SUPER DUPER: mesma família visual pixel art retrô, paleta
 3. A galera escaneia o QR Code com o celular, entra só com o nome e joga com joystick + botão de ombrada. O herói é personalizado na tela inicial e já entra pronto.
 4. Faltou gente? Na sala de espera dá pra colocar **bots** (− BOTS +) antes de começar — eles só completam a sala até 4 jogadores (host sozinho: até 3 bots; 2 humanos: até 2), e um bot sai sozinho se um humano entrar e lotar a sala. O lobby mostra a contagem `x/4 jogadores`.
 
-## Minijogos (7)
+## Minijogos (10)
 
 Todos têm **dificuldade progressiva**: FASE 2 aos 20s e FASE 3 aos 38s, com aviso na tela — arena encolhe, perigos aceleram e entram elementos novos.
 
@@ -20,12 +20,15 @@ Todos têm **dificuldade progressiva**: FASE 2 aos 20s e FASE 3 aos 38s, com avi
 - 🪖 **Guerra de Tanques** — tiro ricocheteia na parede, blocos orbitam, 4 vidas
 - 🐔 **Pega as Galinhas!** — 4 cercados grandes nos cantos da fazenda (um por jogador, com plaquinha e contador) e o bando no terreiro de terra no centro: pegue galinhas (até 3 na cabeça) e leve pro seu cercado; ombrada derruba, dá pra roubar do cercado alheio (1 por entrada) e a dourada vale 3
 - 🧟 **Pega-Pega Zumbi** — zumbis aceleram, névoa fecha, infecção alcança mais longe
-- 🦖 **Fuja do Dinossauro!** — dino gigante entra pela mata e persegue todo mundo na clareira de areia; caixotes bloqueiam e ele quebra na cabeçada, ombrada empurra o rival pra boca dele; FASE 2 ele investe (com aviso) e varre com o rabo, FASE 3 fica furioso. Último vivo vence
+- 🦖 **Fuja do Dinossauro!** — runner lateral estilo Stickman Party: T-Rex gigante fixo na esquerda correndo atrás de todo mundo, pista pré-histórica rolando sem parar e controle só de pulo (botão PULAR, segure pra pular mais alto). Pule caixas, pedras e troncos — bater não mata, mas o obstáculo empurra você pra boca dele; a velocidade só aumenta. Último vivo vence (70s)
 - 🖌️ **Pinte o Chão** — grade 10x6, a tinta apaga com o tempo, casa dourada pinta 3x3 e casa pintada nos 10s finais vale o dobro de verdade
+- 🏦 **Assalto ao Banco** — rua top-down estilo Stickman Party: carros de fuga grandes e coloridos estacionados à esquerda (um por jogador, com contador), rua escura no meio e o banco aberto à direita, com cofre, balcões e pilhas de dinheiro/ouro surgindo sem parar. Pegue até 3 (dinheiro vale 1, barra de ouro vale 3, cada um pesa e deixa mais lento), atravesse a rua e deposite no seu carro. Viaturas patrulham a rua subindo e descendo com giroflex: encostou, atordoa 1,5s e derruba TODO o saque no chão pra galera roubar (com invencibilidade pra levantar); ombrada também derruba. 60s, FASE 2 viaturas mais rápidas, FASE 3 mais uma viatura e ouro mais frequente; vence quem depositou mais (desempate: ouro, carregando, menos quedas)
+- 🏎️ **Corrida de Carros** — circuito técnico estilo kart, 5 voltas, botão é turbo e empurrar o rival pra fora da zebra vale
+- ⚽ **Futebol** — times, bola com física e chute carregável; mais gols vence
 
 Eventos malucos mudam a rodada (chão de gelo, ventania, apagão — menos no Zumbi, que já tem o próprio caos), dá pra mandar emotes pelo celular que aparecem na TV, e quem cai vira fantasminha tomateiro. Placar entre rodadas, títulos engraçados pra todo mundo na tela final TODOS OS HERÓIS.
 
-**Balanceamento pra 2–4 heróis (26/12/2026):** spawns nos cantos/lados em todos os jogos (nunca enfileirados), plataforma do Sumô maior e encolhendo mais devagar, Zumbi inicial mais lento com névoa mais leve e pontuação que premia infectar, Dinossauro mais lento que o herói mas cortando caminho (investida telegrafada dá pra desviar), e desempates por tempo sobrevivido/KOs. Rodadas de eliminação duram em média 25–50s com 4 heróis.
+**Balanceamento pra 2–4 heróis (26/12/2026):** spawns nos cantos/lados em todos os jogos (nunca enfileirados), plataforma do Sumô maior e encolhendo mais devagar, Zumbi inicial mais lento com névoa mais leve e pontuação que premia infectar, Dinossauro runner com empurrão recuperável e velocidade progressiva, e desempates por tempo sobrevivido/KOs. Rodadas de eliminação duram em média 25–50s com 4 heróis.
 
 ## Tecnologia
 
@@ -61,8 +64,8 @@ novo ou trocar junto com ele.
 
 Tamanhos recomendados: fundo 1280x720 (WebP); objetos PNG com transparência
 no dobro do tamanho de uso (ex.: bomba 160x160).
-Efeitos (glow, partículas, névoa, folhas caindo) continuam em código. O dinossauro é desenhado em código; `capas/dinossauro.webp` e `cenarios/dinossauro/fundo.webp` podem ser subidos depois pra trocar capa/cenário sem mexer em código.
+Efeitos (glow, partículas, névoa, folhas caindo) continuam em código. O T-Rex e o cenário pré-histórico (3 camadas com parallax) são desenhados em código; `capas/dinossauro.webp` pode ser subida depois pra trocar a capa sem mexer em código (o fundo do runner rola, então não usa `fundo.webp`).
 
 > Cache: os links de CSS/JS no `index.html` levam `?v=AAAAMMDDx` — a cada publicação nova, subir essa versão (ex.: `20261226b` → `20261226c`) pra ninguém ficar preso em arquivo velho no navegador.
 
-Banco, Corrida e Futebol também são desenhados em código; `capas/banco.webp`, `capas/corrida.webp`, `capas/futebol.webp` e `cenarios/<jogo>/fundo.webp` podem ser subidos depois pra trocar capa/cenário sem mexer em código.
+Banco (rua, carros de fuga, viaturas e interior com cofre), Corrida e Futebol também são desenhados em código; `capas/banco.webp`, `capas/corrida.webp`, `capas/futebol.webp` e `cenarios/<jogo>/fundo.webp` podem ser subidos depois pra trocar capa/cenário sem mexer em código.
