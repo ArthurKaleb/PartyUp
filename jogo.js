@@ -1165,8 +1165,13 @@ const CONFIG={
      de areia rolando pra esquerda, mata em cima/embaixo, anquilossauro
      azul gigante atrás à esquerda. Corre sozinho pra direita; joystick
      desvia (cima/baixo) e adianta/atrasa; bater empurra pra boca. */
-  dinossauro:{topo:178,baixo:582,baseX:726,bocaBase:342,vel0:292,
-    velMax:568,acel:4.8,desvioVel:392,recupera:2.6},
+  /* pressao 0->1 continua ao longo da rodada: densidade de
+     obstaculos, padroes fechados, velocidade e avanco da boca
+     sobem juntos (pedido do Luciano: quanto mais tempo vivo,
+     mais coisa pra desviar). velMax menor que antes pra a
+     densidade APARECER na tela em vez de so passar mais rapido. */
+  dinossauro:{topo:178,baixo:582,baseX:726,bocaBase:342,vel0:288,
+    velMax:505,desvioVel:405,recupera:2.6},
   pintor:{cd:1.05,finalDobro:10,alcanceLeque:3},
   legibilidade:{nomeGrandeSeg:3,floatersMax:4,bannerSeg:1.5,shakeMax:6,hitStop:.07},
   sumo:{raioInicial:470,raioMin:165,encolheACada:7,encolhePasso:30,avisoEncolhe:1,
@@ -4076,10 +4081,11 @@ MODES.push(
 { id:'dinossauro',name:'FUJA DO DINOSSAURO!',time:60,noExtras:true,
   controls:'Você corre pra direita sozinho! Joystick ↑↓ desvia dos obstáculos, ←→ adianta/atrasa • Botão = ombrada!',
   objective:'Desvie dos obstáculos e não fique pra trás! Último vivo vence!',
-  desc:'O dinossauro gigante vem atrás pela clareira e o caminho não para!\\nDesvie de caixotes, pedras e troncos: bater empurra você pra boca dele.\\nOmbrada no rival vale — a velocidade só aumenta!',
+  desc:'O dinossauro gigante vem atrás pela clareira e o caminho não para!\\nDesvie de caixotes, pedras e troncos: bater empurra você pra boca dele.\\nQuanto mais tempo vivo, MAIS obstáculos aparecem pra desviar!',
   init(){const C=CONFIG.dinossauro,n=participants().length;
-    this.ms={phase:1,scroll:0,vel:C.vel0,obstacles:[],nextIn:1.5,
+    this.ms={phase:1,scroll:0,vel:C.vel0,obstacles:[],nextIn:1.7,
       legPhase:0,biteT:0,chewT:0,lunge:0,roared:false,obsId:0,
+      pressao:0,marco:0,lastGapY:null,
       dinoY:380,bocaX:C.bocaBase};
     const ini=[{kind:'caixa',x:1090,y:292,w:74,h:74},
       {kind:'pedra',x:1265,y:492,w:96,h:78}];
@@ -4100,32 +4106,80 @@ MODES.push(
     return true;},
   spawnObstacle(){
     const ms=this.ms,t=Host.elapsed,C=CONFIG.dinossauro;
+    /* pressao continua 0->1: comeco tranquilo, meio apertando,
+       final caotico mas justo. Nada de degrau: intervalo, tamanho
+       do grupo, padrao e vao mudam um pouquinho a cada segundo. */
+    const p=clamp(Math.pow(t/58,.82),0,1);ms.pressao=p;
     const dims={caixa:[74,74],pilha:[104,104],pedra:[96,78],tronco:[154,54]};
-    const kinds=t<10?['caixa','pedra','caixa','tronco']:
-      t<24?['caixa','pedra','tronco','pilha','caixa']:
-      ['pilha','pedra','tronco','caixa','pilha','tronco'];
+    const kinds=['caixa','pedra','caixa','tronco'];
+    if(p>.16)kinds.push('pilha','caixa');
+    if(p>.42)kinds.push('pilha','tronco');
+    if(p>.68)kinds.push('pilha','pedra');
     const add=(kind,x,y)=>{const d=dims[kind];
       ms.obstacles.push({id:++ms.obsId,kind,x,
         y:clamp(y,C.topo+d[1]/2-8,C.baixo-d[1]/2+8),
         w:d[0],h:d[1],seed:irand(1,999),passed:new Set(),hitBy:new Set()});};
+    /* vao justo e alcancavel: o proximo vao nunca pula pra longe
+       demais do anterior (da tempo de atravessar a faixa) */
+    const gapAlvo=()=>{let y=rand(C.topo+88,C.baixo-88);
+      if(ms.lastGapY!=null){
+        const maxDelta=175+p*55;
+        y=clamp(y,ms.lastGapY-maxDelta,ms.lastGapY+maxDelta);}
+      ms.lastGapY=y;return y;};
+    const livrePerto=y=>{ms.lastGapY=clamp(y<380?y+155:y-155,
+      C.topo+70,C.baixo-70);};
+    const intervalo=lerp(1.48,.76,p)*rand(.9,1.12);
+    const wParede=t<8?0:.04+.34*p;
+    const wSeq=t<14?0:.05+.34*p;
+    const wEnxame=t<26?0:.02+.19*p;
     const roll=Math.random();
-    if(t>13&&roll<(t>34?.40:.30)){
-      /* parede dupla com vão justo no meio ou numa ponta */
-      const gapY=rand(C.topo+92,C.baixo-92),gap=rand(178,214);
+    if(roll<wParede){
+      /* parede com vao que encolhe com o tempo; no fim, um terceiro
+         obstaculo fecha ainda mais um dos lados */
+      const gapY=gapAlvo(),gap=lerp(222,150,p)+rand(-8,10);
       const k1=pick(kinds),k2=pick(kinds);
       add(k1,W+110,gapY-gap/2-dims[k1][1]/2);
       add(k2,W+110,gapY+gap/2+dims[k2][1]/2);
-      ms.nextIn=rand(1.28,1.68)*(t>38?.84:1);
-    }else if(t>18&&roll<.60){
-      /* dois em sequência, alturas diferentes */
-      const y1=rand(C.topo+54,C.baixo-54);
-      add(pick(kinds),W+110,y1);
-      add(pick(kinds),W+110+ms.vel*rand(.55,.72),
-        clamp(y1+(Math.random()<.5?-1:1)*rand(150,240),C.topo+54,C.baixo-54));
-      ms.nextIn=rand(1.32,1.78)*(t>38?.86:1);
+      if(p>.5&&Math.random()<.75){
+        const cima=gapY<380,k3=pick(kinds);
+        add(k3,W+110,cima?gapY+gap/2+dims[k2][1]+dims[k3][1]/2+6
+          :gapY-gap/2-dims[k1][1]-dims[k3][1]/2-6);}
+      ms.nextIn=intervalo;
+    }else if(roll<wParede+wSeq){
+      /* zigue-zague: 2 e depois 3 em sequencia, alturas alternadas */
+      const n=(p>.4&&Math.random()<.2+.6*p)?3:2;
+      let y=rand(C.topo+70,C.baixo-70);
+      let dir=y<380?1:-1;
+      const passo=ms.vel*rand(.5,.62);
+      for(let i=0;i<n;i++){
+        add(pick(kinds),W+110+i*passo,y);
+        livrePerto(y);
+        y=clamp(y+dir*rand(140,215),C.topo+62,C.baixo-62);
+        if(y<=C.topo+70||y>=C.baixo-70)dir*=-1;else dir*=-1;}
+      ms.nextIn=(n-1)*passo/ms.vel+intervalo;
+    }else if(roll<wParede+wSeq+wEnxame){
+      /* enxame: 3 quase juntos, escalonados, com um vao so */
+      const gapY=gapAlvo(),gap=lerp(196,146,p)+rand(-6,8);
+      const k1=pick(kinds),k2=pick(kinds),k3=pick(kinds);
+      add(k1,W+110,gapY-gap/2-dims[k1][1]/2);
+      add(k2,W+110+ms.vel*.24,gapY+gap/2+dims[k2][1]/2);
+      const cima=gapY<380;
+      add(k3,W+110+ms.vel*.48,cima
+        ?gapY+gap/2+dims[k2][1]+dims[k3][1]/2+4
+        :gapY-gap/2-dims[k1][1]-dims[k3][1]/2-4);
+      ms.nextIn=.48+intervalo*.92;
+    }else if(Math.random()<p*.6){
+      /* dupla solta no mesmo x, vao encolhendo */
+      const gapY=gapAlvo(),gap=lerp(208,154,p)+rand(-8,10);
+      const k1=pick(kinds),k2=pick(kinds);
+      add(k1,W+110,gapY-gap/2-dims[k1][1]/2);
+      add(k2,W+110,gapY+gap/2+dims[k2][1]/2);
+      ms.nextIn=intervalo;
     }else{
-      add(pick(kinds),W+110,rand(C.topo+54,C.baixo-54));
-      ms.nextIn=(t<14?rand(1.08,1.55):t<30?rand(.94,1.36):rand(.80,1.16));
+      const y=rand(C.topo+56,C.baixo-56);
+      add(pick(kinds),W+110,y);
+      livrePerto(y);
+      ms.nextIn=intervalo;
     }},
   devour(e){const ms=this.ms;
     ms.biteT=.5;ms.chewT=1.15;ms.lunge=1;
@@ -4141,16 +4195,20 @@ MODES.push(
     if(aliveList().length===1)
       announce('🏆 '+aliveList()[0].name+' FUGOU DO DINOSSAURO!','','#FFCA45');},
   update(dt){const C=CONFIG.dinossauro,ms=this.ms;
-    const ph=Host.elapsed>38?3:Host.elapsed>20?2:1;
-    if(ph>ms.phase){ms.phase=ph;Sound.horn();Sound.dinoRoar(ph>=3);
+    ms.pressao=clamp(Math.pow(Host.elapsed/58,.82),0,1);
+    ms.phase=Host.elapsed>38?3:Host.elapsed>20?2:1;
+    const marcos=[[15,'🌪 MAIS OBSTÁCULOS!','Quanto mais tempo vivo, mais coisa pra desviar!'],
+      [30,'⚡ APERTOU!','Parede, zigue-zague e enxame — acha o vão!'],
+      [45,'🔥 CAOS NA CLAREIRA!','É obstáculo pra todo lado. Não bata em nada!']];
+    if(ms.marco<marcos.length&&Host.elapsed>=marcos[ms.marco][0]){
+      const m=marcos[ms.marco++];Sound.horn();
+      if(ms.marco>=3)Sound.dinoRoar(true);
       burst(W/2,190,'#FFCA45',26,380);
       Host.shake=Math.min(CONFIG.legibilidade.shakeMax,Host.shake+3);
-      announce('⚡ FASE '+ph+'!',
-        ph===2?'A clareira acelerou — o dinossauro tá chegando!':
-        'Velocidade máxima! Não bata em nada!','#FF4F85');}
+      announce(m[1],m[2],'#FF4F85');}
     if(!ms.roared){ms.roared=true;Sound.dinoRoar(true);
       Host.shake=Math.min(CONFIG.legibilidade.shakeMax,Host.shake+3);}
-    ms.vel=Math.min(C.velMax,C.vel0+Host.elapsed*C.acel);
+    ms.vel=C.vel0+(C.velMax-C.vel0)*ms.pressao;
     ms.scroll+=ms.vel*dt;
     const prevStep=Math.floor(ms.legPhase/Math.PI);
     ms.legPhase+=dt*(ms.vel/48);
@@ -4173,13 +4231,13 @@ MODES.push(
     const atras=alive.length?alive.slice().sort((a,b)=>a.x-b.x)[0]:null;
     if(atras){
       const alvoY=clamp(atras.y,262,498);
-      const maxDy=(92+ms.phase*22)*dt;
+      const maxDy=(92+ms.pressao*62)*dt;
       ms.dinoY+=clamp(alvoY-ms.dinoY,-maxDy,maxDy);}
     const nearestX=atras?atras.x:9999;
     const lungeAlvo=clamp((575-nearestX)/230,0,1);
     ms.lunge=lerp(ms.lunge,Math.max(lungeAlvo,ms.biteT>0?1:0),
       Math.min(1,dt*5));
-    ms.bocaX=C.bocaBase+(ms.phase-1)*30+ms.lunge*38;
+    ms.bocaX=C.bocaBase+ms.pressao*58+ms.lunge*38;
     for(const e of participants()){
       e.dashCd=Math.max(0,e.dashCd-dt);
       e.dashT=Math.max(0,e.dashT-dt);
@@ -4305,17 +4363,18 @@ MODES.push(
     if(b.botPlanT<=0){
       b.botPlanT=.16;
       /* erro ocasional: mira um pouco pro lado errado por meio segundo */
-      const pErro=clamp(.02+Host.elapsed*.0036,0,.17)*(1.35-skill)*
-        (Host.elapsed<10?.4:1);
+      const pressao=ms.pressao||0;
+      const pErro=clamp(.015+pressao*.17,0,.19)*(1.35-skill)*
+        (Host.elapsed<10?.35:1);
       if(Math.random()<pErro*3.2){
-        b.botErro=(Math.random()<.5?-1:1)*rand(58,108);
-        b.botErroT=rand(.35,.65);}
+        b.botErro=(Math.random()<.5?-1:1)*rand(54,96+pressao*38);
+        b.botErroT=rand(.32,.6+pressao*.15);}
       let bestY=b.y,bestScore=1e18;
       for(let cy=C.topo+8;cy<=C.baixo-8;cy+=26){
         let score=Math.abs(cy-b.y)*.58+Math.abs(cy-(380+Math.sin(b.phase*2.7)*132))*.16;
         for(const o of ms.obstacles){
           const dx=o.x-b.x;
-          if(dx<-70||dx>660)continue;
+          if(dx<-70||dx>730)continue;
           const folga=o.h/2+56;
           const dy=Math.abs(cy-o.y);
           if(dy<folga)score+=(folga-dy)*(dx<180?5.2:dx<360?3.1:1.55);
@@ -4335,7 +4394,7 @@ MODES.push(
         Math.random()<dt*1.15){
       const dx=rival.x-b.x,dy=rival.y-b.y,d=Math.hypot(dx,dy)||1;
       b.input={x:dx/d,y:dy/d};tryDash(b);return;}
-    const ix=b.x<565?1:clamp((b.baseX+42-b.x)/190,-.35,.72);
+    const ix=b.x<565?1:clamp((b.baseX+42+(ms.pressao||0)*38-b.x)/190,-.35,.78);
     b.input={x:ix,y:clamp((b.botTy-b.y)/78,-1,1)};},
   endCheck(){return aliveList().length<=1;},
   metric(e){const vivo=e.alive&&!e.ghost;
@@ -4358,7 +4417,7 @@ MODES.push(
     drawDino(actx,{x:ms.bocaX-250,y:ms.dinoY,ang:clamp((ms.dinoY-380)/900,-.08,.08),
       legPhase:ms.legPhase,biteT:ms.biteT,chewT:ms.chewT,
       open,scale:1.22},t);
-    if(ms.vel>485&&Host.phase==='play'){
+    if(ms.vel>452&&Host.phase==='play'){
       actx.strokeStyle='rgba(255,255,255,.32)';actx.lineWidth=3;
       actx.lineCap='round';
       for(let i=0;i<7;i++){
