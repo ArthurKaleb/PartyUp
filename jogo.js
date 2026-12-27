@@ -2467,30 +2467,28 @@ tanque(x){const rnd=sr(404);
   barrel(x,66,H-210,.8);
   vignette(x,.2);},
 zumbi(x){const rnd=sr(808);
-  x.fillStyle=sgrad(x,0,0,0,H,[[0,'#3A2A5E'],[.55,'#2E2149'],[1,'#241839']]);
+  x.fillStyle=sgrad(x,0,0,0,H,[[0,'#3B3484'],[.55,'#322B74'],[1,'#2A2464']]);
   x.fillRect(0,0,W,H);
-  patches(x,rnd,24,'#1C1230',.3);patches(x,rnd,16,'#4A3577',.2);
-  speckle(x,rnd,560,['#1C1230','#5B4396','#2E5E3E'],.26,5);
-  /* caminho de pedra no meio */
-  x.fillStyle='rgba(150,140,180,.16)';
-  for(let i=0;i<9;i++){x.beginPath();
-    x.ellipse(150+i*125,H/2+Math.sin(i*1.7)*90,58,30,i*.4,0,7);x.fill();}
-  stoneWall(x,'#4A4266','#6E6390','#2E2847');
-  tomb(x,120,116,1.15,rnd);tomb(x,320,108,.92,rnd);tomb(x,960,108,.95,rnd);
-  tomb(x,1160,116,1.15,rnd);tomb(x,150,H-30,1.05,rnd);tomb(x,440,H-26,.88,rnd);
-  tomb(x,840,H-26,.88,rnd);tomb(x,1140,H-30,1.05,rnd);
-  tomb(x,54,360,.92,rnd);tomb(x,W-54,360,.92,rnd);
-  deadTree(x,70,170,1.15);deadTree(x,W-70,H-54,1.1);
-  lantern(x,220,140,1.15);lantern(x,1060,140,1.15);
-  lantern(x,220,H-40,1.15);lantern(x,1060,H-40,1.15);
-  x.fillStyle='#241B33';
-  for(let px=60;px<W-40;px+=42){x.fillRect(px,44,5,26);
-    x.beginPath();x.moveTo(px-3,44);x.lineTo(px+2.5,32);x.lineTo(px+8,44);
-    x.closePath();x.fill();
-    x.fillRect(px,H-70,5,26);
-    x.beginPath();x.moveTo(px-3,H-44);x.lineTo(px+2.5,H-32);x.lineTo(px+8,H-44);
-    x.closePath();x.fill();}
-  vignette(x,.36);},
+  patches(x,rnd,20,'#241E58',.35);patches(x,rnd,12,'#4A429A',.22);
+  /* lajes de pedra planas no chao (decoracao, sem colisao) */
+  x.fillStyle='rgba(140,150,205,.20)';
+  for(const[px,py]of[[380,180],[760,170],[330,430],[700,300],[860,470],[480,580],[980,600]]){
+    x.beginPath();x.roundRect(px,py,118,118,10);x.fill();}
+  stoneWall(x,'#8E97BC','#C3CBE4','#565E8C');
+  /* arvores roxas fora dos cantos/laterais */
+  for(const[px,py,r]of[[30,60,150],[W-30,60,160],[20,360,140],[W-20,380,150],
+      [40,H-30,140],[W-40,H-30,150]]){
+    const g=x.createRadialGradient(px,py,10,px,py,r);
+    g.addColorStop(0,'#7A3FD1');g.addColorStop(.7,'#5B2BA8');g.addColorStop(1,'rgba(70,32,140,0)');
+    x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();}
+  /* mao de zumbi no chao, centro-baixo (detalhe da referencia) */
+  x.fillStyle='rgba(18,14,48,.55)';
+  x.beginPath();x.ellipse(620,512,26,34,0,0,7);x.fill();
+  x.lineCap='round';x.strokeStyle='rgba(18,14,48,.55)';x.lineWidth=11;
+  for(let i=0;i<5;i++){const a=-1.2+i*.55;
+    x.beginPath();x.moveTo(620,492);
+    x.lineTo(620+Math.sin(a)*52,492-Math.cos(a)*52);x.stroke();}
+  vignette(x,.3);},
 dinossauro(x){/* runner top-down: mundo rolando em drawDinoWorld */
   x.fillStyle='#174A24';x.fillRect(0,0,W,H);
   x.fillStyle='#E2BC82';x.fillRect(0,148,W,612-148);},
@@ -2635,13 +2633,6 @@ function drawScene(id){
     actx.drawImage(SCENE_CACHE[id],0,0);}
   const t=Host.elapsed;
 
-  if(id==='zumbi'){ /* lanternas tremulando */
-    for(const[px,py]of[[210,62],[1070,62],[210,H-110],[1070,H-110]]){
-      drawAssetObj('cenas/zumbi/objetos/lanterna.png',px,py<100?py+34:py,62,74);
-      const f=.75+.25*Math.sin(t*11+px);
-      const g=actx.createRadialGradient(px,py,2,px,py,52*f);
-      g.addColorStop(0,'rgba(255,190,80,.4)');g.addColorStop(1,'rgba(255,150,40,0)');
-      actx.fillStyle=g;actx.beginPath();actx.arc(px,py,52*f,0,7);actx.fill();}}
 }
 
 MODES.push(
@@ -3040,13 +3031,19 @@ MODES.push(
 { id:'zumbi',name:'PEGA-PEGA ZUMBI',time:60,noExtras:true,
   controls:'Humano: botão = ombrada • Zumbi: botão = SALTAR!',
   objective:'Fuja do zumbi! Quem for pego, vira zumbi também!',
-  desc:'Um começa zumbi (sem repetir o da rodada passada)! Zumbi tem\npele verde, braços pra frente e SALTO com aviso. Use lápides,\ncaixões e a cova pra desviar! Sobreviva o máximo que puder!',
-  init(){this.ms={phase:1,obstacles:[
-      {kind:'lapide',x:340,y:218,w:128,h:84,dw:154,dh:110},
-      {kind:'arvore-morta',x:940,y:218,w:96,h:96,dw:172,dh:172},
-      {kind:'caixao',x:340,y:542,w:116,h:116,dw:152,dh:152},
-      {kind:'cripta',x:940,y:542,w:152,h:104,dw:180,dh:135},
-      {kind:'cova',x:640,y:380,w:152,h:102,dw:196,dh:152}]};
+  desc:'Um começa zumbi (sem repetir o da rodada passada)! Zumbi tem\npele verde, braços pra frente e SALTO com aviso. Use as lajes e lápides do\ncemitério pra desviar! Sobreviva o máximo que puder!',
+  init(){/* layout copiado da referencia do Luciano (27/12/2026): 3 lajes
+      grandes inclinadas + lapides menores assimetricas + cruz de pedra,
+      centro livre pra correr; rot = inclinacao do sprite e da colisao */
+    const L=(x,y,rot)=>({kind:'laje-grande',x,y,rot,w:92,h:172,dw:118,dh:200});
+    const M=(x,y,rot,s)=>({kind:'lapide-menor',x,y,rot,w:84*(s||1),h:64*(s||1),
+      dw:104*(s||1),dh:85*(s||1)});
+    this.ms={phase:1,obstacles:[
+      L(442,320,-.20),L(703,386,.10),L(1041,513,.30),
+      M(551,183,.12),M(1075,190,.65),M(214,294,0),M(999,320,0),
+      M(256,451,.55,.85),M(239,539,.62),M(442,546,.08),M(729,559,-.10),
+      {kind:'cruz-pedra',x:838,y:187,rot:0,w:88,h:70,dw:108,dh:90}],
+      candles:[[318,196],[612,300],[772,452],[928,598],[352,438],[640,612]]};
     spawnCorners(520,235);
     participants().forEach(e=>{e.zombie=false;e.humanT=0;e.infects=0;e.zGrace=0;
       e.zombieT=0;e.firstZombie=false;e.zJump=null;e.zAirT=0;
@@ -3089,15 +3086,24 @@ MODES.push(
           e.vy=j.dy*CONFIG.zumbi.saltoForca;
           burst(e.x,e.y+18,'#2ed573',16,260);Sound.dash();Sound.boing();}}}
     stepPhysics(dt,{bounds:'rect',speed:355});
-    /* obstaculos do cemiterio: colisao AABB empurrando pra fora pelo
-       eixo de menor penetracao (vale pra humano, zumbi e bot) */
+    /* obstaculos do cemiterio: colisao com o retangulo INCLINADO (OBB),
+       empurrando pra fora pelo eixo de menor penetracao no espaco local
+       do obstaculo (vale pra humano, zumbi e bot) */
     for(const e of aliveList())for(const o of this.ms.obstacles){
       const hw=o.w/2+e.r*.82,hh=o.h/2+e.r*.82;
+      const c=Math.cos(-(o.rot||0)),sn=Math.sin(-(o.rot||0));
       const dx=e.x-o.x,dy=e.y-o.y;
-      if(Math.abs(dx)<hw&&Math.abs(dy)<hh){
-        const px=hw-Math.abs(dx),py=hh-Math.abs(dy);
-        if(px<py){e.x=o.x+(dx>=0?hw:-hw);e.vx=dx>=0?Math.max(e.vx,0):Math.min(e.vx,0);}
-        else{e.y=o.y+(dy>=0?hh:-hh);e.vy=dy>=0?Math.max(e.vy,0):Math.min(e.vy,0);}}}
+      const lx=dx*c-dy*sn,ly=dx*sn+dy*c;
+      if(Math.abs(lx)<hw&&Math.abs(ly)<hh){
+        const px=hw-Math.abs(lx),py=hh-Math.abs(ly);
+        let nlx=lx,nly=ly;
+        if(px<py)nlx=lx>=0?hw:-hw;else nly=ly>=0?hh:-hh;
+        const c2=Math.cos(o.rot||0),s2=Math.sin(o.rot||0);
+        e.x=o.x+nlx*c2-nly*s2;e.y=o.y+nlx*s2+nly*c2;
+        const vlx=e.vx*c-e.vy*sn,vly=e.vx*sn+e.vy*c;
+        const nvlx=px<py?(lx>=0?Math.max(vlx,0):Math.min(vlx,0)):vlx;
+        const nvly=px<py?vly:(ly>=0?Math.max(vly,0):Math.min(vly,0));
+        e.vx=nvlx*c2-nvly*s2;e.vy=nvlx*s2+nvly*c2;}}
     /* bracos do zumbi: angulo continuo 360 seguindo joystick/movimento,
        interpolado pelo caminho mais curto (sem travar de lado) */
     for(const e of aliveList())if(e.zombie){
@@ -3137,37 +3143,40 @@ MODES.push(
     'SOBREVIVEU HUMANO! • '+Math.round(e.humanT)+'s';},
   padSub(e){return e.zombie?'🧟 botão = SALTAR! pegue os humanos!':'fuja dos verdes!';},
   draw(){drawScene('zumbi');
-    const mg=actx.createRadialGradient(W-150,128,8,W-150,128,110);
-    mg.addColorStop(0,'rgba(255,243,214,.85)');mg.addColorStop(.35,'rgba(255,243,214,.28)');
-    mg.addColorStop(1,'rgba(255,243,214,0)');
-    actx.fillStyle=mg;actx.fillRect(W-270,8,240,240);
-    if(!drawAssetObj('cenas/zumbi/objetos/lua.png',W-150,128,76,76)){
-      actx.beginPath();actx.arc(W-150,128,38,0,7);actx.fillStyle='#FFF3D6';actx.fill();
-      actx.lineWidth=4;actx.strokeStyle='#100E24';actx.stroke();
-      actx.fillStyle='rgba(180,160,110,.5)';
-      actx.beginPath();actx.arc(W-164,116,8,0,7);actx.fill();
-      actx.beginPath();actx.arc(W-136,142,6,0,7);actx.fill();}
     // névoa baixa decorativa (a que limita a visão é a máscara pós-heróis)
     const fogN=6+((this.ms.phase||1)-1)*3;
     actx.fillStyle='rgba(120,230,170,'+(.025+((this.ms.phase||1)-1)*.012)+')';
     for(let i=0;i<fogN;i++){actx.beginPath();
       actx.ellipse((i*197+Host.elapsed*26)%(W+240)-120,170+(i*83)%420,165,36,0,0,7);actx.fill();}
-    // obstaculos do cemiterio (imagem; reserva simples em 404)
+    // velinhas decorativas com glow (sem colisao, como na referencia)
+    for(const[cx,cy]of this.ms.candles||[]){
+      const f=.8+.2*Math.sin(Host.elapsed*9+cx);
+      const g=actx.createRadialGradient(cx,cy,2,cx,cy,44*f);
+      g.addColorStop(0,'rgba(255,205,110,.5)');g.addColorStop(1,'rgba(255,170,60,0)');
+      actx.fillStyle=g;actx.beginPath();actx.arc(cx,cy,44*f,0,7);actx.fill();
+      if(!drawAssetObj('cenas/zumbi/objetos/vela.png',cx,cy,36,36)){
+        actx.fillStyle='#FFE9B8';actx.beginPath();actx.arc(cx,cy,7,0,7);actx.fill();}}
+    // obstaculos do cemiterio inclinados (imagem; reserva simples em 404)
     for(const o of this.ms.obstacles){
-      if(drawAssetObj('cenas/zumbi/objetos/'+o.kind+'.png',o.x,o.y,o.dw,o.dh))continue;
-      actx.save();actx.translate(o.x,o.y);
+      if(drawAssetObj('cenas/zumbi/objetos/'+o.kind+'.png',o.x,o.y,o.dw,o.dh,o.rot))continue;
+      actx.save();actx.translate(o.x,o.y);actx.rotate(o.rot||0);
       actx.fillStyle='rgba(8,6,24,.4)';
       actx.beginPath();actx.ellipse(0,o.h/2+8,o.w/2,14,0,0,7);actx.fill();
-      const cores={lapide:'#8E93B8','arvore-morta':'#4A2E5E',caixao:'#9A5A2E',
-        cripta:'#7E84AC',cova:'#5E4028'};
-      actx.fillStyle=cores[o.kind]||'#888';
-      actx.beginPath();actx.roundRect(-o.w/2,-o.h/2,o.w,o.h,18);actx.fill();
-      actx.lineWidth=5;actx.strokeStyle='#100E24';actx.stroke();
-      if(o.kind==='cova'){actx.fillStyle='#17102E';
-        actx.beginPath();actx.roundRect(-o.w/2+16,-o.h/2+14,o.w-32,o.h-28,14);actx.fill();}
-      if(o.kind==='lapide'){actx.strokeStyle='rgba(16,14,36,.65)';actx.lineWidth=7;
-        actx.beginPath();actx.moveTo(0,-26);actx.lineTo(0,26);
-        actx.moveTo(-18,-8);actx.lineTo(18,-8);actx.stroke();}
+      actx.fillStyle=o.kind==='laje-grande'?'#7E8DB4':'#6E7CA6';
+      actx.beginPath();actx.roundRect(-o.w/2,-o.h/2,o.w,o.h,14);actx.fill();
+      actx.lineWidth=5;actx.strokeStyle='#141032';actx.stroke();
+      actx.strokeStyle='rgba(20,16,50,.7)';actx.lineWidth=6;actx.lineCap='round';
+      if(o.kind==='laje-grande'){
+        actx.beginPath();actx.arc(0,-o.h/2+36,15,0,7);actx.stroke();
+        actx.beginPath();actx.moveTo(0,-6);actx.lineTo(0,52);
+        actx.moveTo(-17,12);actx.lineTo(17,12);actx.stroke();}
+      else if(o.kind==='cruz-pedra'){
+        actx.lineWidth=17;actx.strokeStyle='#93A3C8';
+        actx.beginPath();actx.moveTo(0,-o.h/2+10);actx.lineTo(0,o.h/2-10);
+        actx.moveTo(-o.w/2+12,-6);actx.lineTo(o.w/2-12,-6);actx.stroke();}
+      else{actx.beginPath();
+        for(let i=-1;i<2;i++){actx.moveTo(-o.w/2+16,i*13);actx.lineTo(o.w/2-16,i*13);}
+        actx.stroke();}
       actx.restore();}
     // sombra verde sob cada zumbi (sem aro nem palavra: a pele e os
     // braços desenhados no herói já dizem quem é zumbi)
