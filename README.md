@@ -16,9 +16,8 @@ volta com o mesmo herói.
 4. Faltou gente? Na sala de espera dá pra colocar **bots** (− BOTS +);
    eles só completam a sala até 4 jogadores e saem se um humano lotar.
 
-## Minijogos (10)
+## Minijogos (9)
 
-- **Sumô Maluco** — plataforma encolhe e um braço giratório varre a arena
 - **Pega-Pega Explosivo** — passe a bomba antes do pavio acabar
 - **Guerra de Tanques** — tiro ricocheteia na parede, blocos orbitam
 - **Pega-Pega Zumbi** — quem é pego vira zumbi; névoa fecha a visão
@@ -38,7 +37,7 @@ aparece, grande e centralizado.
 ## Arquivos
 
 - `index.html` + `estilo.css` — telas e visual
-- `jogo.js` — lógica dos 10 jogos, bots, HUD e efeitos
+- `jogo.js` — lógica dos 9 jogos, bots, HUD e efeitos
 - `rede.js` — conexão host ↔ celulares (WebRTC com fallback MQTT)
 - `peerjs.js` / `qrcode.js` — bibliotecas de conexão e QR Code
 - `Sons/` — trilhas de áudio + `Sons/trilhas.js` (mapa trilha → tela/jogo)
@@ -60,7 +59,7 @@ assets/logo party club.png   logo da tela inicial
 Sons/*.mp3                   trilhas de áudio
 ```
 
-Jogos: `sumo`, `bomba`, `tanque`, `zumbi`, `dinossauro`, `pintor`,
+Jogos: `bomba`, `tanque`, `zumbi`, `dinossauro`, `pintor`,
 `galinhas`, `banco`, `corrida`, `futebol`.
 
 Em código ficam só: fundo de losangos da tela inicial, personagens

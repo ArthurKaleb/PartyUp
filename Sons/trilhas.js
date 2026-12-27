@@ -9,7 +9,7 @@
    - Tutorial: 1:38, a mais baixinha e suave -> tela inicial
      e grid de jogos (pedido do Luciano), personalizar.
    - Carnival Kerfuffle: 4:00, big band de carnaval/feira
-     -> lobby (festa) e Sumô (briga de feira).
+     -> lobby (festa) e Futebol (arquibancada).
    - Aviary Action: 4:01, rápida; "aviary" = viveiro de
      pássaros -> Pega as Galinhas.
    - Admission to Perdition: 3:47, a mais rápida e tensa,
@@ -27,7 +27,7 @@
    - Corrida: Aviary Action acelerada (1.05) — velocidade.
    - Futebol: Carnival Kerfuffle acelerada (1.08) — festa
      de arquibancada.
-   São 6 trilhas pra 10 jogos + telas: onde repete, o rate
+   São 6 trilhas pra 9 jogos + telas: onde repete, o rate
    (velocidade) e o volume mudam pra não parecer a mesma.
 
    Se um arquivo não carregar (404/formato), cai na música
@@ -51,7 +51,6 @@ const MAPA={
   tutorial:{trilha:'tutorial',vol:.62,rate:1},          // inicial, grid, personalizar
   lobby:   {trilha:'carnaval',vol:.42,rate:1},          // sala de espera
   festa:   {trilha:'carnaval',vol:.42,rate:1},          // apelido antigo do lobby
-  sumo:    {trilha:'carnaval',vol:.46,rate:1.03},
   bomba:   {trilha:'perdicao',vol:.44,rate:1},
   tanque:  {trilha:'vencedor',vol:.44,rate:.94},
   zumbi:   {trilha:'perdicao',vol:.40,rate:.90,filtro:1400},
@@ -136,7 +135,7 @@ function fallback(lugar){
   stats.fallbacks++;
   if(fora||document.hidden)return;   // fora do site nada toca; ao voltar, voltar() retoma
   if(window.Musicas){
-    const proc=['sumo','bomba','tanque','zumbi','dinossauro','pintor','galinhas','banco','corrida','futebol']
+    const proc=['bomba','tanque','zumbi','dinossauro','pintor','galinhas','banco','corrida','futebol']
       .includes(lugar)?lugar:'festa';
     Musicas.tocar(proc,intensidadeAlvo);
   }
