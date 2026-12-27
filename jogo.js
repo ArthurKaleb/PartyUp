@@ -1167,7 +1167,7 @@ const CONFIG={
     velMax:505,desvioVel:405,recupera:2.6},
   pintor:{cd:1.05,finalDobro:10,alcanceLeque:3},
   legibilidade:{nomeGrandeSeg:3,floatersMax:4,bannerSeg:1.5,shakeMax:6,hitStop:.07},
-  sumo:{raioInicial:470,raioMin:165,encolheACada:7,encolhePasso:30,avisoEncolhe:1,
+  sumo:{raioInicial:292,raioMin:150,encolheACada:7,encolhePasso:24,avisoEncolhe:1,
     cargaMax:.6,cargaForca:.95,recuoErro:300,bracoAviso:2,riscoBorda:.82},
   bomba:{pavioBase:6.4,pavioPorJogador:.9,pavioMin:7.5,pavioMax:12,respawn:.7,
     semDevolucao:1,portadorVel:1.18,portadorDash:1.35,dueloInsetX:175,dueloInsetY:125},
@@ -1669,7 +1669,7 @@ function resetRound(){participants().forEach(e=>{e.alive=true;e.ghost=false;e.me
   e.stun=e.slowT=e.spinT=e.dashCd=e.dashT=0;e.ko=0;e.item=null;e.lives=3;e.cp=0;e.lap=0;
   e.progress=0;e.survived=0;e.passes=0;e.goals=0;e.finishedAt=0;e.bomb=false;e.lastHitBy=null;e.input={x:0,y:0};
   e.r=HERO_R;e.emote=null;e.invuln=0;e.chargeStart=null;e.chargeDash=null;e.chargePow=0;
-  e.zombie=false;e.zJump=null;e.zAirT=0;
+  e.zombie=false;e.zJump=null;e.zAirT=0;e.zArmAng=null;
   e.dinoCleared=0;e.pushed=false;e.botPlan=null;e.dangerT=0;e.botErro=0;e.botErroT=0;
   e.carry=[];e.chickPts=0;e.chickGold=0;e.chickDrops=0;e.stealLock=false;
   e.speedMul=1;e.pen=null;e.galPlan=null;e.galPlanT=0;
@@ -2437,7 +2437,7 @@ function drawDinoWorld(ms,t){
 
 const SCENES={
 sumo(x){const rnd=sr(101);grassBase(x,rnd);
-  dirtEllipse(x,W/2,388,560,308,rnd);
+  dirtEllipse(x,W/2,392,306,306,rnd);
   fence(x);
   tree(x,64,120,1.05,rnd);tree(x,W-64,116,.95,rnd);
   tree(x,58,H-36,.9,rnd);tree(x,W-58,H-34,1,rnd);
@@ -2677,11 +2677,15 @@ MODES.push(
   objective:'Empurre todo mundo pra fora da plataforma!',
   desc:'A plataforma encolhe aos poucos (a borda racha antes!) e na FASE 2\num braço giratório varre a arena. Segure o botão: ombrada carregada\nempurra muito mais — mas errar dá recuo!',
   init(){this.ms={r:CONFIG.sumo.raioInicial,rGoal:CONFIG.sumo.raioInicial,
-      nextShrink:CONFIG.sumo.encolheACada,phase:1,armA:0};spawnCircle(268);
-    participants().forEach(e=>e.r=24);},
-  /* plataforma maior (26/12/2026): r=470, elipse .62, centro em y=388 —
-     topo em ~97 (abaixo do HUD), base em ~679, lados 170..1110 */
-  nd(e){const r=this.ms.r;return Math.hypot((e.x-W/2)/r,(e.y-388)/(r*.62));},
+      nextShrink:CONFIG.sumo.encolheACada,phase:1,armA:0};
+    /* circulo de verdade (27/12/2026, pedido do Luciano: sem achatar):
+       centro (640,392), r inicial 292 -> topo 100, base 684, lados
+       348..932, respiro de mar nas laterais. Spawn em circulo r=185. */
+    const list=participants();
+    list.forEach((e,i)=>{const a=-Math.PI*.75+i/list.length*Math.PI*2;
+      e.x=W/2+Math.cos(a)*185;e.y=392+Math.sin(a)*185;
+      e.vx=e.vy=0;e.face=e.x<W/2?1:-1;e.r=24;});},
+  nd(e){return Math.hypot(e.x-W/2,e.y-392)/this.ms.r;},
   update(dt){const ms=this.ms;const ph=phaseCheck(ms,'O braço giratório entrou!');
     // encolhimento em degraus, com aviso (borda rachando) antes de cada um
     if(Host.elapsed>=ms.nextShrink){
@@ -2706,11 +2710,11 @@ MODES.push(
       ms.armA+=dt*(ph===3?1.05:.72)*dir;
       for(const e of aliveList()){const nd=this.nd(e);
         if(nd<.3||nd>1.02)continue;
-        const ang=Math.atan2((e.y-388)/.62,e.x-W/2);
+        const ang=Math.atan2(e.y-392,e.x-W/2);
         let d=Math.abs(((ang-ms.armA)%Math.PI+Math.PI)%Math.PI);
         if(d>.5*Math.PI)d=Math.PI-d;
         if(d<.13){e.vx+=-Math.sin(ang)*dir*470*dt*8*.16;
-          e.vy+=Math.cos(ang)*.62*dir*470*dt*8*.16;
+          e.vy+=Math.cos(ang)*dir*470*dt*8*.16;
           if(Math.random()<dt*8)burst(e.x,e.y,'#FFCA45',3,180);}}}
     for(const e of aliveList())if(this.nd(e)>1.02)eliminate(e,'VOOU!');},
   endCheck(){return aliveList().length<=1;},
@@ -2741,7 +2745,7 @@ MODES.push(
       const wy=70+(i*131)%(H-120)+Math.sin(t*1.6+i)*7;
       actx.strokeStyle='rgba(140,220,255,'+(.14+.16*Math.abs(Math.sin(t*2+i)))+')';
       actx.beginPath();actx.arc(wx,wy,16+(i%3)*9,Math.PI*.15,Math.PI*.85);actx.stroke();}
-    actx.save();actx.translate(W/2,388);actx.scale(1,.62);
+    actx.save();actx.translate(W/2,392);
     // sombra da plataforma sobre o precipício (profundidade)
     actx.beginPath();actx.arc(0,34,r+6,0,7);actx.fillStyle='rgba(2,6,20,.65)';actx.fill();
     // espuma batendo na base da plataforma
@@ -2824,7 +2828,7 @@ MODES.push(
         actx.restore();}
       actx.restore();}
     actx.restore();
-    if(r<300){actx.font='20px "Fredoka"';actx.textAlign='center';
+    if(r<195){actx.font='20px "Fredoka"';actx.textAlign='center';
       actx.fillStyle='#ff4757';actx.fillText('A PLATAFORMA TÁ SUMINDO!',W/2,96);}
   }},
 { id:'bomba',name:'PEGA-PEGA EXPLOSIVO',time:60,
@@ -3222,10 +3226,17 @@ MODES.push(
 { id:'zumbi',name:'PEGA-PEGA ZUMBI',time:60,noExtras:true,
   controls:'Humano: botão = ombrada • Zumbi: botão = SALTAR!',
   objective:'Fuja do zumbi! Quem for pego, vira zumbi também!',
-  desc:'Um começa zumbi (sem repetir o da rodada passada)! Zumbi tem\npele verde, braços pra frente e SALTO com aviso. A névoa limita\na visão em volta deles. Sobreviva o máximo que puder!',
-  init(){this.ms={phase:1};spawnCorners(520,235);
+  desc:'Um começa zumbi (sem repetir o da rodada passada)! Zumbi tem\npele verde, braços pra frente e SALTO com aviso. Use lápides,\ncaixões e a cova pra desviar! Sobreviva o máximo que puder!',
+  init(){this.ms={phase:1,obstacles:[
+      {kind:'lapide',x:340,y:218,w:128,h:84,dw:154,dh:110},
+      {kind:'arvore-morta',x:940,y:218,w:96,h:96,dw:172,dh:172},
+      {kind:'caixao',x:340,y:542,w:116,h:116,dw:152,dh:152},
+      {kind:'cripta',x:940,y:542,w:152,h:104,dw:180,dh:135},
+      {kind:'cova',x:640,y:380,w:152,h:102,dw:196,dh:152}]};
+    spawnCorners(520,235);
     participants().forEach(e=>{e.zombie=false;e.humanT=0;e.infects=0;e.zGrace=0;
-      e.zombieT=0;e.firstZombie=false;e.zJump=null;e.zAirT=0;});
+      e.zombieT=0;e.firstZombie=false;e.zJump=null;e.zAirT=0;
+      e.zArmAng=e.face>0?0:Math.PI;});
     // rotação: não repete o zumbi inicial da rodada anterior da festa
     let cand=aliveList().filter(e=>e.id!==Host.lastZombieId);
     if(!cand.length)cand=aliveList();
@@ -3264,6 +3275,25 @@ MODES.push(
           e.vy=j.dy*CONFIG.zumbi.saltoForca;
           burst(e.x,e.y+18,'#2ed573',16,260);Sound.dash();Sound.boing();}}}
     stepPhysics(dt,{bounds:'rect',speed:355});
+    /* obstaculos do cemiterio: colisao AABB empurrando pra fora pelo
+       eixo de menor penetracao (vale pra humano, zumbi e bot) */
+    for(const e of aliveList())for(const o of this.ms.obstacles){
+      const hw=o.w/2+e.r*.82,hh=o.h/2+e.r*.82;
+      const dx=e.x-o.x,dy=e.y-o.y;
+      if(Math.abs(dx)<hw&&Math.abs(dy)<hh){
+        const px=hw-Math.abs(dx),py=hh-Math.abs(dy);
+        if(px<py){e.x=o.x+(dx>=0?hw:-hw);e.vx=dx>=0?Math.max(e.vx,0):Math.min(e.vx,0);}
+        else{e.y=o.y+(dy>=0?hh:-hh);e.vy=dy>=0?Math.max(e.vy,0):Math.min(e.vy,0);}}}
+    /* bracos do zumbi: angulo continuo 360 seguindo joystick/movimento,
+       interpolado pelo caminho mais curto (sem travar de lado) */
+    for(const e of aliveList())if(e.zombie){
+      let alvo=null;const im=Math.hypot(e.input.x,e.input.y);
+      if(im>.12)alvo=Math.atan2(e.input.y,e.input.x);
+      else if(Math.hypot(e.vx,e.vy)>40)alvo=Math.atan2(e.vy,e.vx);
+      if(e.zArmAng==null)e.zArmAng=alvo!=null?alvo:(e.face>0?0:Math.PI);
+      else if(alvo!=null){
+        let d=((alvo-e.zArmAng)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+        e.zArmAng+=d*Math.min(1,dt*11);}}
     const alive=aliveList();
     for(const e of alive){
       e.zGrace=Math.max(0,e.zGrace-dt);
@@ -3308,6 +3338,23 @@ MODES.push(
     actx.fillStyle='rgba(120,230,170,'+(.025+((this.ms.phase||1)-1)*.012)+')';
     for(let i=0;i<fogN;i++){actx.beginPath();
       actx.ellipse((i*197+Host.elapsed*26)%(W+240)-120,170+(i*83)%420,165,36,0,0,7);actx.fill();}
+    // obstaculos do cemiterio (imagem; reserva simples em 404)
+    for(const o of this.ms.obstacles){
+      if(drawAssetObj('cenas/zumbi/objetos/'+o.kind+'.png',o.x,o.y,o.dw,o.dh))continue;
+      actx.save();actx.translate(o.x,o.y);
+      actx.fillStyle='rgba(8,6,24,.4)';
+      actx.beginPath();actx.ellipse(0,o.h/2+8,o.w/2,14,0,0,7);actx.fill();
+      const cores={lapide:'#8E93B8','arvore-morta':'#4A2E5E',caixao:'#9A5A2E',
+        cripta:'#7E84AC',cova:'#5E4028'};
+      actx.fillStyle=cores[o.kind]||'#888';
+      actx.beginPath();actx.roundRect(-o.w/2,-o.h/2,o.w,o.h,18);actx.fill();
+      actx.lineWidth=5;actx.strokeStyle='#100E24';actx.stroke();
+      if(o.kind==='cova'){actx.fillStyle='#17102E';
+        actx.beginPath();actx.roundRect(-o.w/2+16,-o.h/2+14,o.w-32,o.h-28,14);actx.fill();}
+      if(o.kind==='lapide'){actx.strokeStyle='rgba(16,14,36,.65)';actx.lineWidth=7;
+        actx.beginPath();actx.moveTo(0,-26);actx.lineTo(0,26);
+        actx.moveTo(-18,-8);actx.lineTo(18,-8);actx.stroke();}
+      actx.restore();}
     // sombra verde sob cada zumbi (sem aro nem palavra: a pele e os
     // braços desenhados no herói já dizem quem é zumbi)
     for(const e of aliveList())if(e.zombie){
@@ -6440,7 +6487,7 @@ function updateBots(dt){
         if(dist(b.x,b.y,near.x,near.y)<330&&b.dashCd<=0){b.input={x:(near.x-b.x)/330,y:(near.y-b.y)/330};tryDash(b);}}
     }else if(Host.phase==='play'&&m){
       if(m.id==='sumo'){
-        if(m.nd(b)>((ms.phase||1)>=2?.55:.68)){tx=W/2;ty=H/2;mag=1;}
+        if(m.nd(b)>((ms.phase||1)>=2?.55:.68)){tx=W/2;ty=392;mag=1;}
         else if(near){tx=near.x;ty=near.y;dashAt=105;}
       }else if(m.id==='bomba'){
         const holder=foes.find(o=>o.bomb);
@@ -6648,6 +6695,18 @@ function updateBots(dt){
     if(tx==null){b.input={x:0,y:0};continue;}
     let dx=tx-b.x,dy=ty-b.y;const d=Math.hypot(dx,dy)||1;
     dx/=d;dy/=d;
+    /* zumbi: desvia dos obstaculos do cemiterio (repulsao + tangente
+       pro lado do alvo) pra nao travar grudado neles */
+    if(m&&m.id==='zumbi'&&ms&&ms.obstacles&&!b.ghost){
+      for(const o of ms.obstacles){
+        const ox=b.x-o.x,oy=b.y-o.y,od=Math.hypot(ox,oy)||1;
+        const perto=Math.max(o.w,o.h)/2+105;
+        if(od<perto){
+          const f=(1-od/perto)*1.9;
+          const lado=(dx*(-oy/od)+dy*(ox/od))>=0?1:-1;
+          dx+=(ox/od)*f+(-oy/od)*lado*f*.85;
+          dy+=(oy/od)*f+(ox/od)*lado*f*.85;}}
+      const nd2=Math.hypot(dx,dy)||1;dx/=nd2;dy/=nd2;}
     const want={x:dx*mag,y:dy*mag};
     b.input={x:lerp(b.input.x,want.x,Math.min(1,dt*7)),y:lerp(b.input.y,want.y,Math.min(1,dt*7))};
     if(dashAt&&b.dashCd<=0&&d<dashAt&&Math.random()<dt*3.2){
@@ -6933,8 +6992,9 @@ function drawEntity(e){
   ctx.globalAlpha=1;
   if(isZombie){ // pele verde + braços pra frente + andar balançando
     const cy=e.y-bob-zBob,dir=e.face||1;
-    const ang=Math.hypot(e.input.x,e.input.y)>.18?
-      Math.atan2(e.input.y,e.input.x):(dir>0?0:Math.PI);
+    const ang=e.zArmAng!=null?e.zArmAng:
+      (Math.hypot(e.input.x,e.input.y)>.18?
+      Math.atan2(e.input.y,e.input.x):(dir>0?0:Math.PI));
     const ux=Math.cos(ang),uy=Math.sin(ang),px=-uy,py=ux;
     // tom esverdeado no corpo (rosto e chapéu continuam reconhecíveis)
     ctx.save();ctx.globalAlpha=.58;ctx.fillStyle='#2ED573';
