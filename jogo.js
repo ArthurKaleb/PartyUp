@@ -2687,14 +2687,20 @@ pintor(x){const rnd=sr(333);
   paintBucket(x,86,H-52,.9,'#7757F5');paintBucket(x,W-86,H-52,.9,'#FF7A1A');
   vignette(x,.14);}
 };
-/* Assets trocáveis por arquivo (pastas cenarios/<jogo>/): se a imagem existir
+/* Assets trocáveis por arquivo (pastas cenas/<jogo>/, reserva cenarios/): se a imagem existir
    no repositório ela é usada; se não, cai no desenho em código (fallback).
    Trocar o arquivo = trocar no jogo, sem mexer em código. */
 const ASSET_IMG={};
+/* Pastas renomeadas no repo (27/12/2026): cenarios/ virou cenas/ e
+   capas/ virou jogos/ (GitHub buga ao ressubir pasta com nome excluído).
+   Loader tenta cenas/ primeiro e cai pra cenarios/ como reserva. */
 function assetImg(path){let a=ASSET_IMG[path];
   if(!a){a=ASSET_IMG[path]={img:new Image(),ok:false};
-    a.img.onload=()=>a.ok=true;a.img.onerror=()=>a.ok=false;
-    a.img.src=path;}
+    a.img.onload=()=>a.ok=true;
+    a.img.onerror=()=>{a.ok=false;
+      if(path.startsWith('cenarios/')&&!a.reserva){a.reserva=true;
+        a.img.src=path;}};
+    a.img.src=path.startsWith('cenarios/')?'cenas/'+path.slice(9):path;}
   return a.ok?a.img:null;}
 /* desenha objeto PNG transparente centrado; retorna false se não carregou */
 function drawAssetObj(path,cx,cy,w,h,rot){const img=assetImg(path);if(!img)return false;
