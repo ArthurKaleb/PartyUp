@@ -1437,3 +1437,20 @@ label.lab{color:var(--soft)}
 #pick-confirm:disabled{background:rgba(255,255,255,.28);color:#dbeafe;
   --edge:rgba(10,30,90,.45);opacity:1;filter:none;text-shadow:none}
 #bots-row button:disabled{opacity:.45;filter:grayscale(.4)}
+
+/* ===== Botões da tela inicial sem sombras (27/12/2026) =====
+   Repouso: sem sombra suave/difusa (fica só o bisel chunky).
+   Hover: sem sombra dura também — o botão cresce suave. */
+.menu-btns button{
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.18),
+    0 6px 0 var(--edge,#173a8c);
+  transform-origin:center;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease}
+@media (hover:hover){
+  .menu-btns button:hover{
+    transform:scale(1.05);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.18)}}
+.menu-btns button:active{
+  transform:translateY(3px) scale(1.02,.94);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.15);
+  transition-duration:.12s}
