@@ -1167,8 +1167,7 @@ const MAX_PLAYERS=4;
    e pontuação/ritmo de cada jogo. */
 const CONFIG={
   dashCd:{ombrada:1.35,tanque:.85,tomate:1.0,salto:3.6,pintor:1.05,turbo:2.2,chute:.55},
-  zumbi:{ptsPorSegundoHumano:2,bonusSobreviver:35,ptsInfeccao:20,
-    bonusZumbiInicialPorSegundo:1.6,bonusZumbiInicialMax:55,
+  zumbi:{ptsPorSegundoHumano:2,bonusSobreviver:90,ptsInfeccao:20,
     saltoAviso:.45,saltoForca:660,saltoAr:.42,nevoaHumano:300,
     nevoaZumbi:185,nevoaAlpha:.34,gracaInicial:3.2,gracaInfeccao:1.2,
     dashHumanoCd:.95},
@@ -1217,7 +1216,7 @@ const arena=$('#arena'),actx=arena.getContext('2d');
 const Host={code:'',phase:'lobby',entities:new Map(),selected:[],
   queue:[],qi:0,mode:null,t:0,introT:0,shake:0,particles:[],floaters:[],projectiles:[],pickups:[],
   banner:null,hostEnt:null,bots:0,lastSnap:0,resultsTimer:0,elapsed:0,announced:{},
-  paused:false,event:null,eventAt:999,eventDone:true,lastZombieId:null};
+  paused:false,event:null,eventAt:999,eventDone:true};
 const EMOTES=['HA!','UAU!','OPS!','VAI!'];
 function showEmote(e,i){if(!e||e.emoteCd>0)return;e.emoteCd=1.1;
   e.emote={txt:EMOTES[i]||'HA!',t:0};Sound.emote(i);
@@ -1232,8 +1231,14 @@ function ent(id,name,avatar,opts){
     emote:null,emoteCd:0,
     stats:{hits:0,falls:0,tomatoes:0,tomatoHits:0,kos:0}},opts||{});
 }
-function participants(){return [...Host.entities.values()];}
-function aliveList(){return participants().filter(e=>e.alive&&!e.ghost);}
+/* Jogadores da sala (host, celulares e bots que completam a sala).
+   O bot zumbi do Pega-Pega Zumbi e NPC: mora em Host.entities pra fisica,
+   desenho e IA, mas NAO e jogador — nao ocupa vaga dos 4, nao entra no
+   placar e nunca e o vencedor. */
+function participants(){return [...Host.entities.values()].filter(e=>!e.npc);}
+function aliveList(){return [...Host.entities.values()].filter(e=>e.alive&&!e.ghost);}
+function removeZombieBot(){for(const e of [...Host.entities.values()])
+  if(e.npc)Host.entities.delete(e.id);}
 /* Fase 2: cada jogador com número, símbolo e cor ÚNICA na partida.
    Quem escolheu a mesma cor que outro já presente recebe uma livre
    (a skin salva no aparelho dele não muda — só a cópia do host). */
@@ -1359,7 +1364,7 @@ function togglePause(){
     t:Host.paused?'PAUSADO':'VOLTOU!',s:Host.paused?'O host pausou — respira!':'Valendo!'});
   Sound.beep(!Host.paused);}
 $('#host-pause').onclick=()=>{Sound.resume();togglePause();};
-$('#host-quit').onclick=()=>{Sound.back();socket.emit('host:close',{});
+$('#host-quit').onclick=()=>{Sound.back();removeZombieBot();socket.emit('host:close',{});
   role=null;Host.phase='lobby';Host.paused=false;stopHostLoop();show('scr-menu');
   if(window.Trilhas)Trilhas.tocar('tutorial',.8);};
 $('#host-sound').onclick=e=>{Sound.on=!Sound.on;e.target.textContent='SOM: '+(Sound.on?'ON':'OFF');
@@ -1559,7 +1564,7 @@ function hitPlayer(victim,attacker,power){
 }
 function stepPhysics(dt,opts){
   opts=opts||{};
-  const list=participants();
+  const list=[...Host.entities.values()]; // jogadores + NPC (bot zumbi)
   for(const e of list){
     e.dashCd=Math.max(0,e.dashCd-dt);e.dashT=Math.max(0,e.dashT-dt);
     e.stun=Math.max(0,e.stun-dt);e.slowT=Math.max(0,e.slowT-dt);
@@ -1569,7 +1574,7 @@ function stepPhysics(dt,opts){
     if(e.emote){e.emote.t+=dt;if(e.emote.t>1.5)e.emote=null;}
     if(!e.alive&&!e.ghost)continue;
     let spd=e.ghost?430:(opts.speed||330)*(e.slowT>0?.45:1)*(e.bomb?CONFIG.bomba.portadorVel:1)*(e.speedMul||1);
-    if(Host.phase==='play'&&Host.qi>0){ // ajuda quem tá atrás no placar geral
+    if(Host.phase==='play'&&Host.qi>0&&!e.npc){ // ajuda quem tá atrás no placar geral
       const lead=Math.max(...participants().map(o=>o.total));
       spd*=1+clamp((lead-e.total)/900,0,.09);}
     let ix=e.input.x,iy=e.input.y;
@@ -3050,8 +3055,8 @@ MODES.push(
 },
 { id:'zumbi',name:'PEGA-PEGA ZUMBI',time:60,noExtras:true,
   controls:'Humano: botão = ombrada • Zumbi: botão = SALTAR!',
-  objective:'Fuja do zumbi! Quem for pego, vira zumbi também!',
-  desc:'Um começa zumbi (sem repetir o da rodada passada)! Zumbi tem\npele verde, braços pra frente e SALTO com aviso. Use as lajes e lápides do\ncemitério pra desviar! Sobreviva o máximo que puder!',
+  objective:'Fuja do zumbi! Último humano vivo vence!',
+  desc:'Um bot zumbi surge da terra no meio do cemitério e sai caçando!\nQuem for pego vira zumbi também e ajuda na caça. Use as lajes e\nlápides pra desviar: o último humano vivo é o vencedor!',
   init(){/* layout copiado da referencia do Luciano (27/12/2026): 3 lajes
       grandes inclinadas + lapides menores assimetricas + cruz de pedra,
       centro livre pra correr; rot = inclinacao do sprite e da colisao */
@@ -3066,15 +3071,28 @@ MODES.push(
       candles:[[318,196],[612,300],[772,452],[920,592],[352,438],[640,606]]};
     spawnCorners(520,235);
     participants().forEach(e=>{e.zombie=false;e.humanT=0;e.infects=0;e.zGrace=0;
-      e.zombieT=0;e.firstZombie=false;e.zJump=null;e.zAirT=0;
+      e.zombieT=0;e.zJump=null;e.zAirT=0;e.emergeT=0;
       e.zArmAng=e.face>0?0:Math.PI;});
-    // rotação: não repete o zumbi inicial da rodada anterior da festa
-    let cand=aliveList().filter(e=>e.id!==Host.lastZombieId);
-    if(!cand.length)cand=aliveList();
-    const first=pick(cand);
-    if(first){first.zombie=true;first.firstZombie=true;first.zGrace=CONFIG.zumbi.gracaInicial;
-      Host.lastZombieId=first.id;
-      announce('🧟 '+first.name+' VIROU ZUMBI!','Corre, galera!','#2ed573');}},
+    /* Primeiro zumbi = bot NPC surgindo da terra no meio da arena
+       (pedido do Arthur, 27/12/2026). Ninguem comeca zumbi: todo mundo
+       foge, quem for pego vira zumbi e ajuda na caca, e o ultimo humano
+       vivo vence. O bot nao ocupa vaga dos 4 jogadores nem entra no
+       placar (ver participants()). */
+    removeZombieBot();
+    const robo=FACES.find(f=>f.id==='robo');
+    const zb=ent('bot-zumbi','ZUMBI',
+      {shape:'square',color:'green',face:robo?robo.id:FACES[0].id,
+       faceSrc:robo?robo.src:FACES[0].src,hat:'nenhum',
+       hatSize:HAT_SIZE_DEF,hatAlt:0,faceSize:1,faceAlt:0},
+      {isBot:true,npc:true,botSkill:.92,botT:0,botTx:W/2,botTy:H/2});
+    zb.x=W/2;zb.y=365;zb.vx=zb.vy=0;zb.face=1;
+    zb.zombie=true;zb.humanT=0;zb.infects=0;zb.zombieT=0;
+    zb.zJump=null;zb.zAirT=0;zb.zArmAng=Math.PI/2;
+    zb.emergeT=1.6; // tempo surgindo da terra, sem poder infectar
+    zb.zGrace=zb.emergeT+.8;
+    Host.entities.set(zb.id,zb);this.ms.zBot=zb;
+    announce('🧟 O ZUMBI ESTÁ SAINDO DA TERRA!',
+      'Corre, galera — último humano vivo vence!','#2ed573');},
   /* Botão do zumbi = salto telegrafado: agacha/brilha (aviso), depois pula. */
   onDash(e){
     if(!e.zombie){ // humano: ombrada de fuga com recarga menor
@@ -3093,6 +3111,17 @@ MODES.push(
     floater(e.x,e.y-58,'🧟 VAI PULAR!','#2ed573');
     return true;},
   update(dt){const ph=phaseCheck(this.ms,'Os zumbis ficaram mais rápidos!');
+    const zb=this.ms.zBot;
+    if(zb&&zb.emergeT>0){
+      zb.emergeT=Math.max(0,zb.emergeT-dt);
+      zb.input={x:0,y:0};zb.vx=zb.vy=0;
+      zb.squash=Math.sin(Host.elapsed*16)*.12;
+      if(Math.random()<dt*22)burst(zb.x+rand(-34,34),zb.y+16,
+        pick(['#8a5a33','#6b4226','#a9714b','#2ed573']),3,190);
+      if(zb.emergeT<=0){zb.squash=.42;Sound.infect();
+        burst(zb.x,zb.y+10,'#8a5a33',30,360);
+        floater(zb.x,zb.y-64,'🧟 SAIU DA TERRA!','#2ed573');
+        Host.shake=Math.min(CONFIG.legibilidade.shakeMax,Host.shake+3);}}
     // salto: aviso (freia e agacha) -> impulso -> ar
     for(const e of aliveList()){
       e.zAirT=Math.max(0,(e.zAirT||0)-dt);
@@ -3128,7 +3157,7 @@ MODES.push(
     /* trava final dentro do cenario: nem ombrada, salto, empurrao entre
        herois ou colisao com lapide joga ninguem pra fora da borda de
        pedra (fantasma tomateiro tambem fica dentro) */
-    for(const e of participants())if(e.alive||e.ghost){
+    for(const e of aliveList()){
       if(e.x<ZUMBI_ARENA.l+e.r){e.x=ZUMBI_ARENA.l+e.r;e.vx=Math.max(e.vx,0);}
       if(e.x>ZUMBI_ARENA.r-e.r){e.x=ZUMBI_ARENA.r-e.r;e.vx=Math.min(e.vx,0);}
       if(e.y<ZUMBI_ARENA.t+e.r){e.y=ZUMBI_ARENA.t+e.r;e.vy=Math.max(e.vy,0);}
@@ -3159,19 +3188,49 @@ MODES.push(
         burst(e.x,e.y,'#2ed573',26,340);Sound.infect();Host.shake=Math.min(CONFIG.legibilidade.shakeMax,Host.shake+4);
         floater(e.x,e.y-56,'VIROU ZUMBI!','#2ed573');
         if(!e.isHost)sendTo(e.id,{k:'vib',ms:[90,50,90]});
-        if(alive.every(o=>o.zombie))announce('🧟 TODO MUNDO ZUMBI!','','#2ed573');}
+        const humanosRestam=participants().filter(o=>o.alive&&!o.ghost&&!o.zombie);
+        if(humanosRestam.length===1)
+          floater(humanosRestam[0].x,humanosRestam[0].y-64,
+            '🏆 ÚLTIMO HUMANO!','#FFCA45');}
     alive.forEach(e=>e.metric=this.metric(e));},
-  endCheck(){const a=aliveList();return a.length>0&&a.every(e=>e.zombie);},
+  endCheck(){const humanos=participants().filter(e=>e.alive&&!e.ghost&&!e.zombie);
+    return humanos.length<=1;},
   metric(e){const z=CONFIG.zumbi;
+    const humanos=participants().filter(o=>o.alive&&!o.ghost&&!o.zombie);
     return Math.round(e.humanT*z.ptsPorSegundoHumano)
       +(!e.zombie?z.bonusSobreviver:0)
       +e.infects*z.ptsInfeccao
-      +(e.firstZombie?Math.min(z.bonusZumbiInicialMax,
-          Math.round(e.zombieT*z.bonusZumbiInicialPorSegundo)):0);},
+      // ultimo humano vivo e o vencedor, sem discussao de pontos
+      +(!e.zombie&&humanos.length===1?250:0);},
   detail(e){return e.zombie?Math.round(e.humanT)+'s humano • '+e.infects+' infecção(ões)':
-    'SOBREVIVEU HUMANO! • '+Math.round(e.humanT)+'s';},
-  padSub(e){return e.zombie?'🧟 botão = SALTAR! pegue os humanos!':'fuja dos verdes!';},
+    'ÚLTIMO HUMANO VIVO! • '+Math.round(e.humanT)+'s';},
+  padSub(e){return e.zombie?'🧟 botão = SALTAR! pegue os humanos!':'fuja dos verdes! último vivo vence!';},
   draw(){drawScene('zumbi');
+    // buraco na terra no meio da arena, de onde o bot zumbi surge
+    {const zb=this.ms.zBot,gx=W/2,gy=385; // buraco fixo no meio, nao segue o bot
+     const p=zb?clamp(1-(zb.emergeT||0)/1.6,0,1):1;
+     const treme=zb&&zb.emergeT>0?Math.sin(Host.elapsed*30)*2.2:0;
+     actx.save();actx.translate(gx+treme,gy);
+     // monte de terra remexida
+     actx.fillStyle='#5d3d22';
+     actx.beginPath();actx.ellipse(0,4,86,30,0,0,7);actx.fill();
+     actx.fillStyle='#7a4f2a';
+     actx.beginPath();actx.ellipse(-14,-2,62,23,0,0,7);actx.fill();
+     actx.fillStyle='#8a5a33';
+     actx.beginPath();actx.ellipse(20,2,44,17,0,0,7);actx.fill();
+     // boca escura do buraco, abrindo conforme ele surge
+     actx.fillStyle='#140d08';
+     actx.beginPath();actx.ellipse(0,-2,16+34*p,7+13*p,0,0,7);actx.fill();
+     actx.strokeStyle='rgba(20,13,8,.75)';actx.lineWidth=4;actx.lineCap='round';
+     for(const a of[-2.7,-1.9,-.7,.5,1.6,2.6]){
+       actx.beginPath();
+       actx.moveTo(Math.cos(a)*(30+22*p),Math.sin(a)*12);
+       actx.lineTo(Math.cos(a)*(58+30*p),Math.sin(a)*20+4);actx.stroke();}
+     // torrões espalhados
+     actx.fillStyle='#6b4226';
+     for(const[tx,ty,tr]of[[-74,10,9],[-52,20,7],[58,16,8],[80,6,6],[30,24,6],[-28,25,5]]){
+       actx.beginPath();actx.arc(tx,ty,tr,0,7);actx.fill();}
+     actx.restore();}
     // névoa baixa decorativa (a que limita a visão é a máscara pós-heróis)
     const fogN=6+((this.ms.phase||1)-1)*3;
     actx.fillStyle='rgba(120,230,170,'+(.025+((this.ms.phase||1)-1)*.012)+')';
@@ -3213,7 +3272,17 @@ MODES.push(
       const g=actx.createRadialGradient(e.x,e.y+24,4,e.x,e.y+24,72);
       g.addColorStop(0,'rgba(46,213,115,.42)');g.addColorStop(1,'rgba(46,213,115,0)');
       actx.fillStyle=g;actx.beginPath();
-      actx.ellipse(e.x,e.y+24,72,30,0,0,7);actx.fill();}}
+      actx.ellipse(e.x,e.y+24,72,30,0,0,7);actx.fill();}},
+  drawTop(){const zb=this.ms.zBot;
+    if(!zb||!(zb.emergeT>0))return;
+    // monte de terra na frente, tapando a parte do corpo ainda enterrada
+    actx.save();actx.translate(zb.x,zb.y+20);
+    actx.fillStyle='#6b4226';
+    actx.beginPath();actx.ellipse(0,8,58,22,0,0,Math.PI);actx.fill();
+    actx.fillStyle='#8a5a33';
+    actx.beginPath();actx.ellipse(-16,4,38,15,0,0,Math.PI);actx.fill();
+    actx.beginPath();actx.ellipse(24,6,30,12,0,0,Math.PI);actx.fill();
+    actx.restore();}
 },
 { id:'dinossauro',name:'FUJA DO DINOSSAURO!',time:60,noExtras:true,
   controls:'Você corre pra direita sozinho! Joystick ↑↓ desvia dos obstáculos, ←→ adianta/atrasa • Botão = ombrada!',
@@ -6266,7 +6335,7 @@ function drawZombieFog(){
   mx.fillStyle='rgba(8,20,18,'+CONFIG.zumbi.nevoaAlpha+')';
   mx.fillRect(0,0,W,H);
   mx.globalCompositeOperation='destination-out';
-  for(const e of participants()){
+  for(const e of Host.entities.values()){
     const r=e.ghost?190:(e.zombie?CONFIG.zumbi.nevoaZumbi:CONFIG.zumbi.nevoaHumano);
     const g=mx.createRadialGradient(e.x,e.y,10,e.x,e.y,r);
     g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.58,'rgba(0,0,0,.88)');
@@ -6315,13 +6384,14 @@ function drawExtras(){
 
 /* ================= BOTS (opção do host na hora de começar) ================= */
 function updateBots(dt){
-  const bots=participants().filter(e=>e.isBot);
+  const bots=[...Host.entities.values()].filter(e=>e.isBot);
   if(!bots.length)return;
   const m=Host.mode,ms=m&&m.ms;
   const nearest=(e,list)=>{let best=null,bd=1e9;
     for(const o of list){if(o===e)continue;const d=dist(e.x,e.y,o.x,o.y);
       if(d<bd){bd=d;best=o;}}return best;};
   for(const b of bots){
+    if(b.npc&&b.emergeT>0){b.input={x:0,y:0};continue;}
     let tx=null,ty=null,mag=b.botSkill||.85,dashAt=0;
     const foes=aliveList().filter(o=>o!==b);
     const near=nearest(b,foes);
@@ -6566,6 +6636,7 @@ $('#start-btn').onclick=()=>{
   Host.qi=0;startRound();
 };
 function startRound(){
+  removeZombieBot();
   assignIdentities();
   const mode=MODES.find(m=>m.id===Host.queue[Host.qi]);
   Host.mode=mode;resetRound();mode.init();
@@ -6581,6 +6652,7 @@ function startRound(){
   socket.emit('host:event',{k:'banner',t:mode.name.toUpperCase(),s:mode.objective});
 }
 function endRound(){
+  removeZombieBot();
   const mode=Host.mode;Host.phase='results';updateTouchOverlay();
   if(window.Trilhas)Trilhas.tocar('vencedor',.7);
   const list=participants().map(e=>({e,m:mode.metric(e)}))
@@ -6617,6 +6689,7 @@ $('#final-again').onclick=()=>{Sound.start();$('#ov-final').classList.remove('on
     e.stats={hits:0,falls:0,tomatoes:0,tomatoHits:0,stars:0,kos:0};});
   Host.qi=0;startRound();};
 function backToLobby(){
+  removeZombieBot();
   clearTimeout(Host.resultsTimer);
   Host.phase='lobby';Host.mode=null;Host.paused=false;Host.event=null;
   $('#ov-results').classList.remove('on');$('#ov-final').classList.remove('on');
@@ -6667,7 +6740,7 @@ function updateHost(dt){
   for(const p of Host.particles){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;p.r+=p.vr*dt;}
   Host.particles=Host.particles.filter(p=>p.t<p.life);
   for(const f of Host.floaters){f.t+=dt;f.y-=44*dt;}
-  for(const e of participants()){e.emoteCd=Math.max(0,e.emoteCd-dt);
+  for(const e of Host.entities.values()){e.emoteCd=Math.max(0,e.emoteCd-dt);
     if(e.emote){e.emote.t+=dt;if(e.emote.t>1.5)e.emote=null;}
     // mola do squash: impacto achata, volta passando do ponto (overshoot)
     if(e.squash||e.sqV){e.sqV+=(-e.squash*210-e.sqV*10.5)*dt;
@@ -6760,7 +6833,7 @@ function drawArena(){
     ctx.fillStyle='#2ed573';ctx.fillRect(p.x-3,p.y-17,7,7);}
   // heróis (fantasmas atrás)
   if(!winnerScreen){
-    const list=participants().slice().sort((a,b)=>(a.ghost?0:1)-(b.ghost?0:1)||a.y-b.y);
+    const list=[...Host.entities.values()].sort((a,b)=>(a.ghost?0:1)-(b.ghost?0:1)||a.y-b.y);
     layoutLabels(list);
     for(const e of list)drawEntity(e);
     drawZombieFog();
@@ -6803,6 +6876,10 @@ function layoutLabels(list){
 }
 function drawEntity(e){
   const ctx=actx;
+  const emergeP=e.npc&&e.emergeT>0?clamp(1-e.emergeT/1.6,0,1):1;
+  if(emergeP<1){ctx.save();ctx.beginPath();
+    ctx.rect(0,0,W,e.y+20);ctx.clip();
+    ctx.translate(0,(1-emergeP)*58);}
   const speed=Math.hypot(e.vx,e.vy);
   const isZombie=Host.phase==='play'&&Host.mode&&Host.mode.id==='zumbi'&&e.zombie&&!e.ghost;
   const jumpY=0;
@@ -6961,7 +7038,7 @@ function drawEntity(e){
   ctx.textAlign='center';
   if(big){
     ctx.font='800 23px Nunito';
-    const label=(e.num?e.num+' ':'')+e.name;
+    const label=e.npc?'🧟 '+e.name:(e.num?e.num+' ':'')+e.name;
     const tw=ctx.measureText(label).width;
     ctx.fillStyle='rgba(13,10,36,.86)';
     ctx.beginPath();ctx.roundRect(lx-tw/2-11,ly,tw+22,33,10);ctx.fill();
@@ -6969,7 +7046,7 @@ function drawEntity(e){
     ctx.fillStyle=e.isHost?'#FFCA45':'#FFFFFF';
     ctx.fillText(label,lx,ly+24);
   }else{
-    const label=(e.num||'?')+' '+(e.symbol||'★');
+    const label=e.npc?'🧟':(e.num||'?')+' '+(e.symbol||'★');
     ctx.font='800 20px Nunito';
     const tw=ctx.measureText(label).width;
     ctx.fillStyle='rgba(13,10,36,.82)';
@@ -7016,6 +7093,7 @@ function drawEntity(e){
   if(e.item){ctx.font='17px "Fredoka"';ctx.textAlign='center';
     ctx.fillStyle='#100E24';ctx.fillText(e.item.toUpperCase()+'!',e.x+2,e.y+e.r+24);
     ctx.fillStyle='#FFCA45';ctx.fillText(e.item.toUpperCase()+'!',e.x,e.y+e.r+22);}
+  if(emergeP<1)ctx.restore();
 }
 function drawHUD(){
   const ctx=actx,m=Host.mode;
@@ -7038,7 +7116,7 @@ function drawHUD(){
   const leader=participants().slice()
     .sort((a,b)=>(b.total+b.metric)-(a.total+a.metric))[0];
   ctx.textAlign='right';ctx.font='800 23px Nunito';ctx.fillStyle='#FFFFFF';
-  ctx.fillText(aliveList().length+' vivos',W-22,32);
+  ctx.fillText(participants().filter(e=>e.alive&&!e.ghost).length+' vivos',W-22,32);
   if(m.id==='pintor'&&Host.t<=CONFIG.pintor.finalDobro&&Host.phase==='play'){
     ctx.font='800 20px Nunito';ctx.fillStyle='#fbbf24';
     ctx.fillText('★ ??? placar secreto',W-22,54);}

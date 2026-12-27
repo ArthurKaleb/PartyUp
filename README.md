@@ -20,7 +20,9 @@ volta com o mesmo herói.
 
 - **Pega-Pega Explosivo** — passe a bomba antes do pavio acabar
 - **Guerra de Tanques** — tiro ricocheteia na parede, blocos orbitam
-- **Pega-Pega Zumbi** — quem é pego vira zumbi; névoa fecha a visão
+- **Pega-Pega Zumbi** — um bot zumbi surge da terra no meio e sai caçando;
+  quem é pego vira zumbi também e o último humano vivo vence (o bot não
+  ocupa vaga dos 4 jogadores)
 - **Fuja do Dinossauro!** — corra pra direita desviando dos obstáculos;
   quanto mais tempo vivo, mais coisa aparece pra desviar
 - **Pinte o Chão** — pinte mais casas que todo mundo; a tinta apaga
