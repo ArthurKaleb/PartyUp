@@ -801,7 +801,9 @@ button:disabled{transform:none}
   30%{transform:translateY(-9px) scale(.985,1.035) rotate(.5deg)}
   55%{transform:translateY(1px) scale(1.025,.965) rotate(0)}
   75%{transform:translateY(-3px) scale(.995,1.012) rotate(-.3deg)}}
-.menu-btns button{animation:btnIn .55s var(--pop) both}
+/* fill só backwards: com "both" a animação de entrada ficava aplicada
+   pra sempre e atropelava a transition do hover (botão teleportava) */
+.menu-btns button{animation:btnIn .55s var(--pop) backwards}
 .menu-btns button:nth-child(2){animation-delay:70ms}
 .menu-btns button:nth-child(3){animation-delay:140ms}
 @keyframes btnIn{0%{opacity:0;transform:translateY(26px) scale(.9,1.08)}
