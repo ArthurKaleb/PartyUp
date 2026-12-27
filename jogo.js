@@ -1929,7 +1929,12 @@ function drawChicken(x,px,py,s,face,gold,t,ch){
   else{const br=Math.sin((t||0)*3.4+(ch?ch.phase||0:0))*.025;csy=1+br;csx=1-br*.7;}
   x.scale((face||1)*s*csx,s*csy);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-  x.drawImage(spr,-60,-62,120,120);
+  /* galinha ilustrada de cima (27/12/2026); fallback: vetor lateral */
+  const chImg=(typeof assetImg==='function')&&assetImg('cenarios/galinhas/objetos/galinha'+(gold?'-dourada':'')+'.png');
+  if(chImg){x.fillStyle='rgba(60,30,10,.28)';
+    x.beginPath();x.ellipse(0,19,27,9,0,0,7);x.fill();
+    x.drawImage(chImg,-32,-24,64,48);}
+  else x.drawImage(spr,-60,-62,120,120);
   if(gold){ // brilho da dourada continua vivo por cima do sprite
     x.fillStyle='#FFF3D6';
     const tw=.7+.3*Math.sin((t||0)*7+(ch?ch.phase:0));
@@ -2247,6 +2252,16 @@ function drawCrateTop(c){
 
 /* ---- obstáculos top-down na clareira ---- */
 function drawObstacleTop(o){
+  /* asset ilustrado da pasta, se existir; senao desenho em codigo.
+     Sprites top-down puros (so o tampo/topo, 3D simples cartoon,
+     27/12/2026): fatores = 1/fracao do corpo no canvas do sprite
+     (resto e respiro + sombra macia), entao o corpo desenhado casa
+     com a pegada de colisao o.w x o.h sem esticar a perspectiva. */
+  const assetSizes={caixa:[o.w*1.28,o.h*1.28],pilha:[o.w*1.23,o.h*1.3],
+    pedra:[o.w*1.22,o.h*1.59],tronco:[o.w*1.4,o.h*1.39]};
+  const asz=assetSizes[o.kind];
+  if(asz&&drawAssetObj('cenarios/dinossauro/objetos/'+o.kind+'.png',
+      o.x,o.y,asz[0],asz[1]))return;
   const ink='#2A1D10';
   if(o.kind==='caixa'){drawCrateTop({x:o.x,y:o.y,s:o.w,rachado:o.rachado});return;}
   if(o.kind==='pilha'){
@@ -2409,9 +2424,17 @@ function dinoTile(){
   DINO_TILE=c;return c;
 }
 function drawDinoWorld(ms,t){
-  const scroll=ms?ms.scroll:0,tile=dinoTile();
-  const off=-((scroll%W)+W)%W;
-  actx.drawImage(tile,off,0);actx.drawImage(tile,off+W,0);
+  const scroll=ms?ms.scroll:0;
+  const fundo=assetImg('cenarios/dinossauro/fundo.webp');
+  if(fundo){/* ilustrado rolando em espelho: borda casa com borda, sem emenda */
+    const seg=Math.floor(scroll/W),off=-(scroll-seg*W);
+    for(let i=-1;i<2;i++){const dx=off+i*W;
+      if(((seg+i)%2+2)%2===0)actx.drawImage(fundo,dx,0,W,H);
+      else{actx.save();actx.translate(dx+W,0);actx.scale(-1,1);
+        actx.drawImage(fundo,0,0,W,H);actx.restore();}}}
+  else{const tile=dinoTile();
+    const off=-((scroll%W)+W)%W;
+    actx.drawImage(tile,off,0);actx.drawImage(tile,off+W,0);}
   /* zona de perigo junto à boca do dinossauro */
   const bocaX=ms?ms.bocaX:CONFIG.dinossauro.bocaBase;
   const danger=actx.createLinearGradient(0,0,bocaX+110,0);
@@ -2696,6 +2719,7 @@ function drawScene(id){
     actx.globalAlpha=1;}
   else if(id==='zumbi'){ /* lanternas tremulando */
     for(const[px,py]of[[210,62],[1070,62],[210,H-110],[1070,H-110]]){
+      drawAssetObj('cenarios/zumbi/objetos/lanterna.png',px,py<100?py+34:py,62,74);
       const f=.75+.25*Math.sin(t*11+px);
       const g=actx.createRadialGradient(px,py,2,px,py,52*f);
       g.addColorStop(0,'rgba(255,190,80,.4)');g.addColorStop(1,'rgba(255,150,40,0)');
@@ -2751,13 +2775,20 @@ MODES.push(
   draw(){drawScene('sumo');
     const r=this.ms.r,t=Host.elapsed;
     // precipício/água POR CIMA do fundo (cache: gradiente tela cheia)
-    if(!this._sea){const c=document.createElement('canvas');
+    /* com fundo ilustrado (mar cartoon), o overlay vira véu leve pra
+       o entorno aparecer; sem fundo, precipício escuro original */
+    const temFundo=!!assetImg('cenarios/sumo/fundo.webp');
+    const seaKey=temFundo?'claro':'escuro';
+    if(this._seaKey!==seaKey){const c=document.createElement('canvas');
       c.width=W;c.height=H;const x2=c.getContext('2d');
       const sea=x2.createRadialGradient(W/2,H/2,120,W/2,H/2,760);
-      sea.addColorStop(0,'rgba(10,42,84,.80)');
-      sea.addColorStop(.6,'rgba(7,28,64,.88)');
-      sea.addColorStop(1,'rgba(4,14,38,.93)');
-      x2.fillStyle=sea;x2.fillRect(0,0,W,H);this._sea=c;}
+      if(temFundo){sea.addColorStop(0,'rgba(10,42,84,.16)');
+        sea.addColorStop(.6,'rgba(7,28,64,.24)');
+        sea.addColorStop(1,'rgba(4,14,38,.34)');}
+      else{sea.addColorStop(0,'rgba(10,42,84,.80)');
+        sea.addColorStop(.6,'rgba(7,28,64,.88)');
+        sea.addColorStop(1,'rgba(4,14,38,.93)');}
+      x2.fillStyle=sea;x2.fillRect(0,0,W,H);this._sea=c;this._seaKey=seaKey;}
     actx.drawImage(this._sea,0,0);
     // ondas e espuma animadas no precipício
     actx.lineWidth=3;
@@ -3277,7 +3308,10 @@ MODES.push(
       actx.beginPath();actx.ellipse(mk.x+11,mk.y+7,6,3,0,0,7);actx.fill();
       actx.restore();}
     for(const b of ms.blocks){if(b.dead)continue;
-      actx.beginPath();actx.arc(b.x,b.y+9,b.r,0,7);actx.fillStyle='#100E24';actx.fill();
+      actx.beginPath();actx.arc(b.x,b.y+9,b.r,0,7);actx.fillStyle='rgba(16,14,36,.55)';actx.fill();
+      /* bloco ilustrado de cima (27/12/2026); fallback desenhado abaixo */
+      const blocoImg=drawAssetObj('cenarios/tanque/objetos/bloco.png',b.x,b.y,b.r*2,b.r*2);
+      if(!blocoImg){
       const bg2=actx.createRadialGradient(b.x-b.r*.35,b.y-b.r*.4,8,b.x,b.y,b.r*1.15);
       bg2.addColorStop(0,'#8FA97A');bg2.addColorStop(.6,'#5b6b4c');bg2.addColorStop(1,'#3C4A33');
       actx.beginPath();actx.arc(b.x,b.y,b.r,0,7);actx.fillStyle=bg2;actx.fill();
@@ -3290,6 +3324,7 @@ MODES.push(
       actx.fillStyle='#FFCA45';
       for(let i=0;i<6;i++){const a=i/6*Math.PI*2;
         actx.beginPath();actx.arc(b.x+Math.cos(a)*b.r*.85,b.y+Math.sin(a)*b.r*.85,4,0,7);actx.fill();}
+      } /* fim fallback bloco desenhado */
       // rachaduras conforme o dano (bloco destrutível)
       if(b.maxHp>0&&b.hp<b.maxHp){
         actx.strokeStyle='rgba(16,14,36,.85)';actx.lineWidth=4;actx.lineCap='round';
@@ -4414,7 +4449,23 @@ MODES.push(
       drawObstacleTop(o);
     /* anquilossauro azul gigante atrás, à esquerda, boca na linha */
     const open=clamp(.34+.26*Math.sin(t*3.4)+ms.lunge*.5,0,1.05);
-    drawDino(actx,{x:ms.bocaX-250,y:ms.dinoY,ang:clamp((ms.dinoY-380)/900,-.08,.08),
+    const dinoImg=assetImg('cenarios/dinossauro/dinossauro.png');
+    if(dinoImg){/* sprite ilustrado: boca encostada na linha bocaX,
+        bob/squash/rotacao dao vida; desenho em codigo e a reserva */
+      const dw=640+ms.lunge*36,dh=dw*dinoImg.height/dinoImg.width;
+      const bob=Math.sin(ms.legPhase*2)*5;
+      actx.fillStyle='rgba(70,44,16,.3)';
+      actx.beginPath();
+      actx.ellipse(ms.bocaX-dw*.42,ms.dinoY+dh*.36,dw*.4,dh*.13,0,0,7);
+      actx.fill();
+      actx.save();
+      actx.translate(ms.bocaX-dw*.485,ms.dinoY+bob);
+      actx.rotate(clamp((ms.dinoY-380)/900,-.08,.08)+Math.sin(ms.legPhase)*.012);
+      const sq=1+Math.sin(ms.legPhase*2)*.015;
+      actx.scale(sq,1/sq);
+      actx.drawImage(dinoImg,-dw/2,-dh/2,dw,dh);
+      actx.restore();}
+    else drawDino(actx,{x:ms.bocaX-250,y:ms.dinoY,ang:clamp((ms.dinoY-380)/900,-.08,.08),
       legPhase:ms.legPhase,biteT:ms.biteT,chewT:ms.chewT,
       open,scale:1.22},t);
     if(ms.vel>452&&Host.phase==='play'){
@@ -6334,7 +6385,8 @@ MODES.push(
   drawTop(){const ms=this.ms,t=Host.elapsed,ink='#100E24';
     /* viaturas por cima (atropelou, passou por cima) + giroflex */
     for(const car of ms.police){
-      actx.drawImage(bancoPoliceSprite(car.dir),car.x-62,car.y-98,124,196);
+      if(!drawAssetObj('cenarios/banco/objetos/viatura.png',car.x,car.y,124,196,car.dir<0?Math.PI:0))
+        actx.drawImage(bancoPoliceSprite(car.dir),car.x-62,car.y-98,124,196);
       const flash=Math.floor(t*7+car.phase)%2===0;
       const light=(lx,col,on)=>{
         if(on)actx.drawImage(glowSprite(col),car.x+lx-42,car.y-42,84,84);
@@ -6662,6 +6714,18 @@ MODES.push(
       actx.lineWidth=4;actx.strokeStyle=ink;actx.stroke();}},
   draw(){const ms=this.ms,b=ms.ball,t=Host.elapsed;
     drawScene('futebol');
+    /* fundo ilustrado substitui a cena: linhas redesenhadas por cima
+       nas MESMAS coordenadas de SCENES.futebol (geometria real) */
+    if(assetImg('cenarios/futebol/fundo.webp')){
+      actx.strokeStyle='rgba(255,255,255,.92)';actx.lineWidth=6;
+      actx.strokeRect(96,138,W-192,H-264);
+      actx.beginPath();actx.moveTo(W/2,138);actx.lineTo(W/2,H-126);actx.stroke();
+      actx.beginPath();actx.arc(W/2,H/2+6,86,0,7);actx.stroke();
+      actx.beginPath();actx.arc(W/2,H/2+6,7,0,7);actx.fillStyle='#FFFFFF';actx.fill();
+      actx.strokeRect(96,H/2-96,132,216);actx.strokeRect(W-228,H/2-96,132,216);
+      actx.strokeRect(96,H/2-52,54,128);actx.strokeRect(W-150,H/2-52,54,128);
+      for(const[cx,cy,a0]of[[96,138,0],[W-96,138,Math.PI/2],[W-96,H-126,Math.PI],[96,H-126,-Math.PI/2]]){
+        actx.beginPath();actx.arc(cx,cy,26,a0,a0+Math.PI/2);actx.stroke();}}
     this.drawGoal(0);this.drawGoal(1);
     /* anel do time embaixo de cada herói */
     for(const e of aliveList()){
@@ -6671,6 +6735,8 @@ MODES.push(
     /* bola com sombra, gomos e giro */
     actx.fillStyle='rgba(0,0,0,.32)';
     actx.beginPath();actx.ellipse(b.x,b.y+15,19,7,0,0,7);actx.fill();
+    /* bola ilustrada de cima girando; fallback desenhado abaixo */
+    if(!drawAssetObj('cenarios/futebol/objetos/bola.png',b.x,b.y,38,38,b.spin)){
     const bg3=actx.createRadialGradient(b.x-6,b.y-7,3,b.x,b.y,19);
     bg3.addColorStop(0,'#FFFFFF');bg3.addColorStop(1,'#C9CED6');
     actx.fillStyle=bg3;actx.beginPath();actx.arc(b.x,b.y,b.r,0,7);actx.fill();
@@ -6687,6 +6753,7 @@ MODES.push(
       actx.beginPath();actx.moveTo(Math.cos(a)*7.5,Math.sin(a)*7.5);
       actx.lineTo(Math.cos(a)*16,Math.sin(a)*16);actx.stroke();}
     actx.restore();
+    } /* fim fallback bola desenhada */
     arenaGlow('rgba(255,255,255,.05)');},
   drawTop(){const ms=this.ms;
     /* placar grande */
