@@ -50,7 +50,7 @@ Sons/trilhas.js              mapa trilha -> tela/jogo + tocador (crossfade, din�
 ```
 
 Jogos: `sumo`, `bomba`, `tanque`, `zumbi`, `dinossauro`, `pintor`,
-`galinhas`.
+`galinhas`, `banco`, `corrida`, `futebol` (10 jogos).
 
 Objetos ligados ao gameplay (trocar muda o jogo na hora):
 `bomba/objetos/bomba.png`.
@@ -64,3 +64,5 @@ no dobro do tamanho de uso (ex.: bomba 160x160).
 Efeitos (glow, partículas, névoa, folhas caindo) continuam em código. O dinossauro é desenhado em código; `capas/dinossauro.webp` e `cenarios/dinossauro/fundo.webp` podem ser subidos depois pra trocar capa/cenário sem mexer em código.
 
 > Cache: os links de CSS/JS no `index.html` levam `?v=AAAAMMDDx` — a cada publicação nova, subir essa versão (ex.: `20261226b` → `20261226c`) pra ninguém ficar preso em arquivo velho no navegador.
+
+Banco, Corrida e Futebol também são desenhados em código; `capas/banco.webp`, `capas/corrida.webp`, `capas/futebol.webp` e `cenarios/<jogo>/fundo.webp` podem ser subidos depois pra trocar capa/cenário sem mexer em código.

@@ -23,7 +23,11 @@
    - Winner Takes All: 2:14, "o vencedor leva tudo"
      -> tela do vencedor/final e, desacelerada, Tanques
      (metais em marcha).
-   São 6 trilhas pra 7 jogos + telas: onde repete, o rate
+   - Banco: Funhouse Frazzle acelerada (1.06) — fuga maluca.
+   - Corrida: Aviary Action acelerada (1.05) — velocidade.
+   - Futebol: Carnival Kerfuffle acelerada (1.08) — festa
+     de arquibancada.
+   São 6 trilhas pra 10 jogos + telas: onde repete, o rate
    (velocidade) e o volume mudam pra não parecer a mesma.
 
    Se um arquivo não carregar (404/formato), cai na música
@@ -54,6 +58,9 @@ const MAPA={
   dinossauro:{trilha:'perdicao',vol:.46,rate:1.04},
   pintor:  {trilha:'diversao',vol:.44,rate:.98},
   galinhas:{trilha:'passaros',vol:.44,rate:1},
+  banco:   {trilha:'diversao',vol:.44,rate:1.06},
+  corrida: {trilha:'passaros',vol:.42,rate:1.05},
+  futebol: {trilha:'carnaval',vol:.46,rate:1.08},
   vencedor:{trilha:'vencedor',vol:.50,rate:1}           // resultados e final da festa
 };
 let atual=null, intensidadeAlvo=1, fora=false;   // fora = saiu do site: música parada
@@ -129,7 +136,7 @@ function fallback(lugar){
   stats.fallbacks++;
   if(fora||document.hidden)return;   // fora do site nada toca; ao voltar, voltar() retoma
   if(window.Musicas){
-    const proc=['sumo','bomba','tanque','zumbi','dinossauro','pintor','galinhas']
+    const proc=['sumo','bomba','tanque','zumbi','dinossauro','pintor','galinhas','banco','corrida','futebol']
       .includes(lugar)?lugar:'festa';
     Musicas.tocar(proc,intensidadeAlvo);
   }
