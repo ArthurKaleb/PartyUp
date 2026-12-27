@@ -1264,7 +1264,12 @@ function createRoom(){
   Host.selected=Host.selected.filter(id=>modeById(id));
   if(!Host.selected.length)Host.selected=MODES.map(m=>m.id);
   Host.phase='lobby';Host.entities.clear();Host.hostEnt=null;Host.bots=0;
-  $('#lobby-actions').style.display='';
+  /* Lobby sempre completo ao criar sala: se a sala anterior foi fechada
+     no meio da partida (SAIR sem voltar ao lobby), o painel do QR/codigo
+     continuava escondido do startRound e a sala nova abria sem QR. */
+  Host.paused=false;$('#host-pause').textContent='PAUSAR';
+  $('#lobby-panel').style.display='';$('#lobby-actions').style.display='';
+  $('#ov-results').classList.remove('on');$('#ov-final').classList.remove('on');
   updateQueueSummary();
   $('#host-plays').checked=false;$('#host-name-wrap').hidden=true;
   syncHostPlayer();updateLobbyInfo();
@@ -1365,7 +1370,11 @@ function togglePause(){
   Sound.beep(!Host.paused);}
 $('#host-pause').onclick=()=>{Sound.resume();togglePause();};
 $('#host-quit').onclick=()=>{Sound.back();removeZombieBot();socket.emit('host:close',{});
-  role=null;Host.phase='lobby';Host.paused=false;stopHostLoop();show('scr-menu');
+  role=null;Host.phase='lobby';Host.paused=false;stopHostLoop();
+  $('#host-pause').textContent='PAUSAR';
+  $('#lobby-panel').style.display='';$('#lobby-actions').style.display='';
+  $('#ov-results').classList.remove('on');$('#ov-final').classList.remove('on');
+  show('scr-menu');
   if(window.Trilhas)Trilhas.tocar('tutorial',.8);};
 $('#host-sound').onclick=e=>{Sound.on=!Sound.on;e.target.textContent='SOM: '+(Sound.on?'ON':'OFF');
   if(window.Trilhas)Trilhas.aplicar();
