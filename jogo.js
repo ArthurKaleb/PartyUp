@@ -6764,7 +6764,11 @@ function updateHost(dt){
     updateBots(dt);
     // sala de espera viva: os heróis andam e se empurram de brincadeira
     const savePhase=Host.phase;Host.phase='play'; // reaproveita física sem dash de modo
-    stepPhysics(dt,{bounds:'rect',speed:320});
+    // no lobby os bonecos são maiores e andam no tapete central do lounge
+    // (margens casadas com cenas/lobby/fundo.webp; etiqueta livre do título)
+    stepPhysics(dt,savePhase==='lobby'
+      ?{bounds:'rect',speed:320,marginL:170,marginR:W-170,marginT:185,marginB:H-150}
+      :{bounds:'rect',speed:320});
     Host.phase=savePhase;
     participants().forEach(e=>{e.alive=true;e.ghost=false;});
   }else if(Host.phase==='intro'){
@@ -6829,12 +6833,18 @@ function drawArena(){
   const winnerScreen=Host.phase==='results'||Host.phase==='final';
   if(Host.shake>0)ctx.translate(rand(-Host.shake,Host.shake),rand(-Host.shake,Host.shake));
   if(Host.phase==='lobby'||!Host.mode){
-    drawFloor('#2456dd','#1d4ed8');drawLobbyDecor();drawWalls('#fbbf24');
+    // cenário do lounge (imagem trocável); reserva desenhada só se faltar.
+    // Sem borda/parede e sem subtítulo (pedido do Arthur, 27/12/2026):
+    // arena limpa, só o título.
+    const lobbyBg=assetImg('cenas/lobby/fundo.webp');
+    if(lobbyBg)ctx.drawImage(lobbyBg,0,0,W,H);
+    else{drawFloor('#2456dd','#1d4ed8');drawLobbyDecor();}
     ctx.font='600 46px Fredoka';ctx.textAlign='center';
-    ctx.fillStyle='rgba(10,30,90,.55)';ctx.fillText('SALA DE ESPERA',W/2+4,114);
-    ctx.fillStyle='#fbbf24';ctx.fillText('SALA DE ESPERA',W/2,110);
-    ctx.font='27px Nunito';ctx.fillStyle='#FFFFFF';
-    ctx.fillText('Andem à vontade, testem a ombrada e os emotes — já vai começar!',W/2,146);
+    ctx.save();ctx.shadowColor='rgba(10,30,90,.75)';ctx.shadowBlur=18;
+    ctx.fillStyle='#fbbf24';ctx.fillText('SALA DE ESPERA',W/2,94);
+    ctx.shadowBlur=0;ctx.fillStyle='rgba(10,30,90,.55)';
+    ctx.fillText('SALA DE ESPERA',W/2+3,97);
+    ctx.fillStyle='#fbbf24';ctx.fillText('SALA DE ESPERA',W/2,94);ctx.restore();
   }else{
     Host.mode.draw();
   }
@@ -6876,7 +6886,8 @@ function layoutLabels(list){
   const placed=[];
   for(const e of list){
     const w=labelBig()?Math.max(84,e.name.length*14+40):76,h=labelBig()?34:28;
-    let x=clamp(e.x,w/2+4,W-w/2-4),y=e.y-e.r*HERO_VR-(labelBig()?42:34);
+    let x=clamp(e.x,w/2+4,W-w/2-4),
+      y=e.y-e.r*HERO_VR*(Host.phase==='lobby'?1.6:1)-(labelBig()?46:34);
     for(let guard=0;guard<8;guard++){
       const hit=placed.find(p=>Math.abs(p.x-x)<(p.w+w)/2&&Math.abs(p.y-y)<(p.h+h)/2+2);
       if(!hit)break;
@@ -6905,7 +6916,11 @@ function drawEntity(e){
   const stretch=clamp(speed/3200,0,.09)+dashSt;
   const zBob=isZombie?Math.abs(Math.sin(Host.elapsed*7.5+e.phase))*4:0;
   if(e.invuln>0&&Math.floor(Host.elapsed*12)%2===0)ctx.globalAlpha=.45;
-  const vr=e.r*HERO_VR*(Host.mode&&Host.mode.id==='corrida'?.66:1); // raio visual ~26px; na corrida o piloto é menor, estilo Stickman
+  // raio visual ~26px; na corrida o piloto é menor (Stickman) e na sala de
+  // espera o boneco é bem maior (1.6x, pedido do Arthur 27/12/2026) — só
+  // visual: física/colisão seguem com e.r. Etiqueta acompanha em layoutLabels.
+  const vr=e.r*HERO_VR*(Host.phase==='lobby'?1.6:
+    (Host.mode&&Host.mode.id==='corrida'?.66:1));
   if(!e.ghost)ctx.drawImage(glowSprite((COLORS[e.avatar.color]||'#FF4F85')+'66'),
     e.x-vr*1.5,e.y+vr*.72-vr*.62,vr*3,vr*1.24);
   if(!e.ghost)drawHero(ctx,e.avatar,e.x,

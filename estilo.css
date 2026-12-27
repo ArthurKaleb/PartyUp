@@ -1482,3 +1482,32 @@ label.lab{color:var(--soft)}
   transition-duration:.12s}
 @media (max-width:820px) and (orientation:portrait){
   #pick-grid{padding:8px 8px 14px}}
+
+/* ===== Lobby azul (27/12/2026) =====
+   Pedido do Arthur: painel lateral branco era agressivo/estranho.
+   Painel e bots-row em azul royal do tema, textos claros; só o cartão
+   do QR continua branco (contraste pra câmera ler). */
+#lobby-panel{background:linear-gradient(180deg,#1d4ed8,#173a8c);color:#fff;
+  border-right:2px solid rgba(255,255,255,.22);
+  box-shadow:8px 0 30px rgba(10,30,90,.35)}
+#lobby-panel h2{color:#fff}
+#room-code{color:#fbbf24;text-shadow:0 3px 0 rgba(10,30,90,.65)}
+#qr-img{background:#fff;border-radius:18px;padding:8px;
+  box-shadow:0 6px 0 rgba(10,30,90,.45),0 16px 30px rgba(10,30,90,.4)}
+.join-how{color:#dbeafe}
+.join-how b{color:#fde68a}
+#lobby-panel label.lab{color:#bfdbfe}
+.queue-item{background:rgba(255,255,255,.16);color:#fff;border:none;
+  box-shadow:0 3px 0 rgba(10,30,90,.35)}
+.check-row{color:#fff}
+.check-row input{accent-color:#22c55e}
+#host-name-wrap input{background:rgba(255,255,255,.16);color:#fff;
+  border:3px solid rgba(255,255,255,.45)}
+#host-name-wrap input::placeholder{color:#bfdbfe}
+#host-name-wrap input:focus{background:rgba(255,255,255,.24);border-color:#fbbf24}
+#host-name-wrap div{color:#dbeafe}
+#lobby-count{color:#bfdbfe}
+#bots-row{background:linear-gradient(180deg,#1d4ed8,#173a8c);border:2px solid rgba(255,255,255,.25);
+  box-shadow:0 6px 0 rgba(10,30,90,.5),0 18px 34px rgba(10,30,90,.45)}
+#bots-row .bots-lab{color:#dbeafe}
+#bots-count{color:#fbbf24}
