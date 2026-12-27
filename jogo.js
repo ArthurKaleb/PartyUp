@@ -647,10 +647,8 @@ document.addEventListener('pointerdown',()=>{if(!document.hidden&&Sound.fora)aud
   else if(window.Trilhas)Trilhas.retomar();},{passive:true});
 
 /* ================= FUNDO =================
-   Tela inicial: festa de dia, clara e vibrante (céu, raios de sol girando,
-   nuvens pixel, colinas, balões e confete). Nas outras telas volta o roxo
-   escuro de balada, pra arena e textos continuarem legíveis. A troca é
-   suave, com crossfade. */
+   Azul royal alegre em todas as telas (27/12/2026): losangos em tons
+   de azul animados, combinando com as capas cartoon claras. */
 (function(){const c=$('#bgfx'),x=c.getContext('2d');let W,H,parts=[],mix=1,lastT=0,layerCache=null;
   const cols=['#FF4F85','#42DDB0','#FFCA45','#FF9F45','#7757F5','#FFFFFF'];
   function rs(){W=c.width=innerWidth;H=c.height=innerHeight;layerCache=null;}
@@ -691,21 +689,21 @@ document.addEventListener('pointerdown',()=>{if(!document.hidden&&Sound.fora)aud
     const mk=fn=>{const c=document.createElement('canvas');
       c.width=W;c.height=H;fn(c.getContext('2d'));return c;};
     const vinheta=g=>{const vg=g.createLinearGradient(0,0,0,H);
-      vg.addColorStop(0,'rgba(119,87,245,.14)');
-      vg.addColorStop(1,'rgba(5,2,20,.55)');
+      vg.addColorStop(0,'rgba(147,197,253,.16)');
+      vg.addColorStop(1,'rgba(10,30,90,.38)');
       g.fillStyle=vg;g.fillRect(0,0,W,H);};
     layerCache={
-      baseEscuro:mk(g=>{const gr=g.createLinearGradient(0,0,W,H);
-        gr.addColorStop(0,'#241B52');gr.addColorStop(.55,'#171233');
-        gr.addColorStop(1,'#0D0A24');g.fillStyle=gr;g.fillRect(0,0,W,H);}),
+      baseEscuro:mk(g=>{const gr=g.createLinearGradient(0,0,0,H);
+        gr.addColorStop(0,'#2f6bff');gr.addColorStop(.55,'#1d4ed8');
+        gr.addColorStop(1,'#1e40af');g.fillStyle=gr;g.fillRect(0,0,W,H);}),
       baseClaro:mk(g=>{const gr=g.createLinearGradient(0,0,0,H);
-        gr.addColorStop(0,'#2A1E63');gr.addColorStop(.55,'#1B1740');
-        gr.addColorStop(1,'#0D0A24');g.fillStyle=gr;g.fillRect(0,0,W,H);}),
+        gr.addColorStop(0,'#2f6bff');gr.addColorStop(.55,'#1d4ed8');
+        gr.addColorStop(1,'#1e40af');g.fillStyle=gr;g.fillRect(0,0,W,H);}),
       overEscuro:mk(g=>{vinheta(g);
         const glow=g.createRadialGradient(W/2,H*.3,10,W/2,H*.3,Math.min(W,H)*.85);
-        glow.addColorStop(0,'rgba(255,79,133,.20)');
-        glow.addColorStop(.5,'rgba(119,87,245,.14)');
-        glow.addColorStop(1,'rgba(119,87,245,0)');
+        glow.addColorStop(0,'rgba(147,197,253,.28)');
+        glow.addColorStop(.5,'rgba(56,189,248,.14)');
+        glow.addColorStop(1,'rgba(56,189,248,0)');
         g.fillStyle=glow;g.fillRect(0,0,W,H);}),
       overClaro:mk(vinheta)};
     return layerCache;}
@@ -718,11 +716,11 @@ document.addEventListener('pointerdown',()=>{if(!document.hidden&&Sound.fora)aud
     x.globalAlpha=alpha*(0.96+0.04*Math.sin((t||0)/1100));
     x.fillRect(0,0,W+192,H+312);x.restore();
     x.globalAlpha=alpha;x.drawImage(L[over],0,0);x.globalAlpha=1;}
-  function fundoEscuro(t){stack('baseEscuro',['#241B52','#1B1740'],'overEscuro',t,1);}
+  function fundoEscuro(t){stack('baseEscuro',['#2b63f2','#2456dd'],'overEscuro',t,1);}
   function fundoClaro(t){
-    // tela inicial: só o padrão de losangos escuros animado
+    // tela inicial: só o padrão de losangos azuis animado
     // (sem balões, sem mar, sem confete — pedido do Luciano)
-    stack('baseClaro',['#2A2060','#1E1848'],'overClaro',t,1);}
+    stack('baseClaro',['#2b63f2','#2456dd'],'overClaro',t,1);}
   (function loop(t){requestAnimationFrame(loop);
     if(document.hidden)return;
     /* Performance (26/12/2026): em partida no host (e no controle do
@@ -6416,10 +6414,10 @@ function drawExtras(){
     for(const e of participants()){ctx.beginPath();ctx.arc(e.x,e.y,86,0,7);ctx.fill();}
     ctx.restore();}
   if(Host.paused&&(Host.phase==='play'||Host.phase==='intro')){
-    ctx.fillStyle='rgba(18,3,31,.72)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(23,58,140,.66)';ctx.fillRect(0,0,W,H);
     ctx.textAlign='center';ctx.font='46px "Fredoka"';
-    ctx.fillStyle='#100E24';ctx.fillText('PAUSADO',W/2+5,H/2+5);
-    ctx.fillStyle='#FFCA45';ctx.fillText('PAUSADO',W/2,H/2);
+    ctx.fillStyle='rgba(10,30,90,.6)';ctx.fillText('PAUSADO',W/2+5,H/2+5);
+    ctx.fillStyle='#fbbf24';ctx.fillText('PAUSADO',W/2,H/2);
     ctx.font='30px Nunito';ctx.fillStyle='#FFFFFF';
     ctx.fillText('Aperte CONTINUAR (ou tecla P) pra voltar',W/2,H/2+52);}
 }
@@ -6833,13 +6831,13 @@ function drawLobbyDecor(){
     const pool=(cx,cy,r,col)=>{const g=ctx.createRadialGradient(cx,cy,10,cx,cy,r);
       g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');
       ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);};
-    pool(W/2,H/2+30,560,'rgba(119,87,245,.30)');
-    pool(W/2,H/2+30,340,'rgba(255,79,133,.19)');
-    pool(150,H-110,320,'rgba(66,221,176,.15)');
-    pool(W-150,H-110,320,'rgba(255,202,69,.15)');
-    pool(W/2,40,420,'rgba(255,159,69,.08)');
+    pool(W/2,H/2+30,560,'rgba(147,197,253,.34)');
+    pool(W/2,H/2+30,340,'rgba(251,191,36,.16)');
+    pool(150,H-110,320,'rgba(74,222,128,.14)');
+    pool(W-150,H-110,320,'rgba(251,191,36,.16)');
+    pool(W/2,40,420,'rgba(255,255,255,.10)');
     const v=ctx.createRadialGradient(W/2,H/2,340,W/2,H/2,820);
-    v.addColorStop(0,'rgba(8,5,24,0)');v.addColorStop(1,'rgba(8,5,24,.45)');
+    v.addColorStop(0,'rgba(10,30,90,0)');v.addColorStop(1,'rgba(10,30,90,.34)');
     ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
     LOBBY_DECOR=c;}
   actx.drawImage(LOBBY_DECOR,0,0);
@@ -6850,10 +6848,10 @@ function drawArena(){
   const winnerScreen=Host.phase==='results'||Host.phase==='final';
   if(Host.shake>0)ctx.translate(rand(-Host.shake,Host.shake),rand(-Host.shake,Host.shake));
   if(Host.phase==='lobby'||!Host.mode){
-    drawFloor('#1D1845','#282161');drawLobbyDecor();drawWalls('#FF4F85');
+    drawFloor('#2456dd','#1d4ed8');drawLobbyDecor();drawWalls('#fbbf24');
     ctx.font='600 46px Fredoka';ctx.textAlign='center';
-    ctx.fillStyle='#100E24';ctx.fillText('SALA DE ESPERA',W/2+4,114);
-    ctx.fillStyle='#FFCA45';ctx.fillText('SALA DE ESPERA',W/2,110);
+    ctx.fillStyle='rgba(10,30,90,.55)';ctx.fillText('SALA DE ESPERA',W/2+4,114);
+    ctx.fillStyle='#fbbf24';ctx.fillText('SALA DE ESPERA',W/2,110);
     ctx.font='27px Nunito';ctx.fillStyle='#FFFFFF';
     ctx.fillText('Andem à vontade, testem a ombrada e os emotes — já vai começar!',W/2,146);
   }else{
@@ -7128,11 +7126,11 @@ function drawEntity(e){
 function drawHUD(){
   const ctx=actx,m=Host.mode;
   // faixa superior fora da área jogável: jogo, tempo, líder e vivos
-  ctx.fillStyle='rgba(13,10,36,.92)';ctx.fillRect(0,0,W,58);
-  ctx.fillStyle='rgba(255,79,133,.85)';ctx.fillRect(0,58,W,3);
-  ctx.textAlign='left';ctx.font='600 25px Fredoka';ctx.fillStyle='#FFCA45';
+  ctx.fillStyle='rgba(23,58,140,.95)';ctx.fillRect(0,0,W,58);
+  ctx.fillStyle='#fbbf24';ctx.fillRect(0,58,W,3);
+  ctx.textAlign='left';ctx.font='600 25px Fredoka';ctx.fillStyle='#FFFFFF';
   ctx.fillText(m.name,22,34);
-  ctx.font='800 18px Nunito';ctx.fillStyle='#42DDB0';
+  ctx.font='800 18px Nunito';ctx.fillStyle='#bfdbfe';
   ctx.fillText('jogo '+(Host.qi+1)+'/'+Host.queue.length,24,53);
   const t=Math.max(0,Host.t),frac=clamp(t/m.time,0,1);
   ctx.textAlign='center';
@@ -7142,26 +7140,26 @@ function drawHUD(){
   ctx.fillStyle=t<=10?'#ff5d73':'#FFFFFF';
   ctx.fillText(Math.ceil(t)+'',W/2,40);
   ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(W/2-170,47,340,7);
-  ctx.fillStyle=t<=10?'#ff5d73':'#42DDB0';ctx.fillRect(W/2-170,47,340*frac,7);
+  ctx.fillStyle=t<=10?'#ff5d73':'#4ade80';ctx.fillRect(W/2-170,47,340*frac,7);
   const leader=participants().slice()
     .sort((a,b)=>(b.total+b.metric)-(a.total+a.metric))[0];
   ctx.textAlign='right';ctx.font='800 23px Nunito';ctx.fillStyle='#FFFFFF';
   ctx.fillText(aliveList().length+' vivos',W-22,32);
   if(m.id==='pintor'&&Host.t<=CONFIG.pintor.finalDobro&&Host.phase==='play'){
-    ctx.font='800 20px Nunito';ctx.fillStyle='#FFCA45';
+    ctx.font='800 20px Nunito';ctx.fillStyle='#fbbf24';
     ctx.fillText('★ ??? placar secreto',W-22,54);}
-  else if(leader){ctx.font='800 20px Nunito';ctx.fillStyle='#FFCA45';
+  else if(leader){ctx.font='800 20px Nunito';ctx.fillStyle='#fbbf24';
     ctx.fillText('★ '+(leader.num?leader.num+' ':'')+leader.name,W-22,54);}
   if(Host.event){ctx.textAlign='left';ctx.font='800 20px Nunito';
-    ctx.fillStyle='rgba(13,10,36,.85)';
+    ctx.fillStyle='rgba(23,58,140,.92)';
     const et='EVENTO: '+({gelo:'CHÃO DE GELO',vento:'VENTANIA',apagao:'APAGÃO'})[Host.event.kind]+
       ' '+Math.ceil(Host.event.t)+'s';
     ctx.fillRect(16,66,ctx.measureText(et).width+22,30);
-    ctx.fillStyle='#42DDB0';ctx.fillText(et,27,88);}
+    ctx.fillStyle='#86efac';ctx.fillText(et,27,88);}
 }
 function drawIntro(){
   const ctx=actx,m=Host.mode;
-  ctx.fillStyle='rgba(18,3,31,.62)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(23,58,140,.5)';ctx.fillRect(0,0,W,H);
   const p=1-Math.max(0,Host.introT-2.9)/.5; // entrada do cartão
   const scale=.72+.28*easeOutBack(p,1.7);
   // descrição sempre dentro da caixa: normaliza \n literal e quebra por palavra
@@ -7180,22 +7178,23 @@ function drawIntro(){
   const ctrlLinhas=wrap(m.controls||'Joystick anda • botão = ombrada • emotes no celular!',796);
   const cardH=326+linhas.length*(descFs+9)+(ctrlLinhas.length-1)*32;
   ctx.save();ctx.translate(W/2,H/2);ctx.scale(scale,scale);
-  ctx.fillStyle='#100E24';ctx.fillRect(-428,-cardH/2+12,872,cardH);
-  ctx.fillStyle='#262154';ctx.fillRect(-440,-cardH/2,872,cardH);
-  ctx.strokeStyle='#FF4F85';ctx.lineWidth=6;ctx.strokeRect(-440,-cardH/2,872,cardH);
+  ctx.fillStyle='rgba(10,30,90,.45)';ctx.beginPath();
+  ctx.roundRect(-428,-cardH/2+12,872,cardH,28);ctx.fill();
+  ctx.fillStyle='#FFFFFF';ctx.beginPath();
+  ctx.roundRect(-440,-cardH/2,872,cardH,28);ctx.fill();
+  ctx.strokeStyle='#fbbf24';ctx.lineWidth=6;ctx.stroke();
   ctx.textAlign='center';
   let y=-cardH/2+52;
-  ctx.font='800 20px Nunito';ctx.fillStyle='#42DDB0';
+  ctx.font='800 20px Nunito';ctx.fillStyle='#0284c7';
   ctx.fillText('JOGO '+(Host.qi+1)+' DE '+Host.queue.length,0,y);y+=62;
   let nameFs=58;ctx.font='600 '+nameFs+'px Fredoka';
   while(ctx.measureText(m.name).width>796&&nameFs>30){nameFs-=4;
     ctx.font='600 '+nameFs+'px Fredoka';}
-  ctx.fillStyle='#100E24';ctx.fillText(m.name,4,y+4);
-  ctx.fillStyle='#FFCA45';ctx.fillText(m.name,0,y);y+=52;
-  ctx.font='800 '+descFs+'px Nunito';ctx.fillStyle='#FFFFFF';
+  ctx.fillStyle='#173a5e';ctx.fillText(m.name,0,y);y+=52;
+  ctx.font='800 '+descFs+'px Nunito';ctx.fillStyle='#334155';
   linhas.forEach(line=>{ctx.fillText(line,0,y);y+=descFs+9;});
   y+=8;
-  ctx.font='800 25px Nunito';ctx.fillStyle='#42DDB0';
+  ctx.font='800 25px Nunito';ctx.fillStyle='#0284c7';
   ctrlLinhas.forEach(line=>{ctx.fillText(line,0,y);y+=32;});y+=14;
   // quem vai jogar: número + nome na cor de cada um (máx 4, uma fileira)
   const roster=participants();
@@ -7207,17 +7206,17 @@ function drawIntro(){
     ctx.beginPath();
     ctx.arc(rx-ctx.measureText(label).width/2-16,y-8,9,0,7);ctx.fill();
     ctx.lineWidth=3;ctx.strokeStyle='#100E24';ctx.stroke();
-    ctx.fillStyle='#FFFFFF';ctx.fillText(label,rx,y);
+    ctx.fillStyle='#173a5e';ctx.fillText(label,rx,y);
   });
   y+=78;
   const n=Math.ceil(Host.introT);
-  if(Host.introT>3.05){ctx.font='600 26px Fredoka';ctx.fillStyle='#FF9F45';
+  if(Host.introT>3.05){ctx.font='600 26px Fredoka';ctx.fillStyle='#d97706';
     ctx.fillText('PREPAREM-SE…',0,y);}
   else{const frac=Host.introT-Math.floor(Host.introT);
     const pop=1+.6*easeOutBack(clamp((frac-.68)/.32,0,1),2.8);
     ctx.save();ctx.translate(0,y-30);ctx.scale(pop,pop);
-    ctx.font='700 72px Fredoka';ctx.fillStyle='#100E24';ctx.fillText(n+'',5,24);
-    ctx.fillStyle='#FFCA45';ctx.fillText(n+'',0,19);ctx.restore();}
+    ctx.font='700 72px Fredoka';ctx.fillStyle='rgba(10,30,90,.35)';ctx.fillText(n+'',5,24);
+    ctx.fillStyle='#f59e0b';ctx.fillText(n+'',0,19);ctx.restore();}
   ctx.restore();
 }
 function drawBanner(){
@@ -7232,7 +7231,7 @@ function drawBanner(){
     b.sub?ctx.measureText(b.sub).width*.72:0)+56;
   const bw=Math.min(W-120,Math.max(340,tw)),bx=W/2-bw/2,
     by=66,bh=b.sub?74:52;
-  ctx.fillStyle='rgba(16,14,36,.88)';
+  ctx.fillStyle='rgba(23,58,140,.93)';
   ctx.beginPath();ctx.roundRect(bx,by,bw,bh,16);ctx.fill();
   ctx.lineWidth=3;ctx.strokeStyle=b.col;ctx.stroke();
   ctx.fillStyle=b.col;ctx.fillText(b.txt,W/2,by+38);
