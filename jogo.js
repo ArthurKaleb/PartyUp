@@ -1281,7 +1281,7 @@ function createRoom(){
     role='host';Host.code=res.code;
     $('#room-code').textContent=res.code;
     $('#qr-img').style.display='';
-    document.querySelector('.join-how').innerHTML='Aponte a câmera pro QR Code<br>ou abra o jogo no celular e digite:<br><b>sala de até '+MAX_PLAYERS+' jogadores</b>';
+    document.querySelector('.join-how').textContent='Aponte a câmera do celular';
     const base=location.href.split(/[?#]/)[0];
     const joinUrl=base+'?sala='+res.code;
     try{const qr=qrcode(0,'M');qr.addData(joinUrl);qr.make();
@@ -1310,9 +1310,6 @@ function salaTemVaga(){
 function updateLobbyInfo(){
   const n=participants().length,phones=participants().filter(e=>!e.isHost&&!e.isBot).length,
     bots=participants().filter(e=>e.isBot).length;
-  $('#lobby-count').textContent=n+'/'+MAX_PLAYERS+' jogadores • '+phones+
-    ' pelo celular'+(bots?' • '+bots+' bot(s)':'')+
-    (n>=MAX_PLAYERS?' • sala cheia!':'');
   $('#host-bar-info').textContent=Host.code?
     ('Sala '+Host.code+' • '+n+'/'+MAX_PLAYERS+' jogadores'):'';
   $('#start-btn').disabled=n<2;
