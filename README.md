@@ -32,6 +32,15 @@ volta com o mesmo herói.
   fugindo do trânsito e deposite na sua van
 - **Corrida de Carros** — circuito de kart, 5 voltas, botão é turbo
 - **Futebol** — times, bola com física e chute carregável
+- **Basquete** — quadra de rua, 3 bolas, arremesso carregável valendo
+  x1/x2/x3 conforme a faixa; ombrada rouba a bola
+- **Fuga da Prisão** — uma única chave dourada por vez no labirinto:
+  pegue, leve até a sua porta e coloque duas chaves nela pra escapar,
+  fugindo dos guardas robôs e dos lasers
+- **Corrida de Obstáculos** — 4 trilhas de caverna, botão inverte a
+  gravidade (chão ↔ teto) pra desviar das caixas; último vivo vence
+- **Hora da Pizza** — monte o pedido do chef, asse no forno e entregue
+  na sua bancada
 
 Quem cai vira fantasminha tomateiro. No fim de cada jogo só o vencedor
 aparece, grande e centralizado.
@@ -39,7 +48,7 @@ aparece, grande e centralizado.
 ## Arquivos
 
 - `index.html` + `estilo.css` — telas e visual
-- `jogo.js` — lógica dos 9 jogos, bots, HUD e efeitos
+- `jogo.js` — lógica dos 13 jogos, bots, HUD e efeitos
 - `rede.js` — conexão host ↔ celulares (WebRTC com fallback MQTT)
 - `peerjs.js` / `qrcode.js` — bibliotecas de conexão e QR Code
 - `Sons/` — trilhas de áudio + `Sons/trilhas.js` (mapa trilha → tela/jogo)

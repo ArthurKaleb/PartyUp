@@ -27,7 +27,7 @@
    - Corrida: Aviary Action acelerada (1.05) — velocidade.
    - Futebol: Carnival Kerfuffle acelerada (1.08) — festa
      de arquibancada.
-   São 6 trilhas pra 9 jogos + telas: onde repete, o rate
+   São 6 trilhas pra 13 jogos + telas: onde repete, o rate
    (velocidade) e o volume mudam pra não parecer a mesma.
 
    Se um arquivo não carregar (404/formato), cai na música
@@ -60,6 +60,10 @@ const MAPA={
   banco:   {trilha:'diversao',vol:.44,rate:1.06},
   corrida: {trilha:'passaros',vol:.42,rate:1.05},
   futebol: {trilha:'carnaval',vol:.46,rate:1.08},
+  basquete:{trilha:'carnaval',vol:.45,rate:1.13},
+  prisao:  {trilha:'perdicao',vol:.43,rate:.96,filtro:2600},
+  obstaculos:{trilha:'diversao',vol:.45,rate:1.12}, // Funhouse acelerada: inversão na caverna
+  pizza:   {trilha:'diversao',vol:.44,rate:1.12},
   vencedor:{trilha:'vencedor',vol:.50,rate:1}           // resultados e final da festa
 };
 let atual=null, intensidadeAlvo=1, fora=false;   // fora = saiu do site: música parada
@@ -135,7 +139,7 @@ function fallback(lugar){
   stats.fallbacks++;
   if(fora||document.hidden)return;   // fora do site nada toca; ao voltar, voltar() retoma
   if(window.Musicas){
-    const proc=['bomba','tanque','zumbi','dinossauro','pintor','galinhas','banco','corrida','futebol']
+    const proc=['bomba','tanque','zumbi','dinossauro','pintor','galinhas','banco','corrida','futebol','basquete','prisao','obstaculos','pizza']
       .includes(lugar)?lugar:'festa';
     Musicas.tocar(proc,intensidadeAlvo);
   }
