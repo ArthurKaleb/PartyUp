@@ -1602,12 +1602,12 @@ function stepPhysics(dt,opts){
     }else if(Math.hypot(ix,iy)>.01){
       const im=Math.hypot(ix,iy),sc=im>1?1/im:1;
       const tx=ix*sc*spd,ty=iy*sc*spd;
-      let rate=e.ghost?14:(gelo?3.2:11);
+      let rate=e.ghost?10:(gelo?3.2:7.5); // resposta macia: desliza um pouquinho, sem parecer artificial (Arthur, 27/12/2026)
       if(v0>vmax*1.15)rate=Math.min(rate,3); // voando de empurrão: não corta de uma vez
       const k=1-Math.exp(-rate*dt);
       e.vx+=(tx-e.vx)*k;e.vy+=(ty-e.vy)*k;
     }else{
-      const k=1-Math.exp(-(gelo?1.1:9)*dt); // freio firme ao soltar
+      const k=1-Math.exp(-(gelo?1.1:4.5)*dt); // freio com deslize curto ao soltar
       e.vx*=1-k;e.vy*=1-k;
     }
     if(Host.event&&Host.event.kind==='vento'&&!e.ghost){
