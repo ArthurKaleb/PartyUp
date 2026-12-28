@@ -6824,6 +6824,54 @@ function drawLobbyDecor(){
     LOBBY_DECOR=c;}
   actx.drawImage(LOBBY_DECOR,0,0);
 }
+/* Cenário vivo da sala de espera (27/12/2026): luz das luminárias
+   respirando, brilho da jukebox pulsando, poeira dourada flutuando e
+   um reflexo macio varrendo o tapete de tempos em tempos. Só overlay
+   leve por cima da imagem — centro continua limpo pros bonecos. */
+const LOBBY_MOTES=Array.from({length:42},(_,i)=>({
+  x:(i*173.3)%W,y:(i*97.7)%H,r:1.2+(i%4)*.7,
+  sp:6+(i%5)*3,ph:i*1.37,sw:10+(i%6)*4}));
+function drawLobbyAlive(ctx){
+  const t=performance.now()/1000;
+  ctx.save();
+  // luminárias: halo quente pulsando devagar, cada uma no seu ritmo
+  const lamps=[[355,58,150,0],[925,58,150,2.1],[255,652,140,4.2],[1025,652,140,1.3]];
+  for(const [x,y,r,ph] of lamps){
+    const a=.13+.07*Math.sin(t*1.6+ph);
+    const g=ctx.createRadialGradient(x,y,4,x,y,r);
+    g.addColorStop(0,'rgba(253,224,71,'+a.toFixed(3)+')');
+    g.addColorStop(1,'rgba(253,224,71,0)');
+    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
+  // jukebox (canto superior direito): brilho colorido alternando
+  const jx=1168,jy=212,jr=120,ja=.10+.06*Math.sin(t*2.4);
+  const jg=ctx.createRadialGradient(jx,jy,4,jx,jy,jr);
+  const jc=Math.sin(t*.8)>0?'244,114,182':'56,189,248';
+  jg.addColorStop(0,'rgba('+jc+','+ja.toFixed(3)+')');
+  jg.addColorStop(1,'rgba('+jc+',0)');
+  ctx.fillStyle=jg;ctx.fillRect(jx-jr,jy-jr,jr*2,jr*2);
+  // reflexo varrendo o tapete a cada ~9s (banda diagonal macia)
+  const sweep=(t%9)/9;
+  if(sweep<.45){const p=sweep/.45,bx=260+p*760;
+    ctx.save();ctx.beginPath();
+    ctx.roundRect(300,150,680,420,46);ctx.clip();
+    const sg=ctx.createLinearGradient(bx-130,0,bx+130,0);
+    const sa=.10*Math.sin(p*Math.PI);
+    sg.addColorStop(0,'rgba(255,255,255,0)');
+    sg.addColorStop(.5,'rgba(255,255,255,'+sa.toFixed(3)+')');
+    sg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=sg;
+    ctx.translate(bx,360);ctx.rotate(-.35);ctx.fillRect(-150,-420,300,840);
+    ctx.restore();}
+  // poeira dourada flutuando (sobe devagar, balança de leve, cintila)
+  for(const m of LOBBY_MOTES){
+    const y=H-((m.y+t*m.sp)%(H+30))+15;
+    const x=m.x+Math.sin(t*.7+m.ph)*m.sw;
+    const a=.16+.20*(.5+.5*Math.sin(t*1.9+m.ph*2.3));
+    ctx.beginPath();ctx.arc(x,y,m.r,0,7);
+    ctx.fillStyle='rgba(254,240,138,'+a.toFixed(3)+')';ctx.fill();}
+  ctx.restore();
+}
+
 function drawArena(){
   const ctx=actx;ctx.save();
   // tela do vencedor: só o cenário atrás, sem personagens nem HUD
@@ -6836,6 +6884,7 @@ function drawArena(){
     const lobbyBg=assetImg('cenas/lobby/fundo.webp');
     if(lobbyBg)ctx.drawImage(lobbyBg,0,0,W,H);
     else{drawFloor('#2456dd','#1d4ed8');drawLobbyDecor();}
+    drawLobbyAlive(ctx);
     ctx.font='600 46px Fredoka';ctx.textAlign='center';
     ctx.save();ctx.shadowColor='rgba(10,30,90,.75)';ctx.shadowBlur=18;
     ctx.fillStyle='#fbbf24';ctx.fillText('SALA DE ESPERA',W/2,94);
