@@ -6824,49 +6824,120 @@ function drawLobbyDecor(){
     LOBBY_DECOR=c;}
   actx.drawImage(LOBBY_DECOR,0,0);
 }
-/* Cenário vivo da sala de espera (27/12/2026): luz das luminárias
-   respirando, brilho da jukebox pulsando, poeira dourada flutuando e
-   um reflexo macio varrendo o tapete de tempos em tempos. Só overlay
-   leve por cima da imagem — centro continua limpo pros bonecos. */
-const LOBBY_MOTES=Array.from({length:42},(_,i)=>({
-  x:(i*173.3)%W,y:(i*97.7)%H,r:1.2+(i%4)*.7,
+/* Cenário vivo da sala de espera (27/12/2026, refeito a pedido do
+   Arthur: "planta não balança, luz não pisca, caixa de som não
+   bombeia"). Os elementos são sprites separados em cenas/lobby/objetos/
+   desenhados sobre o fundo limpo e animados de verdade:
+   planta balança com pivô na base do vaso, luminária pisca (halo +
+   clareia/escurece com piscada ocasional), caixa de som bombeia no
+   ritmo com anéis de som, jukebox balança com luz alternando.
+   Poeira dourada e reflexo no tapete continuam, mais discretos.
+   Se um sprite faltar, ele só não aparece (fundo continua limpo). */
+const LOBBY_MOTES=Array.from({length:30},(_,i)=>({
+  x:(i*173.3)%W,y:(i*97.7)%H,r:1.1+(i%4)*.6,
   sp:6+(i%5)*3,ph:i*1.37,sw:10+(i%6)*4}));
+const LOBBY_BRIGHT={};
+function lobbyBright(path,img){ // cópia clara do sprite, em cache (piscada)
+  if(LOBBY_BRIGHT[path])return LOBBY_BRIGHT[path];
+  const c=document.createElement('canvas');
+  c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const x=c.getContext('2d');x.drawImage(img,0,0);
+  x.globalCompositeOperation='source-atop';
+  x.fillStyle='rgba(255,238,170,.6)';x.fillRect(0,0,c.width,c.height);
+  LOBBY_BRIGHT[path]=c;return c;}
+function lobbyShadow(ctx,x,y,rx,ry){
+  ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);
+  ctx.fillStyle='rgba(60,35,5,.20)';ctx.fill();ctx.restore();}
 function drawLobbyAlive(ctx){
   const t=performance.now()/1000;
   ctx.save();
-  // luminárias: halo quente pulsando devagar, cada uma no seu ritmo
-  const lamps=[[355,58,150,0],[925,58,150,2.1],[255,652,140,4.2],[1025,652,140,1.3]];
-  for(const [x,y,r,ph] of lamps){
-    const a=.13+.07*Math.sin(t*1.6+ph);
+  const planta=assetImg('cenas/lobby/objetos/planta.png');
+  const luminaria=assetImg('cenas/lobby/objetos/luminaria.png');
+  const caixa=assetImg('cenas/lobby/objetos/caixa-som.png');
+  const jukebox=assetImg('cenas/lobby/objetos/jukebox.png');
+  /* --- luminárias: halo + piscada (cada uma no seu ritmo) --- */
+  const lamps=[[205,64,1,1,0],[1075,64,-1,1,2.1],[205,656,1,-1,4.2],[1075,656,-1,-1,1.3]];
+  for(const [x,y,fx,fy,ph] of lamps){
+    // brilho base respirando + piscada curta ocasional (não estrobo)
+    const dip=Math.pow(Math.max(0,Math.sin(t*.55+ph*2.7)),28)*
+      (.45+.55*Math.abs(Math.sin(t*31+ph*9)));
+    const bright=Math.max(.25,.86+.14*Math.sin(t*2.1+ph)-.55*dip);
+    const r=150,a=.30*bright;
     const g=ctx.createRadialGradient(x,y,4,x,y,r);
     g.addColorStop(0,'rgba(253,224,71,'+a.toFixed(3)+')');
     g.addColorStop(1,'rgba(253,224,71,0)');
-    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
-  // jukebox (canto superior direito): brilho colorido alternando
-  const jx=1168,jy=212,jr=120,ja=.10+.06*Math.sin(t*2.4);
-  const jg=ctx.createRadialGradient(jx,jy,4,jx,jy,jr);
-  const jc=Math.sin(t*.8)>0?'244,114,182':'56,189,248';
-  jg.addColorStop(0,'rgba('+jc+','+ja.toFixed(3)+')');
-  jg.addColorStop(1,'rgba('+jc+',0)');
-  ctx.fillStyle=jg;ctx.fillRect(jx-jr,jy-jr,jr*2,jr*2);
-  // reflexo varrendo o tapete a cada ~9s (banda diagonal macia)
+    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+    if(luminaria){const w=108,h=w*luminaria.naturalHeight/luminaria.naturalWidth;
+      lobbyShadow(ctx,x+8*fx,y+34*fy,42,13);
+      ctx.save();ctx.translate(x,y);ctx.scale(fx,fy);
+      ctx.globalAlpha=.55+.45*bright;
+      ctx.drawImage(luminaria,-w/2,-h/2,w,h);
+      ctx.globalAlpha=Math.max(0,bright-.55)*1.4; // clareia no pico
+      ctx.drawImage(lobbyBright('luminaria',luminaria),-w/2,-h/2,w,h);
+      ctx.restore();ctx.globalAlpha=1;}}
+  /* --- plantas balançando (pivô na base do vaso, fases próprias) --- */
+  const plants=[[94,74,0],[1186,74,1.9],[94,646,3.8],[1186,646,5.4]];
+  for(const [x,y,ph] of plants){
+    if(!planta)break;
+    const w=152,h=w*planta.naturalHeight/planta.naturalWidth;
+    const sway=Math.sin(t*1.35+ph)*.05+Math.sin(t*2.3+ph*1.7)*.018;
+    const breathe=1+.016*Math.sin(t*1.8+ph);
+    lobbyShadow(ctx,x,y+h*.30,52,15);
+    ctx.save();ctx.translate(x,y+h*.34);ctx.rotate(sway);
+    ctx.scale(breathe,breathe);
+    ctx.drawImage(planta,-w/2,-h*.84,w,h);
+    ctx.restore();}
+  /* --- jukebox balançando no ritmo, luz alternando --- */
+  if(jukebox){const x=1146,y=184,w=170,
+      h=w*jukebox.naturalHeight/jukebox.naturalWidth;
+    const beat=(t*2)%1,pump=Math.exp(-4.5*beat);
+    const jr=125,ja=.13+.09*pump;
+    const jc=Math.sin(t*1.6)>0?'244,114,182':'56,189,248';
+    const jg=ctx.createRadialGradient(x,y,4,x,y,jr);
+    jg.addColorStop(0,'rgba('+jc+','+ja.toFixed(3)+')');
+    jg.addColorStop(1,'rgba('+jc+',0)');
+    ctx.fillStyle=jg;ctx.fillRect(x-jr,y-jr,jr*2,jr*2);
+    lobbyShadow(ctx,x,y+h*.38,62,16);
+    ctx.save();ctx.translate(x,y+h*.42);
+    ctx.rotate(Math.sin(t*4)*.022);
+    const js=1+.028*pump;ctx.scale(js,2-js>0?1-.018*pump:1);
+    ctx.drawImage(jukebox,-w/2,-h*.92,w,h);
+    ctx.restore();}
+  /* --- caixas de som bombeando (batida 2Hz, overshoot elástico) --- */
+  const speakers=[[1154,346,0],[1154,456,.5]];
+  for(const [x,y,off] of speakers){
+    const beat=(t*2+off)%1;
+    const pump=Math.exp(-4.2*beat)*Math.cos(beat*11);
+    if(caixa){const w=88,h=w*caixa.naturalHeight/caixa.naturalWidth;
+      lobbyShadow(ctx,x,y+h*.46,40,11);
+      ctx.save();ctx.translate(x,y);
+      ctx.scale(1+.11*pump,1-.06*pump); // cone empurra, caixa achata
+      ctx.drawImage(caixa,-w/2,-h/2,w,h);
+      ctx.restore();
+      // anéis de som saindo no pulso (glow macio, sem neon)
+      for(let k=0;k<2;k++){const rp=((beat+k*.5)%1);
+        ctx.save();ctx.beginPath();
+        ctx.ellipse(x,y+16,20+rp*62,(20+rp*62)*.78,0,0,7);
+        ctx.strokeStyle='rgba(147,197,253,'+((1-rp)*.30).toFixed(3)+')';
+        ctx.lineWidth=3.5;ctx.stroke();ctx.restore();}}}
+  /* --- reflexo varrendo o tapete a cada ~9s --- */
   const sweep=(t%9)/9;
   if(sweep<.45){const p=sweep/.45,bx=260+p*760;
     ctx.save();ctx.beginPath();
     ctx.roundRect(300,150,680,420,46);ctx.clip();
     const sg=ctx.createLinearGradient(bx-130,0,bx+130,0);
-    const sa=.10*Math.sin(p*Math.PI);
+    const sa=.08*Math.sin(p*Math.PI);
     sg.addColorStop(0,'rgba(255,255,255,0)');
     sg.addColorStop(.5,'rgba(255,255,255,'+sa.toFixed(3)+')');
     sg.addColorStop(1,'rgba(255,255,255,0)');
     ctx.fillStyle=sg;
     ctx.translate(bx,360);ctx.rotate(-.35);ctx.fillRect(-150,-420,300,840);
     ctx.restore();}
-  // poeira dourada flutuando (sobe devagar, balança de leve, cintila)
+  /* --- poeira dourada discreta --- */
   for(const m of LOBBY_MOTES){
     const y=H-((m.y+t*m.sp)%(H+30))+15;
     const x=m.x+Math.sin(t*.7+m.ph)*m.sw;
-    const a=.16+.20*(.5+.5*Math.sin(t*1.9+m.ph*2.3));
+    const a=.10+.14*(.5+.5*Math.sin(t*1.9+m.ph*2.3));
     ctx.beginPath();ctx.arc(x,y,m.r,0,7);
     ctx.fillStyle='rgba(254,240,138,'+a.toFixed(3)+')';ctx.fill();}
   ctx.restore();
