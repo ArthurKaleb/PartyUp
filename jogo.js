@@ -1024,12 +1024,12 @@ function padBanner(t,s,danger){$('#pad-bt').textContent=t;$('#pad-bs').textConte
     $('#joy-hint').style.display='none';zone.setPointerCapture(pid);});
   zone.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;
     const r=zone.getBoundingClientRect();let dx=e.clientX-r.left-cx,dy=e.clientY-r.top-cy;
-    const d=Math.hypot(dx,dy),max=58;
+    const d=Math.hypot(dx,dy),max=46;
     if(d>max){dx*=max/d;dy*=max/d;}
     setKnob(dx,dy);
-    const dead=7,mag=d<dead?0:clamp((d-dead)/(max-dead),0,1);
+    const dead=5,mag=d<dead?0:Math.pow(clamp((d-dead)/(max-dead),0,1),.72); // curva: responde cedo, sem precisar empurrar até o fim
     const nx=d?dx/d*mag:0,ny=d?dy/d*mag:0;
-    if(Math.abs(nx-pad.input.x)>.02||Math.abs(ny-pad.input.y)>.02){
+    if(Math.abs(nx-pad.input.x)>.01||Math.abs(ny-pad.input.y)>.01){
       pad.input={x:nx,y:ny};socket.emit('player:input',pad.input);}});
   const end=e=>{if(e.pointerId!==pid)return;pid=null;
     if(pad.fixedJoy&&pad.fixedCenter){
@@ -1586,16 +1586,34 @@ function stepPhysics(dt,opts){
     let ix=e.input.x,iy=e.input.y;
     if(e.stun>0||e.spinT>0){ix=iy=0;}
     if(e.spinT>0){const a=Host.elapsed*14;e.vx+=Math.cos(a)*900*dt;e.vy+=Math.sin(a)*900*dt;}
-    const accel=e.ghost?2600:1900;
-    e.vx+=ix*accel*dt;e.vy+=iy*accel*dt;
-    let fr=e.ghost?2.6:(opts.friction!=null?opts.friction:2.1);
-    if(Host.event&&Host.event.kind==='gelo'&&!e.ghost)fr=Math.min(fr,.55);
+    /* Movimento com controle direto (27/12/2026, pedido do Arthur:
+       "difícil de mover, não parece que a pessoa tem tanto controle").
+       Antes era aceleração + atrito: o boneco demorava pra responder
+       e escorregava ao soltar. Agora a velocidade persegue o alvo do
+       joystick (input × velocidade) com resposta rápida, e freia
+       firme ao soltar. Empurrão/ombrada acima da velocidade normal
+       decai mais devagar pra não perder o impacto; dash mantém o
+       impulso; gelo continua escorregadio de propósito. */
+    const gelo=Host.event&&Host.event.kind==='gelo'&&!e.ghost;
+    const vmax=spd*(e.dashT>0?2.1:1);
+    const v0=Math.hypot(e.vx,e.vy);
+    if(e.dashT>0){
+      const damp=Math.exp(-2.1*dt);e.vx*=damp;e.vy*=damp;
+    }else if(Math.hypot(ix,iy)>.01){
+      const im=Math.hypot(ix,iy),sc=im>1?1/im:1;
+      const tx=ix*sc*spd,ty=iy*sc*spd;
+      let rate=e.ghost?14:(gelo?3.2:11);
+      if(v0>vmax*1.15)rate=Math.min(rate,3); // voando de empurrão: não corta de uma vez
+      const k=1-Math.exp(-rate*dt);
+      e.vx+=(tx-e.vx)*k;e.vy+=(ty-e.vy)*k;
+    }else{
+      const k=1-Math.exp(-(gelo?1.1:9)*dt); // freio firme ao soltar
+      e.vx*=1-k;e.vy*=1-k;
+    }
     if(Host.event&&Host.event.kind==='vento'&&!e.ghost){
       e.vx+=Math.cos(Host.event.ang)*520*dt;e.vy+=Math.sin(Host.event.ang)*520*dt;}
-    const damp=Math.exp(-fr*dt);e.vx*=damp;e.vy*=damp;
-    const vmax=spd*(e.dashT>0?2.1:1);
     const v=Math.hypot(e.vx,e.vy);
-    if(v>vmax&&e.dashT<=0){const s=lerp(1,vmax/v,dt*5);e.vx*=s;e.vy*=s;}
+    if(v>vmax&&e.dashT<=0){const s=lerp(1,vmax/v,dt*3.2);e.vx*=s;e.vy*=s;}
     e.x+=e.vx*dt;e.y+=e.vy*dt;
     if(Math.abs(e.vx)>24)e.face=e.vx>0?1:-1;
     if(e.dashT>0&&Math.random()<.75&&Host.particles.length<160)
