@@ -7954,6 +7954,29 @@ MODES.push(
     const donos={};
     for(const e of participants())
       if(e.pz)donos[G.counters.indexOf(e.pz.corner)]=e;
+    /* detalhes do dono na cor DELE (não cor fixa do canto):
+       viga/parede lateral, telhadinho listrado, borda da bancada,
+       tapete e lenço do chef. Canto vazio fica apagado. */
+    G.counters.forEach((c,ci)=>{
+      const dono=donos[ci];
+      const col=dono?(COLORS[dono.avatar.color]||'#FF4F85'):'#8E97AD';
+      const bx=ci%2?992:254,by=c.top?0:360;
+      actx.fillStyle=col;actx.fillRect(bx,by,34,360);
+      actx.fillStyle='rgba(0,0,0,.18)';
+      for(let y=by;y<by+360;y+=44)actx.fillRect(bx,y,34,10);
+      actx.fillStyle='rgba(255,255,255,.35)';actx.fillRect(bx+4,by,5,360);
+      for(let i=0;i<8;i++){actx.fillStyle=i%2?'#FFFFFF':col;
+        actx.fillRect(c.cx-108+i*27,c.top?50:H-38,27,38);}
+      actx.lineWidth=3;actx.strokeStyle='rgba(16,14,36,.55)';
+      actx.strokeRect(c.cx-108,c.top?50:H-38,216,38);
+      actx.fillStyle=col;actx.globalAlpha=.28;
+      actx.fillRect(c.cx-78,c.top?88:c.rect.y+c.rect.h,156,46);
+      actx.globalAlpha=1;
+      actx.lineWidth=8;actx.strokeStyle=col;
+      rrPath(actx,c.rect.x,c.rect.y,c.rect.w,c.rect.h,10);actx.stroke();
+      if(!dono){actx.fillStyle='rgba(90,100,120,.35)';
+        actx.fillRect(bx,by,34,360);
+        actx.fillRect(c.cx-108,c.top?50:H-38,216,38);}});
     /* ingredientes nas mesas (sprites sobre os pratinhos) */
     for(const ing of Object.keys(G.stations)){
       const s=G.stations[ing];
@@ -8012,7 +8035,14 @@ MODES.push(
         actx.save();actx.translate(c.chef.x,
           c.chef.y+Math.sin(t*2.6+ci*1.7)*2);
         if(!c.top)actx.scale(1,-1);
-        actx.drawImage(chefImg,-ww/2,-hh/2,ww,hh);actx.restore();}
+        actx.drawImage(chefImg,-ww/2,-hh/2,ww,hh);actx.restore();
+        if(dono){const colChef=COLORS[dono.avatar.color]||'#FF4F85';
+          actx.fillStyle=colChef;actx.strokeStyle=ink;actx.lineWidth=2.5;
+          actx.beginPath();
+          actx.ellipse(c.chef.x,c.chef.y+(c.top?16:-16),15,7,0,0,7);
+          actx.fill();actx.stroke();
+          actx.beginPath();actx.arc(c.chef.x,c.chef.y+(c.top?24:-24),6,0,7);
+          actx.fill();actx.stroke();}}
       if(!dono)return;
       const pz=dono.pz,col=COLORS[dono.avatar.color]||'#FF4F85';
       if(pz.counterPizza){
