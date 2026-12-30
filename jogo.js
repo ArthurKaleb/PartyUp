@@ -9411,6 +9411,31 @@ function drawEntity(e){
 }
 function drawHUD(){
   const ctx=actx,m=Host.mode;
+  if(m.id==='prisao'){
+    /* HUD só nos cantos (sobre a mata) e relógio em pílula no
+       centro: nada tampa as saídas de cima do cenário */
+    const t=Math.max(0,Host.t),frac=clamp(t/m.time,0,1);
+    ctx.textAlign='left';ctx.font='600 22px Fredoka';
+    ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=6;
+    ctx.fillStyle='#FFFFFF';ctx.fillText(m.name,18,30);
+    ctx.font='800 16px Nunito';ctx.fillStyle='#bfdbfe';
+    ctx.fillText('jogo '+(Host.qi+1)+'/'+Host.queue.length,20,52);
+    const leader=participants().slice()
+      .sort((a,b)=>(b.total+b.metric)-(a.total+a.metric))[0];
+    ctx.textAlign='right';ctx.font='800 20px Nunito';ctx.fillStyle='#FFFFFF';
+    ctx.fillText(participants().filter(e=>e.alive&&!e.ghost).length+' vivos',W-18,30);
+    if(leader){ctx.font='800 18px Nunito';ctx.fillStyle='#fbbf24';
+      ctx.fillText('★ '+(leader.num?leader.num+' ':'')+leader.name,W-18,52);}
+    ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(23,58,140,.88)';
+    ctx.beginPath();ctx.roundRect(W/2-105,6,210,46,23);ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle='#fbbf24';ctx.stroke();
+    ctx.textAlign='center';ctx.font='700 30px Fredoka';
+    ctx.fillStyle=t<=10?'#ff5d73':'#FFFFFF';
+    ctx.fillText(Math.ceil(t)+'',W/2,34);
+    ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(W/2-82,41,164,6);
+    ctx.fillStyle=t<=10?'#ff5d73':'#4ade80';ctx.fillRect(W/2-82,41,164*frac,6);
+    return;}
   // faixa superior fora da área jogável: jogo, tempo, líder e vivos
   ctx.fillStyle='rgba(23,58,140,.95)';ctx.fillRect(0,0,W,58);
   ctx.fillStyle='#fbbf24';ctx.fillRect(0,58,W,3);
