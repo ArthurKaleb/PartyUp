@@ -7530,7 +7530,7 @@ MODES.push(
         shakeT:0,botWrong:null,planT:rand(.1,.5),tx:corner.front.x,
         ty:corner.front.y,dashAt:0,dropT:0,stuckT:0,sideT:0,
         sideX:0,sideY:0};
-      e.carry=[];e.speedMul=1;
+      e.carry=[];e.speedMul=1;e.r=17; /* personagens menores na cozinha */
       e.x=corner.front.x;e.y=corner.front.y+(corner.top?24:-24);
       e.vx=e.vy=0;e.face=corner.cx<W/2?1:-1;});},
   solids(){const G=PIZZA_GEO;
