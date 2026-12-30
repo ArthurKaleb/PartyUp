@@ -1132,6 +1132,7 @@ socket.on('snap',d=>{
   if(d.ph==='lobby')padBanner('SALA DE ESPERA','Ande à vontade — o host já começa!');
   else if(d.ph==='intro')padBanner((d.modeName||'PRÓXIMO JOGO').toUpperCase(),d.sub||'Prepare-se…');
   else if(d.ph==='results')padBanner('FIM DA RODADA','Olha o vencedor na TV!');
+  else if(d.ph==='standings')padBanner('PONTOS DO CAMPEONATO','Olha a TV — já passa sozinho!');
   else if(d.ph==='final')padBanner('TODOS OS HERÓIS!','Que Party Club! Olha a TV!');
   else if(d.ph==='play'){
     if(pad.flags&4)padBanner('A BOMBA TÁ COM VOCÊ!','Encoste em alguém pra passar!',true);
@@ -9448,6 +9449,22 @@ function startRound(){
 function fitWinnerTitle(el){
   const n=el.textContent.length;
   el.style.fontSize=(n<=16?84:n<=24?66:n<=32?54:n<=42?44:36)+'px';}
+/* Avanço automático (pedido do Arthur, 30/12/2026): vencedor passa
+   sozinho em 4,5s, sem mostrar segundos — o botão PRÓXIMO vai
+   enchendo e, quando enche, passa. Pontuação geral sem botão de
+   passar e sem contagem: avança direto depois das animações +
+   1,2s de respiro; VOLTAR AO LOBBY fica na barra de cima, junto
+   dos outros botões. Clique na tela continua como atalho do host. */
+const AUTO_VENCEDOR_MS=4500,AUTO_RESPIRO_MS=1200;
+function autoFill(ms){
+  const fill=$('#res-next .btn-fill');if(!fill)return;
+  fill.style.transition='none';fill.style.width='0%';
+  void fill.offsetWidth; /* reinicia a animação do zero */
+  fill.style.transition='width '+ms+'ms linear';
+  fill.style.width='100%';}
+function clearAuto(){clearTimeout(Host.resultsTimer);
+  const fill=$('#res-next .btn-fill');
+  if(fill){fill.style.transition='none';fill.style.width='0%';}}
 function endRound(){
   removeZombieBot();
   const mode=Host.mode;Host.phase='results';updateTouchOverlay();
@@ -9470,7 +9487,7 @@ function endRound(){
       ' VENCERAM!'):(win.name+' VENCEU!');
   fitWinnerTitle($('#res-title'));
   $('#res-sub').textContent='Jogo '+(Host.qi+1)+' de '+Host.queue.length;
-  $('#res-next').textContent=last?'VER O CAMPEÃO ★':'PRÓXIMO JOGO ▶';
+  $('#res-next .btn-label').textContent=last?'VER O CAMPEÃO ★':'PRÓXIMO JOGO ▶';
   const resAv=$('#res-av');resAv.innerHTML='';resAv.classList.toggle('empate',empatados.length>1);
   empatados.forEach(e=>resAv.appendChild(heroCanvas(e.avatar,96)));
   $('#ov-results').classList.add('on');
@@ -9478,11 +9495,13 @@ function endRound(){
   Sound.cheer();
   for(let i=0;i<5;i++)burst(rand(200,W-200),rand(120,320),null,26,380);
   sendSnap();
-  clearTimeout(Host.resultsTimer);
-  Host.resultsTimer=setTimeout(()=>{if(Host.phase==='results')nextStep();},16000);
+  clearAuto();autoFill(AUTO_VENCEDOR_MS);
+  Host.resultsTimer=setTimeout(()=>{if(Host.phase==='results')nextStep();},
+    AUTO_VENCEDOR_MS);
 }
 function nextStep(){
-  clearTimeout(Host.resultsTimer);
+  if(Host.phase!=='results')return;
+  clearAuto();
   if(Host.qi>=Host.queue.length-1){showFinal();return;}
   if(Host.queue.length>1){showStandings();return;}
   Host.qi++;startRound();
@@ -9507,7 +9526,14 @@ function showStandings(){
     div.appendChild(sc);cols.appendChild(div);
     colEls[e.id]={div,sc};});
   $('#ov-standings').classList.add('on');
+  $('#standings-lobby').hidden=false;
+  sendSnap();
   standingsTimers.forEach(clearTimeout);standingsTimers=[];
+  /* animações: última coluna começa em 700+(n-1)*1150 e a contagem
+     leva 650ms; depois + respiro e passa direto, sem botão */
+  const animMs=700+Math.max(0,byRound.length-1)*1150+650;
+  standingsTimers.push(setTimeout(()=>{if(Host.phase==='standings')
+    advanceStandings();},animMs+AUTO_RESPIRO_MS));
   byRound.forEach((e,i)=>{
     standingsTimers.push(setTimeout(()=>{
       const {div,sc}=colEls[e.id];
@@ -9524,13 +9550,21 @@ function showStandings(){
       requestAnimationFrame(tick);
     },700+i*1150));});
 }
-$('#standings-next').onclick=()=>{Sound.confirm();
-  standingsTimers.forEach(clearTimeout);
+function advanceStandings(){
+  if(Host.phase!=='standings')return;
+  standingsTimers.forEach(clearTimeout);standingsTimers=[];
   $('#ov-standings').classList.remove('on');
-  Host.qi++;startRound();};
+  $('#standings-lobby').hidden=true;
+  Host.qi++;startRound();}
+$('#ov-standings').onclick=()=>{
+  Sound.confirm();advanceStandings();};
+$('#ov-results').onclick=e=>{
+  if(e.target.closest('#res-lobby,#res-next'))return;
+  Sound.confirm();nextStep();};
 $('#standings-lobby').onclick=()=>{Sound.back();
-  standingsTimers.forEach(clearTimeout);
-  $('#ov-standings').classList.remove('on');backToLobby();};
+  standingsTimers.forEach(clearTimeout);standingsTimers=[];
+  $('#ov-standings').classList.remove('on');
+  $('#standings-lobby').hidden=true;backToLobby();};
 $('#res-next').onclick=()=>{Sound.confirm();nextStep();};
 $('#res-lobby').onclick=()=>{Sound.back();backToLobby();};
 $('#final-lobby').onclick=()=>{Sound.back();backToLobby();};
@@ -9540,7 +9574,9 @@ $('#final-again').onclick=()=>{Sound.start();$('#ov-final').classList.remove('on
   Host.qi=0;startRound();};
 function backToLobby(){
   removeZombieBot();
-  clearTimeout(Host.resultsTimer);
+  clearAuto();standingsTimers.forEach(clearTimeout);standingsTimers=[];
+  $('#ov-standings').classList.remove('on');
+  $('#standings-lobby').hidden=true;
   Host.phase='lobby';Host.mode=null;Host.paused=false;Host.event=null;
   $('#ov-results').classList.remove('on');$('#ov-final').classList.remove('on');
   $('#lobby-panel').style.display='';$('#lobby-actions').style.display='';
