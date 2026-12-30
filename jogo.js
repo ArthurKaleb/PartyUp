@@ -2880,12 +2880,19 @@ MODES.push(
 { id:'bomba',name:'PEGA-PEGA EXPLOSIVO',time:60,
   controls:'Joystick anda • encoste pra passar a bomba!',
   objective:'Passe a bomba antes que ela exploda!',
-  desc:'Portador corre mais e a ombrada dele alcança longe — mas não dá\npra devolver pra quem te passou! Caixas pra fintar e TNT que explode\nde verdade. Sobraram 2? DUELO FINAL em arena menor!',
+  desc:'Portador corre mais e a ombrada dele alcança longe — mas não dá\npra devolver pra quem te passou! Paredes formando um forte com\nportas pra fintar e TNT que explode. Sobraram 2? DUELO FINAL!',
   init(){this.ms={fuse:8,fuseMax:8,passCd:0,respawn:0,phase:1,booms:0,
       lastPasser:null,noReturnT:0,duel:false,beepT:0,
-      crates:[{x:300,y:212,w:86,h:62},{x:980,y:212,w:86,h:62},
-              {x:300,y:544,w:86,h:62},{x:980,y:544,w:86,h:62},
-              {x:640,y:378,w:96,h:66}],
+      /* paredes formando um forte retangular com 4 portas (92px) e
+         barra central pra fintar — estrutura simples, sem beco sem
+         saída (pedido do Arthur, 30/12/2026: paredes, não caixas
+         espalhadas). Portas em x=402/878, linhas y=224/532. */
+      walls:[{x:271,y:224,w:170,h:40},{x:640,y:224,w:384,h:40},
+             {x:1009,y:224,w:170,h:40},
+             {x:271,y:532,w:170,h:40},{x:640,y:532,w:384,h:40},
+             {x:1009,y:532,w:170,h:40},
+             {x:336,y:378,w:40,h:268},{x:944,y:378,w:40,h:268},
+             {x:640,y:378,w:168,h:38}],
       tnts:[{x:118,y:378,dead:false},{x:1162,y:378,dead:false}]};
     spawnCorners(520,235);
     const first=pick(aliveList());if(first)this.giveBomb(first,true);},
@@ -2946,13 +2953,18 @@ MODES.push(
         ms.fuseMax=this.fuseFor(aliveList().length);ms.fuse=ms.fuseMax;
         this.giveBomb(novo);}}
     stepPhysics(dt,{bounds:'rect',speed:360});
-    // caixas e TNT: obstáculo baixo pra fintar (colisão círculo×retângulo)
+    // paredes do forte e TNT (colisão círculo×retângulo, desliza)
     for(const e of aliveList()){
-      for(const c of ms.crates.concat(ms.tnts.filter(t=>!t.dead))){
+      for(const c of ms.walls.concat(ms.tnts.filter(t=>!t.dead))){
         const hw=(c.w||54)/2,hh=(c.h||54)/2;
         const nx=clamp(e.x,c.x-hw,c.x+hw),ny=clamp(e.y,c.y-hh,c.y+hh);
         let dx=e.x-nx,dy=e.y-ny;const d=Math.hypot(dx,dy);
-        if(d<e.r){if(d===0){dx=0;dy=-1;}
+        if(d<e.r){if(d===0){/* centro dentro da parede: sai pela borda mais perto */
+            const dl=e.x-(c.x-hw),dr=(c.x+hw)-e.x,du=e.y-(c.y-hh),dd=(c.y+hh)-e.y;
+            const mn=Math.min(dl,dr,du,dd);
+            if(mn===dl)e.x=c.x-hw-e.r;else if(mn===dr)e.x=c.x+hw+e.r;
+            else if(mn===du)e.y=c.y-hh-e.r;else e.y=c.y+hh+e.r;
+            continue;}
           const push=(e.r-d)/(d||1);
           e.x+=dx*push;e.y+=dy*push;
           const vn=e.vx*(dx/(d||1))+e.vy*(dy/(d||1));
@@ -2979,19 +2991,28 @@ MODES.push(
       actx.lineWidth=6;actx.strokeRect(ix,iy,W-2*ix,H-2*iy+40);
       actx.font='700 24px Fredoka';actx.textAlign='center';
       actx.fillStyle='#FFCA45';actx.fillText('⚔ DUELO FINAL ⚔',W/2,iy-14);}
-    // caixas baixas (imagem da pasta se houver, senão desenhada)
-    for(const c of ms.crates){
-      actx.fillStyle='rgba(8,4,24,.5)';
-      actx.fillRect(c.x-c.w/2+5,c.y+c.h/2-6,c.w,12);
-      if(!drawAssetObj('cenas/bomba/objetos/caixa.png',c.x,c.y,c.w+14,c.h+14)){
-        actx.fillStyle='#8A5A33';actx.fillRect(c.x-c.w/2,c.y-c.h/2,c.w,c.h);
-        actx.strokeStyle='#100E24';actx.lineWidth=4;
-        actx.strokeRect(c.x-c.w/2,c.y-c.h/2,c.w,c.h);
-        actx.strokeStyle='rgba(16,14,36,.55)';actx.lineWidth=3;
-        actx.beginPath();
-        actx.moveTo(c.x-c.w/2,c.y-c.h/2);actx.lineTo(c.x+c.w/2,c.y+c.h/2);
-        actx.moveTo(c.x+c.w/2,c.y-c.h/2);actx.lineTo(c.x-c.w/2,c.y+c.h/2);
-        actx.stroke();}}
+    // paredes do forte: painel de metal roxo (imagem da pasta)
+    // repetido em segmentos quadrados sobre a caixa de colisão,
+    // sem esticar; sombra macia embaixo pra ler como barreira
+    const paredeImg=assetImg('cenas/bomba/objetos/parede.png');
+    for(const c of ms.walls){
+      actx.fillStyle='rgba(8,4,24,.45)';
+      actx.fillRect(c.x-c.w/2+4,c.y+c.h/2-4,c.w,13);
+      const horiz=c.w>=c.h,len=horiz?c.w:c.h,th=(horiz?c.h:c.w)+6;
+      const n=Math.max(1,Math.round(len/46)),seg=len/n;
+      for(let i=0;i<n;i++){
+        const off=-len/2+seg*(i+.5);
+        const px=horiz?c.x+off:c.x,py=horiz?c.y:c.y+off;
+        if(paredeImg){actx.save();actx.translate(px,py);
+          if(!horiz)actx.rotate(Math.PI/2);
+          actx.drawImage(paredeImg,-seg/2-1,-th/2,seg+2,th);
+          actx.restore();}
+        else{actx.fillStyle='#6B3FA0';
+          actx.fillRect(px-(horiz?seg/2:th/2),py-(horiz?th/2:seg/2),
+            horiz?seg:th,horiz?th:seg);
+          actx.strokeStyle='#100E24';actx.lineWidth=3;
+          actx.strokeRect(px-(horiz?seg/2:th/2),py-(horiz?th/2:seg/2),
+            horiz?seg:th,horiz?th:seg);}}}
     // TNT que explode de verdade
     for(const tnt of ms.tnts){if(tnt.dead)continue;
       const pulso=1+Math.sin(t*5+tnt.x)*.05;
@@ -9107,14 +9128,64 @@ function updateBots(dt){
         const alvo=foes.filter(o=>!(ms.noReturnT>0&&o===ms.lastPasser))
           .sort((p,q)=>dist(b.x,b.y,p.x,p.y)-dist(b.x,b.y,q.x,q.y))[0]||near;
         if(b.bomb&&alvo){tx=alvo.x;ty=alvo.y;mag=1;dashAt=120;}
-        else if(holder){tx=b.x+(b.x-holder.x)*2;ty=b.y+(b.y-holder.y)*2;mag=1;}
+        else if(holder){
+          /* fuga com rota: escolhe um ponto de escape (dentro do
+             forte, porta ou corredor) longe do portador em vez de
+             correr reto pro canto e ficar preso na borda */
+          b.bombaFleeT=(b.bombaFleeT||0)-dt;
+          if(!b.bombaFlee||b.bombaFleeT<=0||
+             Math.hypot(b.x-b.bombaFlee[0],b.y-b.bombaFlee[1])<46){
+            const dentroH=holder.x>356&&holder.x<924&&holder.y>244&&holder.y<512;
+            const cand=[[402,308],[878,308],[402,448],[878,448],
+              [500,308],[780,308],[500,448],[780,448],
+              [170,378],[1110,378],[640,138],[640,618],
+              [402,150],[878,150],[402,606],[878,606]];
+            let best=null,bs=-1e18;
+            for(const n of cand){
+              const dentroN=n[0]>356&&n[0]<924&&n[1]>244&&n[1]<512;
+              const score=Math.hypot(n[0]-holder.x,n[1]-holder.y)
+                -Math.hypot(n[0]-b.x,n[1]-b.y)*.7
+                +(dentroN!==dentroH?80:0);
+              if(score>bs){bs=score;best=n;}}
+            b.bombaFlee=best;b.bombaFleeT=.8;}
+          tx=b.bombaFlee[0];ty=b.bombaFlee[1];mag=1;}
         else if(near){tx=b.x+(b.x-near.x);ty=b.y+(b.y-near.y);mag=.6;}
-        // contorna caixas/TNT em vez de travar nelas
-        if(tx!=null)for(const c of (ms.crates||[]).concat(ms.tnts||[])){
-          const cw=(c.w||54)/2+34,ch=(c.h||54)/2+34;
-          if(Math.abs(b.x-c.x)<cw&&Math.abs(b.y-c.y)<ch){
-            const side=(b.y-c.y)>=0?1:-1;
-            ty=c.y+side*(ch+46);tx=b.x+(tx>=b.x?130:-130);mag=1;}}
+        /* rota pelas portas do forte: se a linha reta até o alvo
+           cruza parede, anda pelo grafo de pontos (portas, dentro
+           do forte, corredores de fora) — sem travar grudado */
+        if(tx!=null&&ms.walls){
+          const livre=(x1,y1,x2,y2)=>{const d=Math.hypot(x2-x1,y2-y1);
+            const passos=Math.max(1,Math.ceil(d/14));
+            for(let i=1;i<passos;i++){const px=x1+(x2-x1)*i/passos,
+                py=y1+(y2-y1)*i/passos;
+              for(const c of ms.walls)
+                if(Math.abs(px-c.x)<c.w/2+24&&Math.abs(py-c.y)<c.h/2+24)
+                  return false;}
+            return true;};
+          if(!livre(b.x,b.y,tx,ty)){
+            const nos=[[402,224],[878,224],[402,532],[878,532],
+              [402,150],[878,150],[402,606],[878,606],
+              [402,308],[878,308],[402,448],[878,448],
+              [500,308],[780,308],[500,448],[780,448],[640,308],[640,448],
+              [170,378],[1110,378],[640,138],[640,618],
+              [150,150],[1130,150],[150,606],[1130,606]];
+            const pts=[[b.x,b.y],...nos,[tx,ty]],N=pts.length;
+            const distA=Array(N).fill(1e18),prev=Array(N).fill(-1),feito=Array(N).fill(false);
+            distA[0]=0;
+            for(let k=0;k<N;k++){let u=-1,bd=1e18;
+              for(let i=0;i<N;i++)if(!feito[i]&&distA[i]<bd){bd=distA[i];u=i;}
+              if(u<0)break;feito[u]=true;if(u===N-1)break;
+              for(let v=0;v<N;v++){if(v===u||feito[v])continue;
+                if(!livre(pts[u][0],pts[u][1],pts[v][0],pts[v][1]))continue;
+                const nd=distA[u]+Math.hypot(pts[v][0]-pts[u][0],pts[v][1]-pts[u][1]);
+                if(nd<distA[v]){distA[v]=nd;prev[v]=u;}}}
+            if(prev[N-1]>=0){let v=N-1;while(prev[v]>0)v=prev[v];
+              tx=pts[v][0];ty=pts[v][1];mag=1;dashAt=0;}}
+          /* TNT continua sendo desvio local simples */
+          for(const c of (ms.tnts||[])){if(c.dead)continue;
+            if(Math.abs(b.x-c.x)<61&&Math.abs(b.y-c.y)<61){
+              const side=(b.y-c.y)>=0?1:-1;
+              ty=c.y+side*107;tx=b.x+(tx>=b.x?130:-130);mag=1;}}}
       }else if(m.id==='tanque'){
         const shotIn=ms.shots.find(sh=>dist(b.x,b.y,sh.x,sh.y)<230&&
           (b.x-sh.x)*sh.vx+(b.y-sh.y)*sh.vy>0);
