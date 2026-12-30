@@ -7090,6 +7090,14 @@ MODES.push(
     Sound.dash();
     burst(e.x,e.y-e.obsDir*26,'rgba(255,178,84,.9)',8,170);
     return true;},
+  /* tamanhos da MESMA caixa (decisão do Arthur, 30/12/2026): todas
+     idênticas à base em cor/estilo/padrão, variação só de tamanho —
+     base 58×54, longa 116×54 (comprimento de duas), alta 58×64.
+     Alta calibrada: trilha livre 124 e herói 56, então 64 deixa
+     60px de passagem na superfície oposta (4px de folga visual);
+     80 fecharia a passagem e sobreporia o herói do outro lado. */
+  crateSize(kind){return kind==='longa'?{w:116,h:54,nome:'caixa-longa'}:
+    kind==='alta'?{w:58,h:64,nome:'caixa-alta'}:{w:58,h:54,nome:'caixa'};},
   spawnCrate(laneIdx){
     const ms=this.ms,t=Host.elapsed;
     const p=clamp(Math.pow(t/56,.85),0,1);ms.pressao=p;
@@ -7097,18 +7105,33 @@ MODES.push(
        é de pelo menos ~0,5s de pista, tempo de inverter, pousar
        e inverter de novo (recarga .28s + travessia ~.17s) */
     const side=Math.random()<.5?1:-1;
-    const roll=Math.random(),pat=[];
+    const roll=Math.random(),lados=[];
     if(roll<.14+.30*p){
       /* dupla desencontrada: inverte, respira, inverte */
-      pat.push([side,0],[-side,ms.vel*rand(.55,.68)]);
+      lados.push([side,0],[-side,rand(.55,.68)]);
     }else if(roll<.14+.30*p+.05+.24*p){
       /* zigue-zague triplo no fim: ritmo de inversão */
-      const passo=ms.vel*rand(.54,.64);
-      pat.push([side,0],[-side,passo],[side,passo*2]);
+      const passo=rand(.54,.64);
+      lados.push([side,0],[-side,passo],[side,passo]);
     }else if(roll<.14+.30*p+.05+.24*p+.10*p){
       /* par na mesma superfície: segura no lado livre */
-      pat.push([side,0],[side,ms.vel*rand(.42,.5)]);
-    }else pat.push([side,0]);
+      lados.push([side,0],[side,rand(.42,.5)]);
+    }else lados.push([side,0]);
+    /* tamanho de cada caixa do padrão: longa/alta entram mais com
+       a pressão; no triplo, no máximo uma longa (ritmo de inversão
+       não vira parede). O passo entre centros cresce com as
+       larguras pra manter a MESMA folga borda-a-borda de antes —
+       janela de reação idêntica, caixa comprida não rouba tempo. */
+    const pat=[];let longas=0;
+    for(const[sd,passoSeg]of lados){
+      const r=Math.random();
+      let kind=r<.18+.14*p?'longa':r<.32+.26*p?'alta':'base';
+      if(kind==='longa'&&lados.length===3&&longas>=1)kind='base';
+      if(kind==='longa')longas++;
+      const sz=this.crateSize(kind);
+      const prev=pat[pat.length-1];
+      const dx=prev?prev[1]+ms.vel*passoSeg+(prev[3]+sz.w)/2-58:0;
+      pat.push([sd,dx,kind,sz.w,sz.h]);}
     /* o padrão seguinte não encavala no anterior: entre a última
        caixa do padrão passado e a primeira deste vão pelo menos
        .55s de pista (lados opostos) ou .40s (mesmo lado) — sem
@@ -7116,12 +7139,13 @@ MODES.push(
     const tail=ms.laneTail[laneIdx];
     if(tail){
       const earliest=ms.laneSpawnAt[laneIdx]+tail[1]/ms.vel+
+        ((tail[3]||58)/2+pat[0][3]/2-58)/ms.vel+
         (pat[0][0]!==tail[0]?.55:.40);
       if(t<earliest){ms.laneNext[laneIdx]=earliest-t;return;}}
     const L=this.lane(laneIdx);
-    for(const[sd,dx]of pat)
-      ms.crates.push({id:++ms.crateId,lane:laneIdx,side:sd,
-        x:W+90+dx,y:sd>0?L.floor-27:L.ceil+27,passed:new Set()});
+    for(const[sd,dx,kind,w,h]of pat)
+      ms.crates.push({id:++ms.crateId,lane:laneIdx,side:sd,kind,w,h,
+        x:W+90+dx,y:sd>0?L.floor-h/2:L.ceil+h/2,passed:new Set()});
     ms.laneTail[laneIdx]=pat[pat.length-1];
     ms.laneSpawnAt[laneIdx]=t;
     ms.laneNext[laneIdx]=lerp(2.6,1.45,p)*rand(.88,1.14);},
@@ -7161,7 +7185,7 @@ MODES.push(
     for(let i=0;i<4;i++){ms.laneNext[i]-=dt;
       if(ms.laneNext[i]<=0)this.spawnCrate(i);}
     for(const c of ms.crates)c.x-=ms.vel*dt;
-    ms.crates=ms.crates.filter(c=>c.x>-110);
+    ms.crates=ms.crates.filter(c=>c.x>-140);
     for(const e of participants()){
       e.dashCd=Math.max(0,e.dashCd-dt);
       e.dashT=Math.max(0,e.dashT-dt);
@@ -7188,7 +7212,7 @@ MODES.push(
         const c=e.obsBlockedBy;
         /* soltou ao inverter pra outra superfície ou caixa saiu */
         if((c.side>0)!==(e.obsDir>0)||c.x<-80)e.obsBlockedBy=null;
-        else{e.x=c.x-42;e.vx=-ms.vel;}}
+        else{e.x=c.x-42-((c.w||58)-58)/2;e.vx=-ms.vel;}}
       if(!e.obsBlockedBy)e.x=clamp(e.x+(e.vx+e.pushX)*dt,58,640);
       if(e.x<=66){this.foraDaPista(e);continue;}
       e.obsDist=ms.scroll+(e.x-e.baseX);
@@ -7248,9 +7272,10 @@ MODES.push(
     for(const e of aliveList()){
       for(const c of ms.crates){
         if(c.lane!==e.obsLane)continue;
-        if(c.x+27<e.x-17&&!c.passed.has(e.id)){
+        if(c.x+(c.w||58)/2-2<e.x-17&&!c.passed.has(e.id)){
           c.passed.add(e.id);e.obsCleared++;}
-        if(Math.abs(c.x-e.x)<42&&Math.abs(c.y-e.y)<38){
+        if(Math.abs(c.x-e.x)<42+((c.w||58)-58)/2&&
+           Math.abs(c.y-e.y)<38+((c.h||54)-54)/2){
           this.crateHit(e,c);break;}}}
     /* tomates dos fantasmas: tropeça e atrasa, sem matar */
     for(const p of Host.projectiles){
@@ -7274,7 +7299,8 @@ MODES.push(
     b.input={x:clamp((b.baseX+30-b.x)/160,-.4,.7),y:0};
     if(b.ghost||!b.alive||b.dashCd>0||b.stun>0)return;
     const pressao=ms.pressao||0;
-    const prox=ms.crates.filter(c=>c.lane===b.obsLane&&c.x>b.x-30)
+    const prox=ms.crates.filter(c=>c.lane===b.obsLane&&
+        c.x+(c.w||58)/2>b.x-30)
       .sort((p,q)=>p.x-q.x)[0];
     if(!prox)return;
     const naMinhaSuperficie=(prox.side>0)===(b.obsDir>0);
@@ -7283,7 +7309,7 @@ MODES.push(
        bot fraco inverte cedo; erro = espera demais de vez em quando */
     if(b.botErroFlip>0)b.botErroFlip-=dt;
     const reage=ms.vel*lerp(.62,.34,skill)*rand(.92,1.1);
-    if(naMinhaSuperficie&&distX<reage){
+    if(naMinhaSuperficie&&distX<reage+((prox.w||58)-58)/2){
       const pErro=clamp(.02+pressao*.13,0,.15)*(1.35-skill)*
         (Host.elapsed<9?.3:1);
       /* erro sorteado UMA vez por caixa (não a cada frame) */
@@ -7295,7 +7321,7 @@ MODES.push(
          espera ela passar, salvo se a atual já está em cima */
       const destinoOcupado=ms.crates.some(c=>c.lane===b.obsLane&&
         c.id!==prox.id&&(c.side>0)!==(b.obsDir>0)&&
-        Math.abs(c.x-b.x)<78);
+        Math.abs(c.x-b.x)<78+((c.w||58)-58)/2);
       if(destinoOcupado&&distX>58)return;
       tryDash(b);return;}
     /* caixa na outra superfície: fica onde está. (Antes o bot
@@ -7314,7 +7340,29 @@ MODES.push(
       e.obsDir<0?'🙃 no teto! botão = voltar pro chão':
       '🔃 botão = INVERTER pro teto!';},
   draw(){const ms=this.ms;
-    drawScene('obstaculos');
+    /* PARALLAX do fundo (pedido do Arthur, 30/12/2026), 2 velocidades:
+       parede de rocha/cristais distante a 0,30×,
+       estrutura da pista (areia, vigas, grama) a 1× junto com
+       caixas/heróis. As vigas VISUAIS ficam nas mesmas faixas da
+       colisão (só a textura rola, as bordas não saem do lugar), então
+       a leitura instantânea não muda. Camadas são tiles espelhados
+       de 2560px (loop sem emenda) fatiados da arte aprovada — fundo
+       vivo com menos contraste. Sem as camadas, cai no fundo fixo. */
+    {const longe=assetImg('cenas/obstaculos/fundo-longe.webp');
+     const estr=assetImg('cenas/obstaculos/fundo-estrutura.webp');
+     if(longe&&estr){
+       const camada=(img,fator)=>{const tw=img.naturalWidth;
+         const sx=((ms.scroll*fator)%tw+tw)%tw;
+         const w1=Math.min(W,tw-sx);
+         actx.drawImage(img,sx,0,w1,H,0,0,w1,H);
+         if(w1<W)actx.drawImage(img,0,0,W-w1,H,w1,0,W-w1,H);};
+       camada(longe,.30);
+       camada(estr,1);
+     }else drawScene('obstaculos');}
+    /* SEM decoração dentro das trilhas (decisão do Arthur,
+       30/12/2026): cristais/tocha/tesouro rolando no caminho
+       pareciam obstáculo pra desviar e confundiam a leitura.
+       Dentro da trilha só existe a caixa. */
     /* setas da pista rolando nas vigas (sensação de velocidade) */
     actx.save();
     actx.fillStyle='rgba(255,255,255,.20)';
@@ -7345,17 +7393,25 @@ MODES.push(
       /* sombra macia na superfície da caixa */
       actx.save();actx.fillStyle='rgba(10,0,25,.30)';
       actx.beginPath();
-      actx.ellipse(c.x,c.y+(c.side>0?25:-25),24,6,0,0,7);actx.fill();
+      actx.ellipse(c.x,c.y+(c.side>0?1:-1)*(((c.h||54)/2)-2),
+        (c.w||58)/2-5,6,0,0,7);actx.fill();
       actx.restore();
-      if(drawAssetObj('cenas/obstaculos/objetos/caixa.png',
-          c.x,c.y,53,53))continue;
+      /* caixa com volume (tampa visível); no teto ela vira de
+         cabeça pra baixo, assentada na viga. Todas idênticas à
+         base (cor/estilo/padrão), variação só de TAMANHO
+         (decisão do Arthur, 30/12/2026): base, longa, alta */
+      {const sz=this.crateSize(c.kind);
+       if(drawAssetObj('cenas/obstaculos/objetos/'+sz.nome+'.png',
+          c.x,c.y,sz.w,sz.h,c.side>0?0:Math.PI))continue;}
       actx.save();actx.translate(c.x,c.y);
-      actx.fillStyle='#E87722';actx.strokeStyle='#100E24';actx.lineWidth=4;
-      actx.fillRect(-26,-26,53,53);actx.strokeRect(-26,-26,53,53);
-      actx.lineWidth=6;actx.strokeStyle='#B85A14';
-      actx.strokeRect(-17,-17,34,34);
-      actx.beginPath();actx.moveTo(-17,-17);actx.lineTo(17,17);
-      actx.moveTo(17,-17);actx.lineTo(-17,17);actx.stroke();
+      {const w=(c.w||58)-5,h=(c.h||54)-5;
+       actx.fillStyle='#E87722';actx.strokeStyle='#100E24';actx.lineWidth=4;
+       actx.fillRect(-w/2,-h/2,w,h);actx.strokeRect(-w/2,-h/2,w,h);
+       actx.lineWidth=6;actx.strokeStyle='#B85A14';
+       actx.strokeRect(-w/2+9,-h/2+9,w-18,h-18);
+       actx.beginPath();actx.moveTo(-w/2+9,-h/2+9);
+       actx.lineTo(w/2-9,h/2-9);actx.moveTo(w/2-9,-h/2+9);
+       actx.lineTo(-w/2+9,h/2-9);actx.stroke();}
       actx.restore();}
     /* heróis girando com a gravidade (desenho do modo; o padrão
        em pé fica apagado pelo e.r minúsculo, fantasma é o padrão) */
