@@ -8979,7 +8979,10 @@ function endRound(){
   const list=participants().map(e=>({e,m:mode.metric(e)}))
     .sort((a,b)=>b.m-a.m);
   const max=Math.max(1,...list.map(x=>x.m));
-  list.forEach(({e,m})=>{e.prevTotal=e.total;e.roundPts=m<=0?10:Math.round(25+75*m/max);e.total+=e.roundPts;});
+  const PTS_POR_POSICAO=[5,3,2,1];
+  list.forEach(({e,m})=>{e.prevTotal=e.total;
+    const pos=list.filter(x=>x.m>m+.001).length;
+    e.roundPts=PTS_POR_POSICAO[Math.min(pos,3)];e.total+=e.roundPts;});
   const last=Host.qi>=Host.queue.length-1;
   // tela do vencedor (pedido do Luciano): sem painel, só o ganhador,
   // sem coroa, "NOME VENCEU!" em cima e o número do jogo embaixo
