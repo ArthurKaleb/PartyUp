@@ -9021,8 +9021,7 @@ function showStandings(){
   players.forEach(e=>{
     const col=COLORS[e.avatar.color]||'#FF4F85';
     const div=document.createElement('div');div.className='stand-col';
-    div.style.background='linear-gradient(180deg,'+col+'55,'+col+'CC)';
-    div.style.borderColor=col;
+    div.style.background='radial-gradient(circle at 50% 40%,'+col+' 0%,'+col+'99 42%,#05060f 105%)';
     div.innerHTML='<div class="stand-plus">+'+e.roundPts+'</div>'+
       '<div class="stand-name">'+e.name+'</div>';
     div.appendChild(heroCanvas(e.avatar,96));
