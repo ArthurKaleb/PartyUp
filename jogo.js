@@ -7448,6 +7448,7 @@ MODES.push(
     ms.pressao=clamp(Math.pow(Host.elapsed/56,.85),0,1);
     ms.phase=Host.elapsed>38?3:Host.elapsed>20?2:1;
     const marcos=[[15,'📦 MAIS CAIXAS!','Chão e teto ao mesmo tempo — inverte!'],
+      [20,'🌑 ESCURECENDO!','A caverna apaga: só dá pra ver caixa de perto!'],
       [30,'⚡ ACELEROU!','A pista tá rápida, não pisca!'],
       [45,'🔥 CAOS NA CAVERNA!','Zigue-zague de caixa pra todo lado!']];
     if(ms.marco<marcos.length&&Host.elapsed>=marcos[ms.marco][0]){
@@ -7571,6 +7572,17 @@ MODES.push(
     aliveList().forEach(e=>e.metric=this.metric(e));},
   /* bot: olha a próxima caixa da própria trilha e inverte a tempo,
      com reação por habilidade e erro ocasional (inverte tarde) */
+  /* ESCURIDÃO (pedido do Arthur, 30/12/2026): quem fica vivo por
+     muito tempo corre no escuro, iluminado pelo próprio halo, e só
+     enxerga caixa de perto. Começa aos 20s (com aviso), fecha
+     devagar até os 48s — sem apagar de repente. Halo final de
+     265px: na velocidade máxima (560px/s) a caixa entra na luz
+     ~0,42s antes de encostar; inverter leva ~0,17s, sobra janela
+     justa de reação. Fantasma tem halo menor (150px), visível o
+     bastante pra mirar tomate sem revelar a pista toda. */
+  escuro(){const t=Host.elapsed;
+    const k=clamp((t-20)/28,0,1),suave=k*k*(3-2*k);
+    return{amt:suave,alpha:.90*suave,raio:lerp(360,265,suave)};},
   botThink(b,dt){const ms=this.ms,skill=b.botSkill||.85;
     b.input={x:clamp((b.baseX+30-b.x)/160,-.4,.7),y:0};
     if(b.ghost||!b.alive||b.dashCd>0||b.stun>0)return;
@@ -7584,7 +7596,10 @@ MODES.push(
     /* distância de reação: bot bom inverte mais tarde (mais estilo),
        bot fraco inverte cedo; erro = espera demais de vez em quando */
     if(b.botErroFlip>0)b.botErroFlip-=dt;
-    const reage=ms.vel*lerp(.62,.34,skill)*rand(.92,1.1);
+    /* no escuro o bot só reage ao que o halo dele alcança —
+       nada de desviar de caixa invisível */
+    const reage=Math.min(ms.vel*lerp(.62,.34,skill)*rand(.92,1.1),
+      this.escuro().raio-30);
     if(naMinhaSuperficie&&distX<reage+((prox.w||58)-58)/2){
       const pErro=clamp(.02+pressao*.13,0,.15)*(1.35-skill)*
         (Host.elapsed<9?.3:1);
@@ -7716,7 +7731,42 @@ MODES.push(
         const sy=100+((i*83)%540);
         actx.beginPath();actx.moveTo(sx,sy);
         actx.lineTo(sx+58+((i*37)%42),sy);actx.stroke();}}},
-  drawTop(){}
+  /* escuridão por cima de tudo do modo (drawTop roda depois dos
+     heróis/fantasmas; partículas, textos e HUD ficam por cima e
+     continuam legíveis). Véu escuro com um furo de luz suave em
+     cada jogador vivo — caixa longe some, caixa perto acende. */
+  drawTop(){const esc=this.escuro();
+    if(esc.alpha<=.01||Host.phase!=='play')return;
+    if(!this._darkCv){this._darkCv=document.createElement('canvas');
+      this._darkCv.width=W;this._darkCv.height=H;}
+    const cv=this._darkCv,c=cv.getContext('2d');
+    c.clearRect(0,0,W,H);
+    c.globalCompositeOperation='source-over';
+    c.fillStyle='rgba(3,5,18,'+esc.alpha.toFixed(3)+')';
+    c.fillRect(0,0,W,H);
+    c.globalCompositeOperation='destination-out';
+    for(const e of participants()){
+      const vivo=e.alive&&!e.ghost;
+      if(!vivo&&!e.ghost)continue;
+      const r=vivo?esc.raio:150;
+      const g=c.createRadialGradient(e.x,e.y,r*.18,e.x,e.y,r);
+      g.addColorStop(0,'rgba(0,0,0,1)');
+      g.addColorStop(.55,'rgba(0,0,0,.92)');
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=g;
+      c.beginPath();c.arc(e.x,e.y,r,0,7);c.fill();}
+    actx.drawImage(cv,0,0);
+    /* brilho quente no centro de cada halo: herói iluminado */
+    actx.save();actx.globalCompositeOperation='lighter';
+    for(const e of participants()){
+      if(!e.alive||e.ghost)continue;
+      const r=esc.raio*.62;
+      const g=actx.createRadialGradient(e.x,e.y,4,e.x,e.y,r);
+      g.addColorStop(0,'rgba(255,190,110,'+(.20*esc.amt).toFixed(3)+')');
+      g.addColorStop(1,'rgba(255,190,110,0)');
+      actx.fillStyle=g;
+      actx.beginPath();actx.arc(e.x,e.y,r,0,7);actx.fill();}
+    actx.restore();}
 }
 );
 
