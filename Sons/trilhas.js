@@ -43,7 +43,8 @@ const ARQ={
   passaros:'Cuphead OST - Aviary Action [Music] - MasStream (128k).mp3',
   perdicao:'Cuphead OST - Admission to Perdition [Music] - MasStream (128k).mp3',
   diversao:'Cuphead OST - Funhouse Frazzle [Music] - MasStream (128k).mp3',
-  vencedor:'Cuphead OST - Winner Takes All [Music] - MasStream (128k).mp3'
+  vencedor:'Cuphead OST - Winner Takes All [Music] - MasStream (128k).mp3',
+  missao:'missao-impossivel.m4a'
 };
 /* lugar -> {trilha, vol (equilibra o loudness de cada arquivo),
    rate (velocidade base), filtro (Hz do passa-baixa, opcional)} */
@@ -61,7 +62,7 @@ const MAPA={
   corrida: {trilha:'passaros',vol:.42,rate:1.05},
   futebol: {trilha:'carnaval',vol:.46,rate:1.08},
   basquete:{trilha:'carnaval',vol:.45,rate:1.13},
-  prisao:  {trilha:'perdicao',vol:.43,rate:.96,filtro:2600},
+  prisao:  {trilha:'missao',vol:.5,rate:1}, // Missão Impossível na Fuga da Prisão
   obstaculos:{trilha:'diversao',vol:.45,rate:1.12}, // Funhouse acelerada: inversão na caverna
   pizza:   {trilha:'diversao',vol:.44,rate:1.12},
   vencedor:{trilha:'vencedor',vol:.50,rate:1}           // resultados e final da festa
