@@ -8952,7 +8952,13 @@ function backToLobby(){
   Host.phase='lobby';Host.mode=null;Host.paused=false;Host.event=null;
   $('#ov-results').classList.remove('on');$('#ov-final').classList.remove('on');
   $('#lobby-panel').style.display='';$('#lobby-actions').style.display='';
-  participants().forEach(e=>{e.alive=true;e.ghost=false;e.bomb=false;spawnLobby(e);});
+  /* limpa resíduo do minijogo: tamanho (obstáculos usa r=.01 e o
+     corpo sumia no lobby, só o nome flutuava), velocidade, efeitos */
+  Host.particles=[];Host.floaters=[];Host.projectiles=[];Host.pickups=[];
+  participants().forEach(e=>{e.alive=true;e.ghost=false;e.bomb=false;
+    e.r=HERO_R;e.vx=e.vy=0;e.stun=e.slowT=e.spinT=e.dashCd=e.dashT=0;
+    e.squash=0;e.emote=null;e.trail=[];e.zombie=false;e.item=null;
+    e.carry=[];e.speedMul=1;e.pushX=e.pushY=0;spawnLobby(e);});
   fitArena();updateTouchOverlay();updateLobbyInfo();sendSnap();
   if(window.Trilhas)Trilhas.tocar('lobby',1);
 }
