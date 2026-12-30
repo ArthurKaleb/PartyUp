@@ -2669,7 +2669,7 @@ function assetImg(path){let a=ASSET_IMG[path];
   if(!a){a=ASSET_IMG[path]={img:new Image(),ok:false};
     a.img.onload=()=>a.ok=true;
     a.img.onerror=()=>{a.ok=false;};
-    a.img.src=path+'?v=20261230d'; /* cache: imagem nova entra na hora */}
+    a.img.src=path+'?v=20261230e'; /* cache: imagem nova entra na hora */}
   return a.ok?a.img:null;}
 /* desenha objeto PNG transparente centrado; retorna false se não carregou */
 function drawAssetObj(path,cx,cy,w,h,rot){const img=assetImg(path);if(!img)return false;
@@ -6389,66 +6389,70 @@ MODES.push(
    (além de atordoar/empurrar) — decisão registrada aqui e na desc.
    ============================================================ */
 const PRISAO_GEO={
-  bounds:{l:240,r:1040,t:76,b:692},
-  /* celas/portas nos cantos: amarela topo-esq, azul topo-dir,
-     vermelha baixo-esq, verde baixo-dir. Porta na borda externa
-     (como na referência), spawn logo dentro, abertura diagonal
-     entre as duas paredes da cela. */
+  /* proporções da referência do Arthur (30/12/2026): arena estreita
+     720x616, saídas recolhidas pra dentro (não nos cantos extremos),
+     cerca elétrica só nas laterais, salas fechadas com ventoinha,
+     corredor central entre duas paredes e lasers horizontais. */
+  bounds:{l:280,r:1000,t:76,b:692},
   celas:[
-    {nome:'amarela',col:'#FFCA45',spawn:{x:320,y:142},gate:{x:320,y:96},
-     out:{x:364,y:268},open:{x:368,y:192},outId:25,inRect:{x:240,y:76,w:168,h:128},
-     walls:[{x:408,y:76,w:24,h:141},{x:240,y:204,w:88,h:24}]},
-    {nome:'azul',col:'#35C4FF',spawn:{x:960,y:142},gate:{x:960,y:96},
-     out:{x:916,y:268},open:{x:912,y:192},outId:26,inRect:{x:872,y:76,w:168,h:128},
-     walls:[{x:848,y:76,w:24,h:92},{x:952,y:204,w:88,h:24}]},
-    {nome:'vermelha',col:'#FF4757',spawn:{x:320,y:626},gate:{x:320,y:672},
-     out:{x:364,y:504},open:{x:368,y:576},outId:27,inRect:{x:240,y:564,w:168,h:128},
-     walls:[{x:408,y:600,w:24,h:92},{x:240,y:540,w:88,h:24}]},
-    {nome:'verde',col:'#2ED573',spawn:{x:960,y:626},gate:{x:960,y:672},
-     out:{x:916,y:504},open:{x:912,y:576},outId:28,inRect:{x:872,y:564,w:168,h:128},
-     walls:[{x:848,y:551,w:24,h:141},{x:952,y:540,w:88,h:24}]}],
-  cols:[320,480,640,800,960],rows:[142,268,386,504,626],
-  /* arestas da grade fechadas por parede (pares com simetria
-     rotacional de 180°, pra ninguém ter lado mais fácil) */
-  blocked:[[6,7],[17,18],[10,11],[13,14],[2,7],[17,22],
-           [1,6],[18,23],[5,10],[14,19],[11,16],[8,13]],
-  lasers:[{x:560,y:142,phase:0},{x:720,y:626,phase:0},
-          {x:560,y:386,phase:2.15},{x:720,y:386,phase:2.15}]};
-/* nós do grafo de corredores: grade 5x5 (cantos 0/4/20/24 são o
-   interior das celas e ficam fora do grafo geral) + saídas 25-28 */
+    {nome:'amarela',col:'#FFCA45',spawn:{x:463,y:150},gate:{x:463,y:96},
+     out:{x:463,y:216},open:{x:463,y:212},outId:35,inRect:{x:379,y:76,w:168,h:128}},
+    {nome:'azul',col:'#35C4FF',spawn:{x:817,y:150},gate:{x:817,y:96},
+     out:{x:817,y:216},open:{x:817,y:212},outId:36,inRect:{x:733,y:76,w:168,h:128}},
+    {nome:'vermelha',col:'#FF4757',spawn:{x:463,y:618},gate:{x:463,y:672},
+     out:{x:463,y:552},open:{x:463,y:556},outId:37,inRect:{x:379,y:564,w:168,h:128}},
+    {nome:'verde',col:'#2ED573',spawn:{x:817,y:618},gate:{x:817,y:672},
+     out:{x:817,y:552},open:{x:817,y:556},outId:38,inRect:{x:733,y:564,w:168,h:128}}],
+  cols:[368,463,560,640,720,817,912],rows:[150,216,384,552,618],
+  /* salas fechadas com ventoinha (centro + cela dona da cor) */
+  vents:[{x:465,y:300,ci:0},{x:815,y:300,ci:1},
+         {x:465,y:468,ci:2},{x:815,y:468,ci:3}],
+  lasers:[{x:376,y:252,phase:0},{x:904,y:252,phase:0},
+          {x:376,y:516,phase:2.15},{x:904,y:516,phase:2.15}]};
+/* nós do grafo: grade 7x5 de corredores + saídas (35-38) + respiros
+   do corredor central (39-44). Arestas só onde não há parede. */
 const PRISAO_NODES=[];
 PRISAO_GEO.rows.forEach((y,j)=>PRISAO_GEO.cols.forEach((x,i)=>
-  PRISAO_NODES.push({id:j*5+i,x,y})));
+  PRISAO_NODES.push({id:j*7+i,x,y})));
 PRISAO_GEO.celas.forEach(c=>PRISAO_NODES.push({id:c.outId,x:c.out.x,y:c.out.y}));
-const PRISAO_CORNERS=new Set([0,4,20,24]);
+[[39,560,270],[40,640,270],[41,720,270],
+ [42,560,498],[43,640,498],[44,720,498]]
+  .forEach(([id,x,y])=>PRISAO_NODES.push({id,x,y}));
+const PRISAO_CORNERS=new Set([0,1,5,6,28,29,33,34]);
 const PRISAO_ADJ=new Map(PRISAO_NODES.map(n=>[n.id,[]]));
 (function prisaoBuildGraph(){
-  const blocked=new Set(PRISAO_GEO.blocked.map(p=>p[0]+'-'+p[1]));
   const link=(a,b)=>{PRISAO_ADJ.get(a).push(b);PRISAO_ADJ.get(b).push(a);};
-  for(let j=0;j<5;j++)for(let i=0;i<5;i++){const id=j*5+i;
-    if(PRISAO_CORNERS.has(id))continue;
-    if(i<4&&!PRISAO_CORNERS.has(id+1)&&!blocked.has(id+'-'+(id+1)))link(id,id+1);
-    if(j<4&&!PRISAO_CORNERS.has(id+5)&&!blocked.has(id+'-'+(id+5)))link(id,id+5);}
-  /* saída de cada cela liga nos dois nós da fileira do portão */
-  link(25,5);link(25,6);link(26,8);link(26,9);
-  link(27,15);link(27,16);link(28,18);link(28,19);
+  const H={0:[[1,2],[4,5]],1:[[0,1],[1,2],[4,5],[5,6]],
+           2:[[0,1],[1,2],[4,5],[5,6]],3:[[0,1],[1,2],[4,5],[5,6]],
+           4:[[1,2],[4,5]]};
+  for(const j in H)for(const[i1,i2]of H[j])link(j*7+i1,j*7+i2);
+  const V={0:[1,2],1:[0,3],2:[0,1,2,3],3:[0,1,2,3],
+           4:[0,1,2,3],5:[0,3],6:[1,2]};
+  for(const i in V)for(const j of V[i])link(j*7+ +i,(j+1)*7+ +i);
+  [[35,8],[36,12],[37,22],[38,26],[39,40],[40,41],[42,43],[43,44],
+   [39,9],[39,16],[40,3],[40,17],[41,11],[41,18],
+   [42,16],[42,23],[43,17],[43,31],[44,18],[44,25]]
+    .forEach(([a,b])=>link(a,b));
 })();
-/* Paredes internas CONTÍNUAS como na referência: cada segmento
-   de 24 de espessura sobre uma aresta fechada, estendido até
-   encostar na parede vizinha/borda ou com folga larga — nenhuma
-   cunha estreita onde o boneco (r22) fique preso/penetrando.
-   (blocked acima continua definindo o grafo de navegação.) */
-const PRISAO_WALLS=[...PRISAO_GEO.celas.flatMap(c=>c.walls),
-  {x:420,y:193,w:280,h:24},   /* topo: (1,6)+(2,7) unidas */
-  {x:580,y:551,w:280,h:24},   /* baixo: (17,22)+(18,23) unidas */
-  {x:548,y:208,w:24,h:120},   /* (6,7) */
-  {x:708,y:440,w:24,h:120},   /* (17,18) */
-  {x:388,y:326,w:24,h:120},   /* (10,11) */
-  {x:868,y:326,w:24,h:120},   /* (13,14) */
-  {x:240,y:315,w:172,h:24},   /* (5,10): da borda até (10,11) */
-  {x:388,y:433,w:152,h:24},   /* (11,16): de (10,11) pra direita */
-  {x:740,y:315,w:152,h:24},   /* (8,13): até (13,14) */
-  {x:868,y:433,w:172,h:24}];  /* (14,19): de (13,14) até a borda */
+/* Paredes no desenho da referência: L nos cantos das saídas, cotos
+   laterais, salas fechadas das ventoinhas e corredor central. */
+const PRISAO_WALLS=[
+  {x:300,y:156,w:100,h:24},{x:376,y:76,w:24,h:104},
+  {x:880,y:156,w:100,h:24},{x:880,y:76,w:24,h:104},
+  {x:300,y:588,w:100,h:24},{x:376,y:588,w:24,h:104},
+  {x:880,y:588,w:100,h:24},{x:880,y:588,w:24,h:104},
+  {x:280,y:240,w:72,h:24},{x:280,y:504,w:72,h:24},
+  {x:928,y:240,w:72,h:24},{x:928,y:504,w:72,h:24},
+  {x:400,y:240,w:130,h:24},{x:400,y:240,w:24,h:120},
+  {x:376,y:336,w:154,h:24},{x:506,y:264,w:24,h:72},
+  {x:400,y:408,w:130,h:24},{x:400,y:408,w:24,h:120},
+  {x:376,y:504,w:154,h:24},{x:506,y:432,w:24,h:72},
+  {x:750,y:240,w:130,h:24},{x:856,y:240,w:24,h:120},
+  {x:750,y:336,w:154,h:24},{x:750,y:264,w:24,h:72},
+  {x:750,y:408,w:130,h:24},{x:856,y:408,w:24,h:120},
+  {x:750,y:504,w:154,h:24},{x:750,y:432,w:24,h:72},
+  {x:588,y:76,w:24,h:164},{x:588,y:300,w:24,h:168},{x:588,y:528,w:24,h:164},
+  {x:668,y:76,w:24,h:164},{x:668,y:300,w:24,h:168},{x:668,y:528,w:24,h:164}];
 function prisaoNode(id){return PRISAO_NODES.find(n=>n.id===id);}
 function prisaoBfs(from,to){ /* caminho de nós (inclusive pontas) ou null */
   if(from===to)return[from];
@@ -6583,7 +6587,7 @@ MODES.push(
       e.x=c.spawn.x;e.y=c.spawn.y;e.vx=e.vy=0;
       e.face=c.spawn.x<W/2?1:-1;e.invuln=1;});
     /* A chave única nasce no centro do labirinto: disputa justa */
-    const centro=prisaoNode(12);
+    const centro=prisaoNode(17);
     this.ms.key={x:centro.x,y:centro.y,state:'ground',
       phase:rand(0,6.28),lockT:0,lockFor:null};
     /* guardas robôs patrulhando pelos corredores (grafo), com cone
@@ -6591,8 +6595,8 @@ MODES.push(
     const mkGuard=(startId,targets,ang)=>{const s=prisaoNode(startId);
       return{x:s.x,y:s.y,ang,targets,ti:0,path:null,idx:0,pauseT:0,
         phase:rand(0,6.28)};};
-    this.ms.guards=[mkGuard(3,[10,12,1,7],Math.PI),
-                    mkGuard(21,[14,12,23,17],0)];
+    this.ms.guards=[mkGuard(7,[16,17,9,3],Math.PI),
+                    mkGuard(27,[18,17,25,31],0)];
     announce('🔑 FUGA DA PRISÃO!',
       'Uma chave só! Coloque 2 na sua porta pra escapar!','#FFCA45');},
   /* nova chave única longe da porta de quem depositou e longe
@@ -6603,7 +6607,7 @@ MODES.push(
       (!longeDeCela||prisaoBfsDist(longeDeCela.outId,n.id)>=5));
     const longe=pool.filter(n=>participants().every(e=>
       dist(e.x,e.y,n.x,n.y)>190));
-    const alvo=pick(longe.length?longe:pool.length?pool:[prisaoNode(12)]);
+    const alvo=pick(longe.length?longe:pool.length?pool:[prisaoNode(17)]);
     k.x=alvo.x;k.y=alvo.y;k.state='ground';k.lockT=0;k.lockFor=null;
     this.ms.carrier=null;
     floater(k.x,k.y-56,'🔑 CHAVE NO MAPA!','#FFCA45');
@@ -6687,12 +6691,12 @@ MODES.push(
       if(e.prisaoLaserCd>0)continue;
       for(const l of ms.lasers){
         if(prisaoLaserState(l,Host.elapsed)!=='ligado')continue;
-        if(Math.abs(e.x-l.x)<16&&Math.abs(e.y-l.y)<42){
+        if(Math.abs(e.y-l.y)<16&&Math.abs(e.x-l.x)<38){
           e.prisaoLaserCd=1.1;e.stun=Math.max(e.stun,.75);
           if(e.prisaoKey){this.dropKey(e,.7);
             floater(e.x,e.y-86,'🔑 A CHAVE CAIU!','#FFCA45');}
-          const lado=e.x>=l.x?1:-1;
-          e.vx=lado*440;e.vy*=.3;e.squash=.42;ms.stats.laser++;
+          const lado=e.y>=l.y?1:-1;
+          e.vy=lado*440;e.vx*=.3;e.squash=.42;ms.stats.laser++;
           burst(e.x,e.y,'#FF4757',18,320);Sound.beep(false);
           floater(e.x,e.y-58,'⚡ LASER!','#FF8FA3');
           if(!e.isHost)sendTo(e.id,{k:'vib',ms:110});
@@ -6821,8 +6825,8 @@ MODES.push(
     if(!guardaPerto)for(const l of ms.lasers){
       const st=prisaoLaserState(l,Host.elapsed);
       if(st==='desligado')continue;
-      const cruza=(b.x-l.x)*(wp.x-l.x)<0&&Math.abs(b.y-l.y)<58;
-      if(cruza&&Math.abs(b.x-l.x)<86&&Math.abs(b.x-l.x)>20){
+      const cruza=(b.y-l.y)*(wp.y-l.y)<0&&Math.abs(b.x-l.x)<58;
+      if(cruza&&Math.abs(b.y-l.y)<86&&Math.abs(b.y-l.y)>20){
         b.input={x:0,y:0};return;}}
     /* carregando: foge de rival colado que quer roubar */
     if(b.prisaoKey)for(const o of aliveList()){
@@ -6878,6 +6882,16 @@ MODES.push(
         actx.fillStyle='#FFCA45';actx.strokeStyle=ink;actx.lineWidth=3;
         actx.beginPath();actx.arc(k.x-16,k.y+bobY,12,0,7);actx.fill();actx.stroke();
         actx.fillRect(k.x-6,k.y-5+bobY,36,10);actx.strokeRect(k.x-6,k.y-5+bobY,36,10);}}}
+    /* ventoinhas das salas, na cor do dono da cela vizinha, girando */
+    for(const v of PRISAO_GEO.vents){
+      const cela=PRISAO_GEO.celas[v.ci];
+      const dono=participants().find(e=>e.prisaoCela===cela);
+      const corV=dono?(COLORS[dono.avatar.color]||cela.col):cela.col;
+      const spr=tintedAsset('cenas/prisao/objetos/ventoinha.png',corV);
+      actx.save();actx.translate(v.x,v.y);
+      actx.rotate(t*.7*(v.ci%2?-1:1));
+      if(spr)actx.drawImage(spr,-46,-46,92,92);
+      actx.restore();}
     /* paredes: sprite de metal repetido sobre a caixa de colisão */
     const paredeImg=assetImg('cenas/prisao/objetos/parede.png');
     for(const r of PRISAO_WALLS){
@@ -6937,15 +6951,15 @@ MODES.push(
         actx.beginPath();actx.arc(0,2,2.6,0,7);actx.fill();
         actx.fillRect(-1.2,2,2.4,4.5);actx.restore();}
 }
-    /* lasers verticais (efeito): emissores + feixe por estado */
+    /* lasers horizontais (efeito): emissores + feixe por estado */
     for(const l of ms.lasers){
       const st=prisaoLaserState(l,t);
       actx.fillStyle='#23283D';actx.strokeStyle=ink;actx.lineWidth=2.5;
-      for(const ey of[l.y-42,l.y+42]){
-        actx.beginPath();actx.roundRect(l.x-10,ey-8,20,16,4);
+      for(const ex of[l.x-38,l.x+38]){
+        actx.beginPath();actx.roundRect(ex-8,l.y-10,16,20,4);
         actx.fill();actx.stroke();
         actx.fillStyle=st==='desligado'?'#5A6478':'#FF2D46';
-        actx.beginPath();actx.arc(l.x,ey,4,0,7);actx.fill();
+        actx.beginPath();actx.arc(ex,l.y,4,0,7);actx.fill();
         actx.fillStyle='#23283D';}
       if(st==='desligado')continue;
       const aviso=st==='aviso';
@@ -6953,14 +6967,14 @@ MODES.push(
       actx.save();actx.lineCap='round';
       actx.strokeStyle=aviso?'rgba(255,45,70,.45)':'rgba(255,45,70,.34)';
       actx.lineWidth=aviso?7:15;
-      actx.beginPath();actx.moveTo(l.x,l.y-38);actx.lineTo(l.x,l.y+38);
+      actx.beginPath();actx.moveTo(l.x-34,l.y);actx.lineTo(l.x+34,l.y);
       actx.stroke();
       actx.strokeStyle=aviso?'rgba(255,120,140,.8)':'#FF2D46';
       actx.lineWidth=aviso?3:6;
-      actx.beginPath();actx.moveTo(l.x,l.y-38);actx.lineTo(l.x,l.y+38);
+      actx.beginPath();actx.moveTo(l.x-34,l.y);actx.lineTo(l.x+34,l.y);
       actx.stroke();
       if(!aviso){actx.strokeStyle='rgba(255,255,255,.92)';actx.lineWidth=2.2;
-        actx.beginPath();actx.moveTo(l.x,l.y-38);actx.lineTo(l.x,l.y+38);
+        actx.beginPath();actx.moveTo(l.x-34,l.y);actx.lineTo(l.x+34,l.y);
         actx.stroke();}
       actx.restore();}
     /* cones de lanterna dos guardas (efeito, sob os heróis) */
