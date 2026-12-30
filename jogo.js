@@ -2669,7 +2669,7 @@ function assetImg(path){let a=ASSET_IMG[path];
   if(!a){a=ASSET_IMG[path]={img:new Image(),ok:false};
     a.img.onload=()=>a.ok=true;
     a.img.onerror=()=>{a.ok=false;};
-    a.img.src=path+'?v=20261230e'; /* cache: imagem nova entra na hora */}
+    a.img.src=path+'?v=20261230f'; /* cache: imagem nova entra na hora */}
   return a.ok?a.img:null;}
 /* desenha objeto PNG transparente centrado; retorna false se não carregou */
 function drawAssetObj(path,cx,cy,w,h,rot){const img=assetImg(path);if(!img)return false;
@@ -6882,15 +6882,14 @@ MODES.push(
         actx.fillStyle='#FFCA45';actx.strokeStyle=ink;actx.lineWidth=3;
         actx.beginPath();actx.arc(k.x-16,k.y+bobY,12,0,7);actx.fill();actx.stroke();
         actx.fillRect(k.x-6,k.y-5+bobY,36,10);actx.strokeRect(k.x-6,k.y-5+bobY,36,10);}}}
-    /* ventoinhas das salas, na cor do dono da cela vizinha, girando */
+    /* grades circulares rentes ao chão das salas, na cor do dono */
     for(const v of PRISAO_GEO.vents){
       const cela=PRISAO_GEO.celas[v.ci];
       const dono=participants().find(e=>e.prisaoCela===cela);
       const corV=dono?(COLORS[dono.avatar.color]||cela.col):cela.col;
       const spr=tintedAsset('cenas/prisao/objetos/ventoinha.png',corV);
-      actx.save();actx.translate(v.x,v.y);
-      actx.rotate(t*.7*(v.ci%2?-1:1));
-      if(spr)actx.drawImage(spr,-46,-46,92,92);
+      actx.save();actx.translate(v.x,v.y);actx.globalAlpha=.88;
+      if(spr)actx.drawImage(spr,-36,-36,72,72);
       actx.restore();}
     /* paredes: sprite de metal repetido sobre a caixa de colisão */
     const paredeImg=assetImg('cenas/prisao/objetos/parede.png');
@@ -6904,11 +6903,11 @@ MODES.push(
         const srcW=Math.min(paredeImg.width,
           paredeImg.height*len/th),sx=(paredeImg.width-srcW)/2;
         if(r.w>=r.h)actx.drawImage(paredeImg,sx,0,srcW,paredeImg.height,
-          r.x,r.y,r.w,r.h);
+          r.x-2,r.y-3,r.w+4,r.h+6);
         else{actx.save();actx.translate(r.x+r.w/2,r.y+r.h/2);
           actx.rotate(Math.PI/2);
           actx.drawImage(paredeImg,sx,0,srcW,paredeImg.height,
-            -r.h/2,-r.w/2,r.h,r.w);
+            -r.h/2-2,-r.w/2-3,r.h+4,r.w+6);
           actx.restore();}}
       else{actx.fillStyle='#9AA7BD';actx.fillRect(r.x,r.y,r.w,r.h);
         actx.lineWidth=3;actx.strokeStyle='#3A4358';
@@ -6930,8 +6929,8 @@ MODES.push(
         if(!dono)actx.globalAlpha=.72; /* cela vazia: saída apagada */
         actx.translate(r.x+r.w/2,r.y+r.h/2);
         if(baixo)actx.rotate(Math.PI);
-        actx.drawImage(base,-r.w/2,-r.h/2,r.w,r.h);
-        actx.drawImage(camada,-r.w/2,-r.h/2,r.w,r.h);
+        actx.drawImage(base,-92,-70,184,140);
+        actx.drawImage(camada,-92,-70,184,140);
         actx.restore();}
       else{ /* reserva se as imagens da saída faltarem */
         const spr=tintedAsset('cenas/prisao/objetos/portao.png',corSaida);
@@ -6966,11 +6965,11 @@ MODES.push(
       if(aviso&&Math.floor(t*9)%2===0)continue;
       actx.save();actx.lineCap='round';
       actx.strokeStyle=aviso?'rgba(255,45,70,.45)':'rgba(255,45,70,.34)';
-      actx.lineWidth=aviso?7:15;
+      actx.lineWidth=aviso?8:18;
       actx.beginPath();actx.moveTo(l.x-34,l.y);actx.lineTo(l.x+34,l.y);
       actx.stroke();
-      actx.strokeStyle=aviso?'rgba(255,120,140,.8)':'#FF2D46';
-      actx.lineWidth=aviso?3:6;
+      actx.strokeStyle=aviso?'rgba(255,170,60,.85)':'#FF8A00';
+      actx.lineWidth=aviso?4:10;
       actx.beginPath();actx.moveTo(l.x-34,l.y);actx.lineTo(l.x+34,l.y);
       actx.stroke();
       if(!aviso){actx.strokeStyle='rgba(255,255,255,.92)';actx.lineWidth=2.2;
