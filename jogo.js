@@ -6584,6 +6584,7 @@ MODES.push(
       e.prisaoEscapes=0;e.prisaoKey=false;e.prisaoCaught=0;
       e.prisaoLaserCd=0;e.prisaoPath=null;e.prisaoGoal='';
       e.prisaoStuckT=0;e.prisaoSideT=0;e.prisaoSideX=0;e.prisaoSideY=0;
+      e.r=17; /* personagens menores no labirinto, como na referência */
       e.x=c.spawn.x;e.y=c.spawn.y;e.vx=e.vy=0;
       e.face=c.spawn.x<W/2?1:-1;e.invuln=1;});
     /* A chave única nasce no centro do labirinto: disputa justa */
@@ -7022,7 +7023,7 @@ MODES.push(
       if(e.prisaoKey){
         const bobY=Math.sin(t*5+e.phase)*3;
         if(!drawAssetObj('cenas/prisao/objetos/chave.png',
-            e.x,e.y-56+bobY,46,52,0)){
+            e.x,e.y-46+bobY,42,48,0)){
           actx.font='26px Fredoka';actx.textAlign='center';
           actx.fillText('🔑',e.x,e.y-44+bobY);}}
       if(e.stun>0){
