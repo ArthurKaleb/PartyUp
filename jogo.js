@@ -3978,12 +3978,8 @@ MODES.push(
         actx.strokeStyle='#100E24';actx.lineWidth=3;
         actx.strokeRect(x+2,y+2,cw-4,ch-4);}
       if(owner){
-        // símbolo+número do dono na casa (não só a cor)
-        actx.font='800 25px Nunito';actx.textAlign='center';
-        actx.fillStyle='rgba(16,14,36,.45)';
-        actx.fillText((owner.symbol||'★')+(owner.num||''),x+cw/2+1,y+ch/2+8);
-        actx.fillStyle='rgba(255,255,255,.75)';
-        actx.fillText((owner.symbol||'★')+(owner.num||''),x+cw/2,y+ch/2+7);
+        // sem números/marcações na casa: quem pintou lê pela cor
+        // (placar continua na barrinha fora do chão)
         const age=Host.elapsed-ms.cellT[j*ms.cols+i];
         if(age>10){actx.fillStyle='rgba(247,236,210,'+clamp((age-10)/6,0,.55)+')';
           actx.fillRect(x+2,y+2,cw-4,ch-4);}}
