@@ -2669,7 +2669,7 @@ function assetImg(path){let a=ASSET_IMG[path];
   if(!a){a=ASSET_IMG[path]={img:new Image(),ok:false};
     a.img.onload=()=>a.ok=true;
     a.img.onerror=()=>{a.ok=false;};
-    a.img.src=path+'?v=20261230f'; /* cache: imagem nova entra na hora */}
+    a.img.src=path+'?v=20261230g'; /* cache: imagem nova entra na hora */}
   return a.ok?a.img:null;}
 /* desenha objeto PNG transparente centrado; retorna false se não carregou */
 function drawAssetObj(path,cx,cy,w,h,rot){const img=assetImg(path);if(!img)return false;
@@ -6395,20 +6395,20 @@ const PRISAO_GEO={
      corredor central entre duas paredes e lasers horizontais. */
   bounds:{l:280,r:1000,t:76,b:692},
   celas:[
-    {nome:'amarela',col:'#FFCA45',spawn:{x:463,y:150},gate:{x:463,y:96},
-     out:{x:463,y:216},open:{x:463,y:212},outId:35,inRect:{x:379,y:76,w:168,h:128}},
-    {nome:'azul',col:'#35C4FF',spawn:{x:817,y:150},gate:{x:817,y:96},
-     out:{x:817,y:216},open:{x:817,y:212},outId:36,inRect:{x:733,y:76,w:168,h:128}},
-    {nome:'vermelha',col:'#FF4757',spawn:{x:463,y:618},gate:{x:463,y:672},
-     out:{x:463,y:552},open:{x:463,y:556},outId:37,inRect:{x:379,y:564,w:168,h:128}},
-    {nome:'verde',col:'#2ED573',spawn:{x:817,y:618},gate:{x:817,y:672},
-     out:{x:817,y:552},open:{x:817,y:556},outId:38,inRect:{x:733,y:564,w:168,h:128}}],
+    {nome:'amarela',col:'#FFCA45',spawn:{x:520,y:150},gate:{x:520,y:96},
+     out:{x:520,y:216},open:{x:520,y:212},outId:35,inRect:{x:436,y:76,w:168,h:128}},
+    {nome:'azul',col:'#35C4FF',spawn:{x:760,y:150},gate:{x:760,y:96},
+     out:{x:760,y:216},open:{x:760,y:212},outId:36,inRect:{x:676,y:76,w:168,h:128}},
+    {nome:'vermelha',col:'#FF4757',spawn:{x:520,y:618},gate:{x:520,y:672},
+     out:{x:520,y:552},open:{x:520,y:556},outId:37,inRect:{x:436,y:564,w:168,h:128}},
+    {nome:'verde',col:'#2ED573',spawn:{x:760,y:618},gate:{x:760,y:672},
+     out:{x:760,y:552},open:{x:760,y:556},outId:38,inRect:{x:676,y:564,w:168,h:128}}],
   cols:[368,463,560,640,720,817,912],rows:[150,216,384,552,618],
   /* salas fechadas com ventoinha (centro + cela dona da cor) */
-  vents:[{x:465,y:300,ci:0},{x:815,y:300,ci:1},
-         {x:465,y:468,ci:2},{x:815,y:468,ci:3}],
-  lasers:[{x:376,y:252,phase:0},{x:904,y:252,phase:0},
-          {x:376,y:516,phase:2.15},{x:904,y:516,phase:2.15}]};
+  vents:[{x:520,y:289,ci:0},{x:760,y:289,ci:1},
+         {x:520,y:478,ci:2},{x:760,y:478,ci:3}],
+  lasers:[{x:367,y:248,phase:0},{x:913,y:248,phase:0},
+          {x:367,y:500,phase:2.15},{x:913,y:500,phase:2.15}]};
 /* nós do grafo: grade 7x5 de corredores + saídas (35-38) + respiros
    do corredor central (39-44). Arestas só onde não há parede. */
 const PRISAO_NODES=[];
@@ -6423,36 +6423,34 @@ const PRISAO_ADJ=new Map(PRISAO_NODES.map(n=>[n.id,[]]));
 (function prisaoBuildGraph(){
   const link=(a,b)=>{PRISAO_ADJ.get(a).push(b);PRISAO_ADJ.get(b).push(a);};
   const H={0:[[1,2],[4,5]],1:[[0,1],[1,2],[4,5],[5,6]],
-           2:[[0,1],[1,2],[4,5],[5,6]],3:[[0,1],[1,2],[4,5],[5,6]],
+           2:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]],3:[[0,1],[1,2],[4,5],[5,6]],
            4:[[1,2],[4,5]]};
   for(const j in H)for(const[i1,i2]of H[j])link(j*7+i1,j*7+i2);
   const V={0:[1,2],1:[0,3],2:[0,1,2,3],3:[0,1,2,3],
            4:[0,1,2,3],5:[0,3],6:[1,2]};
   for(const i in V)for(const j of V[i])link(j*7+ +i,(j+1)*7+ +i);
-  [[35,8],[36,12],[37,22],[38,26],[39,40],[40,41],[42,43],[43,44],
-   [39,9],[39,16],[40,3],[40,17],[41,11],[41,18],
-   [42,16],[42,23],[43,17],[43,31],[44,18],[44,25]]
+  [[35,8],[36,12],[37,22],[38,26],[40,3],[40,17],[43,17],[43,31]]
     .forEach(([a,b])=>link(a,b));
 })();
 /* Paredes no desenho da referência: L nos cantos das saídas, cotos
    laterais, salas fechadas das ventoinhas e corredor central. */
 const PRISAO_WALLS=[
-  {x:300,y:156,w:100,h:24},{x:376,y:76,w:24,h:104},
-  {x:880,y:156,w:100,h:24},{x:880,y:76,w:24,h:104},
-  {x:300,y:588,w:100,h:24},{x:376,y:588,w:24,h:104},
-  {x:880,y:588,w:100,h:24},{x:880,y:588,w:24,h:104},
-  {x:280,y:240,w:72,h:24},{x:280,y:504,w:72,h:24},
-  {x:928,y:240,w:72,h:24},{x:928,y:504,w:72,h:24},
-  {x:400,y:240,w:130,h:24},{x:400,y:240,w:24,h:120},
-  {x:376,y:336,w:154,h:24},{x:506,y:264,w:24,h:72},
-  {x:400,y:408,w:130,h:24},{x:400,y:408,w:24,h:120},
-  {x:376,y:504,w:154,h:24},{x:506,y:432,w:24,h:72},
-  {x:750,y:240,w:130,h:24},{x:856,y:240,w:24,h:120},
-  {x:750,y:336,w:154,h:24},{x:750,y:264,w:24,h:72},
-  {x:750,y:408,w:130,h:24},{x:856,y:408,w:24,h:120},
-  {x:750,y:504,w:154,h:24},{x:750,y:432,w:24,h:72},
-  {x:588,y:76,w:24,h:164},{x:588,y:300,w:24,h:168},{x:588,y:528,w:24,h:164},
-  {x:668,y:76,w:24,h:164},{x:668,y:300,w:24,h:168},{x:668,y:528,w:24,h:164}];
+  {x:364,y:150,w:94,h:26},{x:434,y:92,w:24,h:84},
+  {x:822,y:150,w:94,h:26},{x:822,y:92,w:24,h:84},
+  {x:364,y:602,w:94,h:27},{x:434,y:602,w:24,h:90},
+  {x:822,y:602,w:94,h:27},{x:822,y:602,w:24,h:90},
+  {x:280,y:244,w:61,h:27},{x:280,y:487,w:61,h:26},
+  {x:939,y:244,w:61,h:27},{x:939,y:487,w:61,h:26},
+  {x:458,y:234,w:135,h:26},{x:458,y:234,w:23,h:111},
+  {x:434,y:318,w:159,h:27},{x:570,y:260,w:23,h:58},
+  {x:434,y:418,w:159,h:27},{x:458,y:418,w:23,h:116},
+  {x:458,y:508,w:135,h:26},{x:570,y:445,w:23,h:63},
+  {x:687,y:234,w:135,h:26},{x:799,y:234,w:23,h:111},
+  {x:687,y:318,w:159,h:27},{x:687,y:260,w:23,h:58},
+  {x:687,y:418,w:159,h:27},{x:799,y:418,w:23,h:116},
+  {x:687,y:508,w:135,h:26},{x:687,y:445,w:23,h:63},
+  {x:593,y:92,w:24,h:179},{x:593,y:413,w:24,h:279},
+  {x:663,y:92,w:24,h:179},{x:663,y:413,w:24,h:279}];
 function prisaoNode(id){return PRISAO_NODES.find(n=>n.id===id);}
 function prisaoBfs(from,to){ /* caminho de nós (inclusive pontas) ou null */
   if(from===to)return[from];
@@ -6888,8 +6886,8 @@ MODES.push(
       const dono=participants().find(e=>e.prisaoCela===cela);
       const corV=dono?(COLORS[dono.avatar.color]||cela.col):cela.col;
       const spr=tintedAsset('cenas/prisao/objetos/ventoinha.png',corV);
-      actx.save();actx.translate(v.x,v.y);actx.globalAlpha=.88;
-      if(spr)actx.drawImage(spr,-36,-36,72,72);
+      actx.save();actx.translate(v.x,v.y);actx.globalAlpha=.55;
+      if(spr)actx.drawImage(spr,-27,-27,54,54);
       actx.restore();}
     /* paredes: sprite de metal repetido sobre a caixa de colisão */
     const paredeImg=assetImg('cenas/prisao/objetos/parede.png');
