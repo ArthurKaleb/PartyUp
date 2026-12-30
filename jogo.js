@@ -1623,28 +1623,17 @@ function floater(x,y,txt,col){
   while(Host.floaters.length>max)Host.floaters.shift();
 }
 function announce(txt,sub,col){Host.banner={txt,sub:sub||'',col:col||'#FFCA45',t:0};}
-/* Chute carregável (Futebol): segurar carrega, soltar dispara.
-   Nos outros jogos o toque dispara na hora, como sempre. */
-function chargeMaxFor(e){return .65;}
-function dashPress(e){
-  const m=Host.mode;
-  if(Host.phase==='play'&&m&&e.alive&&!e.ghost&&e.dashCd<=0&&e.stun<=0&&
-     e.chargeStart==null&&
-     m.id==='futebol'){
-    e.chargeStart=Host.elapsed;return;}
-  tryDash(e);
-}
+/* Botão dispara na hora em todos os jogos. Futebol: clique = chute
+   padrão médio (30/12/2026, pedido do Arthur — sem segurar pra
+   carregar). Basquete mantém o arremesso segurável próprio
+   (bqCharge/onDashRelease), intocado. */
+function dashPress(e){tryDash(e);}
 function dashRelease(e){
-  /* modos com botão segurável avisam ao soltar (ex.: chute) */
+  /* modos com botão segurável avisam ao soltar (ex.: Basquete) */
   if(Host.phase==='play'&&Host.mode&&Host.mode.onDashRelease&&
      e.alive&&!e.ghost)Host.mode.onDashRelease(e);
-  if(e.chargeStart==null)return;
-  const carga=clamp((Host.elapsed-e.chargeStart)/chargeMaxFor(e),0,1);
-  e.chargeStart=null;
-  if(Host.phase==='play'&&Host.mode&&Host.mode.id==='futebol')tryDash(e,carga);
 }
 function tryDash(e,carga){
-  if(e.chargeStart!=null&&!carga)return; // já tá carregando: espera soltar
   if(e.dashCd>0||e.stun>0)return;
   if(Host.phase==='lobby'){tryDashLobby(e);return;}
   if(Host.phase!=='play')return;
@@ -1817,7 +1806,7 @@ function spawnCorners(rx,ry){const list=participants();
 function resetRound(){participants().forEach(e=>{e.alive=true;e.ghost=false;e.metric=0;e.detail='';
   e.stun=e.slowT=e.spinT=e.dashCd=e.dashT=0;e.ko=0;e.item=null;e.lives=3;e.cp=0;e.lap=0;
   e.progress=0;e.survived=0;e.passes=0;e.goals=0;e.finishedAt=0;e.bomb=false;e.lastHitBy=null;e.input={x:0,y:0};
-  e.r=HERO_R;e.emote=null;e.invuln=0;e.chargeStart=null;
+  e.r=HERO_R;e.emote=null;e.invuln=0;
   e.zombie=false;e.zJump=null;e.zAirT=0;e.zArmAng=null;
   e.dinoCleared=0;e.pushed=false;e.botPlan=null;e.dangerT=0;e.botErro=0;e.botErroT=0;
   e.carry=[];e.chickPts=0;e.chickGold=0;e.chickDrops=0;e.stealLock=false;
@@ -5974,12 +5963,12 @@ MODES.push(
       actx.fillStyle='#FFCA45';actx.fillText(txt,e.x+27,e.y-27);}}
 },
 { id:'futebol',name:'FUTEBOL',time:65,
-  controls:'Joystick anda • SEGURE e solte pra chutar!',
+  controls:'Joystick anda • clique pra CHUTAR!',
   objective:'Faça mais gols que o outro time!',
-  desc:'2 contra 2 (ou 1 contra 1)! Encoste pra conduzir, segure o botão pra carregar o chute e solte na direção do gol. Ombrada rouba a bola. Empatou? GOL DE OURO!',
+  desc:'2 contra 2 (ou 1 contra 1)! A bola é um pouquinho magnética: ela acompanha quem conduz, então dá pra guiar em curva. Clique no botão pra chutar na hora, força padrão média, na direção que você aponta. Sem bola, o clique vira ombrada pra roubar. Empatou? GOL DE OURO!',
   init(){const list=participants();
     this.ms={phase:1,score:[0,0],ball:{x:W/2,y:H/2+6,vx:0,vy:0,r:17,spin:0},
-      freeze:0,golden:false,over:false,lastTouch:null};
+      freeze:0,golden:false,over:false,lastTouch:null,magnetCd:0};
     list.forEach((e,i)=>{e.team=i%2;e.goals=0;e.touches=0;e.speedMul=1;});
     /* 3 jogadores: quem fica sozinho corre um pouco mais (equilíbrio) */
     if(list.length===3){const solo=list.find(e=>
@@ -5996,17 +5985,19 @@ MODES.push(
       e.y=H/2+6+(team.length>1?(i===0?-118:118):0);
       e.vx=e.vy=0;e.face=ti===0?1:-1;}));},
   goalFor(team){return team===0?W-96:96;},
-  onDash(e,carga){const ms=this.ms,b=ms.ball;
+  onDash(e){const ms=this.ms,b=ms.ball;
     e.dashCd=CONFIG.dashCd.chute;
     let dx=e.input.x,dy=e.input.y;const d=Math.hypot(dx,dy);
     if(d<.15){dx=e.face;dy=0;}else{dx/=d;dy/=d;}
     if(dist(e.x,e.y,b.x,b.y)<e.r+b.r+34&&ms.freeze<=0){
-      const power=650+Math.max(carga||0,e.isBot?.78:0)*680;
+      /* clique = chute padrão médio imediato: 990px/s fixo
+         (meio da faixa antiga 650..1330), pra todo mundo, bot incluso */
+      const power=990;
       b.vx=dx*power+e.vx*.25;b.vy=dy*power+e.vy*.25;
       b.spin=rand(-6,6);e.squash=-.22;ms.lastTouch=e;
-      Sound.kick(carga||0);
+      ms.magnetCd=.35; /* ímã desligado logo após o chute */
+      Sound.kick(.5);
       burst(b.x,b.y,'#FFFFFF',14,300);
-      if((carga||0)>.72)floater(e.x,e.y-62,'BOMBA! 💥⚽','#FFCA45');
       return true;}
     /* sem bola: ombrada pra roubar */
     e.dashT=.2;e.vx+=dx*500;e.vy+=dy*500;e.squash=-.18;Sound.dash();
@@ -6039,6 +6030,36 @@ MODES.push(
       ms.golden=true;Host.t=18;
       announce('⭐ GOL DE OURO!','Quem fizer, vence!','#FFCA45');Sound.horn();}
     if(ms.freeze>0){participants().forEach(e=>e.metric=this.metric(e));return;}
+    /* bola um pouco magnética (30/12/2026, pedido do Arthur):
+       ajuda a guiar em curva sem grudar nem virar posse eterna.
+       Raio 100px do centro do jogador MAIS PRÓXIMO (sem preferência
+       de dono: rival que chega mais perto também atrai e rouba);
+       só com a bola devagar (<560px/s, chute não é desviado) e
+       0,35s após chutar o ímã fica desligado. Efeito: velocidade
+       da bola mistura pra velocidade do jogador + 90px/s na
+       direção apontada (taxa 2,6/s) e mola pra âncora a 47px na
+       frente dele (k=6, teto 520px/s²). Bot recebe só 35% da
+       força: ele já mira sozinho, ímã cheio virava posse eterna
+       (simulação deu 0x20 antes desse freio). */
+    ms.magnetCd=Math.max(0,(ms.magnetCd||0)-dt);
+    if(ms.magnetCd<=0&&Math.hypot(b.vx,b.vy)<560){
+      let dono=null,bd=100;
+      for(const e of aliveList()){const d=dist(e.x,e.y,b.x,b.y);
+        if(d<bd){bd=d;dono=e;}}
+      if(dono){
+        let dx=dono.input.x,dy=dono.input.y;const id=Math.hypot(dx,dy);
+        if(id<.15){dx=b.x-dono.x;dy=b.y-dono.y;
+          const bd2=Math.hypot(dx,dy)||1;dx/=bd2;dy/=bd2;}
+        else{dx/=id;dy/=id;}
+        const forca=dono.isBot?.35:1;
+        const mistura=Math.min(1,dt*2.6*forca);
+        b.vx=lerp(b.vx,dono.vx+dx*90,mistura);
+        b.vy=lerp(b.vy,dono.vy+dy*90,mistura);
+        const ax=dono.x+dx*(dono.r+b.r+8),ay=dono.y+dy*(dono.r+b.r+8);
+        let mx=(ax-b.x)*6*forca,my=(ay-b.y)*6*forca;
+        const ma=Math.hypot(mx,my);
+        if(ma>520*forca){mx*=520*forca/ma;my*=520*forca/ma;}
+        b.vx+=mx*dt;b.vy+=my*dt;}}
     /* bola */
     b.x+=b.vx*dt;b.y+=b.vy*dt;
     const damp=Math.exp(-1.15*dt);b.vx*=damp;b.vy*=damp;
@@ -6066,7 +6087,8 @@ MODES.push(
       const d=dist(e.x,e.y,b.x,b.y);
       if(d<e.r+b.r&&d>0){const nx=(b.x-e.x)/d,ny=(b.y-e.y)/d;
         b.x=e.x+nx*(e.r+b.r);b.y=e.y+ny*(e.r+b.r);
-        const push=e.dashT>0?430:255;
+        const push=e.dashT>0?300:140; /* condução suave: empurrão menor
+           + ímã = bola acompanha em vez de fugir pra parede */
         b.vx=lerp(b.vx,e.vx+nx*push,.72);
         b.vy=lerp(b.vy,e.vy+ny*push,.72);
         if(ms.lastTouch!==e){e.touches=(e.touches||0)+1;ms.lastTouch=e;
@@ -9779,13 +9801,6 @@ function drawEntity(e){
     ctx.beginPath();ctx.arc(e.x-vr*.38,e.y-bob-vr*.45,vr*.3,Math.PI*.9,Math.PI*1.5);
     ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=5;ctx.stroke();
     ctx.restore();ctx.globalAlpha=1;}
-  // indicador de carga (chute carregável do Futebol)
-  if(e.chargeStart!=null&&!e.ghost){
-    const cf=clamp((Host.elapsed-e.chargeStart)/chargeMaxFor(e),0,1);
-    ctx.beginPath();ctx.arc(e.x,e.y,vr+13,-Math.PI/2,-Math.PI/2+6.283*cf);
-    ctx.strokeStyle=cf>=1?'#FFCA45':'#42DDB0';ctx.lineWidth=7;ctx.stroke();
-    ctx.beginPath();ctx.arc(e.x,e.y,vr+13,0,7);
-    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=3;ctx.stroke();}
   // etiqueta: nome grande no começo; depois número+símbolo na cor do jogador
   const big=labelBig();
   const col=COLORS[e.avatar.color]||'#FF4F85';
