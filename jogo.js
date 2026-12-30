@@ -1449,7 +1449,7 @@ function dashInfo(e){
     if(m.id==='zumbi')return{label:'💪 OMBRADA!',cd:CONFIG.zumbi.dashHumanoCd};
     if(m.id==='basquete')return{label:'🏀 ARREMESSAR!',cd:CONFIG.dashCd.ombrada};
     if(m.id==='obstaculos')return{label:'🔃 INVERTER!',cd:.28};
-    if(m.id==='pizza')return{label:e.item?'🍕 SOLTAR!':'💪 OMBRADA!',cd:CONFIG.dashCd.ombrada};
+    if(m.id==='pizza')return{label:'🍕 SOLTAR!',cd:.35};
   }
   return{label:'💪 OMBRADA!',cd:CONFIG.dashCd.ombrada};
 }
@@ -6560,9 +6560,9 @@ SCENES.prisao=function(x){const rnd=sr(606);
 
 MODES.push(
 { id:'prisao',name:'FUGA DA PRISÃO',time:90,noExtras:true,
-  controls:'Joystick anda • botão = ombrada • pegue A chave e leve pra SUA porta!',
+  controls:'Joystick anda • pegue A chave e leve pra SUA porta!',
   objective:'Uma chave só pra todos! Coloque 2 chaves na sua porta pra escapar!',
-  desc:'Só existe UMA chave dourada no labirinto — e todo mundo quer ela! Pegue a chave, leve até a SUA porta no canto e coloque nela: precisa de DUAS chaves na sua porta pra escapar. Depositou uma? Outra chave surge no mapa e a disputa recomeça! Ombrada no portador derruba a chave pra roubar, guarda robô que encosta manda pra cela e derruba, e laser ligado atordoa, empurra E derruba a chave. Primeiro a fechar 2/2 vence!',
+  desc:'Só existe UMA chave dourada no labirinto — e todo mundo quer ela! Pegue a chave, leve até a SUA porta no canto e coloque nela: precisa de DUAS chaves na sua porta pra escapar. Depositou uma? Outra chave surge no mapa e a disputa recomeça! Guarda robô que encosta manda pra cela e derruba a chave, e laser ligado atordoa, empurra E derruba a chave. Primeiro a fechar 2/2 vence!',
   init(){const list=participants();
     this.ms={phase:1,key:null,carrier:null,guards:[],lasers:PRISAO_GEO.lasers,
       stats:{fugas:0,pegos:0,laser:0,roubos:0}};
@@ -6640,6 +6640,7 @@ MODES.push(
         '🔑 1/2 NA PORTA!',c.col);
       this.spawnKey(c);}},
   /* ombrada no portador derruba a chave: roubo liberado */
+  onDash(){return true;}, /* sem ombrada na prisão */
   onHit(victim,attacker){if(!victim.prisaoKey)return;
     this.dropKey(victim,.65);this.ms.stats.roubos++;
     victim.stun=Math.max(victim.stun,.45);victim.squash=.42;
@@ -7503,9 +7504,9 @@ SCENES.pizza=function(x){const G=PIZZA_GEO,rnd=sr(1010);
 
 MODES.push(
 { id:'pizza',name:'HORA DA PIZZA',time:75,noExtras:true,
-  controls:'Joystick anda • encoste pra pegar/entregar • botão solta o item (mãos vazias = ombrada!)',
+  controls:'Joystick anda • encoste pra pegar/entregar • botão solta o item',
   objective:'Monte, asse e entregue mais pizzas que todo mundo!',
-  desc:'O chef pede 2 ingredientes no balão da SUA bancada colorida. Pegue nas mesas do centro (um por vez, encostando) e entregue na bancada — ingrediente errado é recusado, botão solta pra trocar!\\nCompletou o pedido, a pizza crua aparece na bancada: leve a um FORNO livre, espere assar e entregue a pizza pronta pro chef = 1 ponto. Ombrada derruba o item do rival… e pizza pronta no chão pode ser roubada!',
+  desc:'O chef pede 2 ingredientes no balão da SUA bancada colorida. Pegue nas mesas do centro (um por vez, encostando) e entregue na bancada — ingrediente errado é recusado, botão solta pra trocar!\\nCompletou o pedido, a pizza crua aparece na bancada: leve a um FORNO livre, espere assar e entregue a pizza pronta pro chef = 1 ponto. Pizza pronta no chão pode ser roubada!',
   newOrder(){const pool=Object.keys(PIZZA_ING);
     const a=pick(pool);let b=pick(pool);
     while(b===a)b=pick(pool);return[a,b];},
@@ -7573,9 +7574,8 @@ MODES.push(
     if(pz&&pz.carry){
       if(e.isBot)return true;
       this.dropCarry(e,false);e.dashCd=.35;e.squash=.16;
-      floater(e.x,e.y-58,'SOLTOU!','#FFFFFF');Sound.pop();
-      return true;}
-    return false;},
+      floater(e.x,e.y-58,'SOLTOU!','#FFFFFF');Sound.pop();}
+    return true; /* sem ombrada na pizza: botão só solta item */},
   onHit(victim,attacker){const pz=victim.pz;
     if(!pz||pz.hitCd>0)return;
     pz.hitCd=1.4;
