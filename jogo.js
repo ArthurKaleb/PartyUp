@@ -6596,8 +6596,8 @@ MODES.push(
     const mkGuard=(startId,targets,ang)=>{const s=prisaoNode(startId);
       return{x:s.x,y:s.y,ang,targets,ti:0,path:null,idx:0,pauseT:0,
         phase:rand(0,6.28)};};
-    this.ms.guards=[mkGuard(7,[16,17,9,3],Math.PI),
-                    mkGuard(27,[18,17,25,31],0)];
+    this.ms.guards=[mkGuard(0,[6,20,34,28,14,0],0),
+                    mkGuard(34,[28,14,0,6,20,34],Math.PI)]; /* patrulha a prisão inteira, sentidos opostos */
     announce('🔑 FUGA DA PRISÃO!',
       'Uma chave só! Coloque 2 na sua porta pra escapar!','#FFCA45');},
   /* nova chave única longe da porta de quem depositou e longe
@@ -6658,7 +6658,7 @@ MODES.push(
     e.x=c.spawn.x;e.y=c.spawn.y;e.vx=e.vy=0;
     e.stun=Math.max(e.stun,.55);e.squash=.45;e.invuln=1.6;
     e.prisaoPath=null;e.prisaoGoal='';
-    if(g)g.pauseT=.7;},
+    if(g)g.pauseT=0; /* sem camperar depois de pegar */},
   update(dt){const ms=this.ms;
     const ph=phaseCheck(ms,'Os guardas ficaram mais rápidos!');
     /* bots: o despachante geral não conhece este modo, então o
@@ -6671,7 +6671,7 @@ MODES.push(
       e.prisaoLaserCd=Math.max(0,(e.prisaoLaserCd||0)-dt);}
     if(ms.key.lockT>0)ms.key.lockT-=dt;
     /* guardas patrulham pelo grafo de corredores */
-    const gVel=162+(ph-1)*14;
+    const gVel=118+(ph-1)*8; /* guardas mais lentos */
     for(const g of ms.guards){
       if(g.pauseT>0){g.pauseT-=dt;continue;}
       if(!g.path||g.idx>=g.path.length){
@@ -6722,7 +6722,7 @@ MODES.push(
       const c=e.prisaoCela,r=c&&c.inRect;
       if(r&&e.x>r.x&&e.x<r.x+r.w&&e.y>r.y&&e.y<r.y+r.h)continue;
       for(const g of ms.guards)
-        if(dist(e.x,e.y,g.x,g.y)<44){this.caught(e,g);break;}}
+        if(dist(e.x,e.y,g.x,g.y)<38){this.caught(e,g);break;}}
     participants().forEach(e=>e.metric=this.metric(e));},
   endCheck(){return participants().some(e=>(e.prisaoEscapes||0)>=2);},
   /* tempo esgotado: mais chaves na porta vence; desempate por
@@ -7006,9 +7006,9 @@ MODES.push(
     /* guardas robôs por cima, virados pra direção da patrulha */
     for(const g of ms.guards){
       actx.fillStyle='rgba(4,8,24,.4)';
-      actx.beginPath();actx.ellipse(g.x,g.y+22,30,11,0,0,7);actx.fill();
+      actx.beginPath();actx.ellipse(g.x,g.y+17,23,8,0,0,7);actx.fill();
       if(!drawAssetObj('cenas/prisao/objetos/guarda.png',
-          g.x,g.y,80,66,g.ang)){
+          g.x,g.y,60,50,g.ang)){
         actx.save();actx.translate(g.x,g.y);actx.rotate(g.ang);
         actx.fillStyle='#2E7CD6';actx.strokeStyle=ink;actx.lineWidth=3.5;
         actx.beginPath();actx.arc(0,0,25,0,7);actx.fill();actx.stroke();
