@@ -1568,3 +1568,11 @@ label.lab{color:var(--soft)}
    bordas + cor do boneco perto da borda (jogo.js updateGlow) */
 #arena-glow{position:absolute;pointer-events:none;display:none;z-index:0}
 #scr-host.playing #arena-glow{display:block}
+
+/* pacote bugs analise 30/12/2026 (proposta) */
+.winner-title{max-width:92vw;text-wrap:balance;overflow-wrap:normal}
+.winner-stage .winner-av{display:flex;justify-content:center;gap:8px}
+.winner-stage .winner-av.empate canvas{width:min(30vh,235px);height:min(30vh,235px)}
+.stand-col{justify-content:flex-start;padding-top:104px;gap:12px}
+.stand-plus{top:24px}
+.stand-col canvas{width:min(22vh,175px);height:min(22vh,175px)}

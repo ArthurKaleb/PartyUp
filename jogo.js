@@ -193,8 +193,8 @@ function epxStep(d,w,h){
     put(x*2,  y*2+1,eq(b,e)&&!eq(b,a)&&!eq(e,r)?b:c);
     put(x*2+1,y*2+1,eq(r,e)&&!eq(r,a)&&!eq(e,b)?r:c);}
   return out;}
-function sharpenPass(d,w,h){
-  const src=new Uint8ClampedArray(d),k=.42;
+function sharpenPass(d,w,h,soft){
+  const src=new Uint8ClampedArray(d),k=soft?.16:.42;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const i=(y*w+x)*4;
     const up=(Math.max(0,y-1)*w+x)*4,dn=(Math.min(h-1,y+1)*w+x)*4;
@@ -202,7 +202,7 @@ function sharpenPass(d,w,h){
     for(let ch=0;ch<4;ch++)
       d[i+ch]=src[i+ch]*(1+4*k)-k*(src[up+ch]+src[dn+ch]+src[lf+ch]+src[rt+ch]);
     // alfa endurecido: contorno firme, sem vazar borrado
-    d[i+3]=clamp((d[i+3]-90)*255/75,0,255);
+    d[i+3]=soft?clamp((d[i+3]-36)*255/184,0,255):clamp((d[i+3]-90)*255/75,0,255);
     if(d[i+3]>8){ // contraste/saturação firmes só onde há desenho
       const avg=(d[i]+d[i+1]+d[i+2])/3;
       for(let ch=0;ch<3;ch++){
@@ -210,10 +210,25 @@ function sharpenPass(d,w,h){
         d[i+ch]=clamp((v-128)*1.06+128,0,255);}}}}
 function smoothImg(img,src,w,h){
   const target=Math.max(w,h);
-  const bucket=target<=72?96:target<=150?192:target<=300?384:512;
+  const bucket=target<=72?96:target<=150?192:target<=300?512:768;
   const key=src+'@'+bucket;
   if(smoothCache[key])return smoothCache[key];
   let cw=img.naturalWidth,ch=img.naturalHeight;
+  /* tela grande (vencedor/campeonato): EPX endurecia a borda e o rosto
+     virava escadinha pixelada. Acima de 64px, amplia em degraus com
+     suavizacao alta + nitidez leve: desenho refinado, sem serrilha. */
+  if(target>64){
+    let cur=document.createElement('canvas');cur.width=cw;cur.height=ch;
+    cur.getContext('2d').drawImage(img,0,0);
+    while(Math.max(cw,ch)<bucket){
+      const nw=cw*2,nh=ch*2,nc=document.createElement('canvas');
+      nc.width=nw;nc.height=nh;const nx=nc.getContext('2d');
+      nx.imageSmoothingEnabled=true;nx.imageSmoothingQuality='high';
+      nx.drawImage(cur,0,0,nw,nh);cur=nc;cw=nw;ch=nh;}
+    const x1=cur.getContext('2d',{willReadFrequently:true});
+    const im=x1.getImageData(0,0,cw,ch);
+    sharpenPass(im.data,cw,ch,true);x1.putImageData(im,0,0);
+    smoothCache[key]=cur;return cur;}
   const c0=document.createElement('canvas');c0.width=cw;c0.height=ch;
   const x0=c0.getContext('2d',{willReadFrequently:true});
   x0.drawImage(img,0,0);
@@ -305,7 +320,7 @@ function drawHeroVector(ctx,av,x,y,size,o){
   shapePath(ctx,av.shape,r);ctx.stroke();ctx.restore();
   const fsr=faceSrc(av),fi=loadImg(fsr);
   if(fi&&fi.complete&&fi.naturalWidth){const sf=SHAPE_FACE[av.shape]||[1,0];
-    const fs=size*.86*sf[0]*faceSize(av);
+    const fs=size*.78*sf[0]*faceSize(av);
     drawSmooth(ctx,fi,fsr,-fs/2+sf[1]*r,-fs/2+size*.04-faceAlt(av)*size,fs,fs);}
   const hs=hatSrc(av),hi=hs&&loadImg(hs);
   if(hi&&hi.complete&&hi.naturalWidth){const hw=size*1.24*hatSize(av),hh=hw*(hi.naturalHeight/hi.naturalWidth||1);
@@ -344,7 +359,7 @@ function gelIcon(src){
   return c;}
 const HERO_CANVAS_CACHE={};
 function heroCanvas(av,size){
-  const key=[av.shape,av.color,av.face,faceSize(av),faceAlt(av),size].join('|');
+  const key=[av.shape,av.color,av.face,av.faceSrc||'',av.hat,av.hatSrc||'',hatSize(av),hatAlt(av),faceSize(av),faceAlt(av),size].join('|');
   const c=document.createElement('canvas');c.width=c.height=size*4;
   if(HERO_CANVAS_CACHE[key]){c.getContext('2d').drawImage(HERO_CANVAS_CACHE[key],0,0);return c;}
   const x=c.getContext('2d');x.scale(2,2);
@@ -1249,7 +1264,7 @@ function assignIdentities(){
   participants().forEach((e,i)=>{
     e.num=i+1;e.symbol=PLAYER_SYMBOLS[i%PLAYER_SYMBOLS.length];
     let c=e.avatar&&e.avatar.color;
-    if(!COLORS[c]||used.has(c)){
+    if(!COLORS[c]||used.has(c)||(used.size&&Math.min(...[...used].map(u=>colorDist(c,u)))<95)){
       /* paleta grande: a cor substituta é a mais DISTANTE das já usadas,
          pra ninguém ficar parecido com outro jogador na partida */
       const livres=COLOR_IDS.filter(id=>!used.has(id));
@@ -8878,9 +8893,9 @@ else if(id==='tanque'){
     const padCols=['#FFCA45','#35C4FF','#FF4757','#2ED573'];
     [[44,20],[238,20],[44,118],[238,118]].forEach((p,i)=>{
       rect(p[0],p[1],38,34,padCols[i],3);});
-    const wall=(x,y,w,h)=>{rect(x,y,w,h,'#9AA7BD',2.5);
+    const wall=(wx,wy,w,h)=>{rect(wx,wy,w,h,'#9AA7BD',2.5);
       x.fillStyle='#5A6478';
-      for(let px=x+7;px<x+w-3;px+=13){x.beginPath();x.arc(px,y+h/2,1.8,0,7);x.fill();}};
+      for(let px=wx+7;px<wx+w-3;px+=13){x.beginPath();x.arc(px,wy+h/2,1.8,0,7);x.fill();}};
     wall(92,20,9,52);wall(219,20,9,52);wall(92,108,9,58);wall(219,108,9,58);
     wall(44,64,38,9);wall(238,64,38,9);wall(44,104,38,9);wall(238,104,38,9);
     wall(128,52,52,9);wall(140,116,52,9);wall(104,86,9,34);wall(207,58,9,34);
@@ -9430,6 +9445,9 @@ function startRound(){
   Sound.whistle();sendSnap();
   socket.emit('host:event',{k:'banner',t:mode.name.toUpperCase(),s:mode.objective});
 }
+function fitWinnerTitle(el){
+  const n=el.textContent.length;
+  el.style.fontSize=(n<=16?84:n<=24?66:n<=32?54:n<=42?44:36)+'px';}
 function endRound(){
   removeZombieBot();
   const mode=Host.mode;Host.phase='results';updateTouchOverlay();
@@ -9450,9 +9468,10 @@ function endRound(){
   $('#res-title').textContent=!win?'NINGUÉM VENCEU!':
     empatados.length>1?('EMPATE! '+empatados.map(e=>e.name).join(' e ')+
       ' VENCERAM!'):(win.name+' VENCEU!');
+  fitWinnerTitle($('#res-title'));
   $('#res-sub').textContent='Jogo '+(Host.qi+1)+' de '+Host.queue.length;
   $('#res-next').textContent=last?'VER O CAMPEÃO ★':'PRÓXIMO JOGO ▶';
-  const resAv=$('#res-av');resAv.innerHTML='';
+  const resAv=$('#res-av');resAv.innerHTML='';resAv.classList.toggle('empate',empatados.length>1);
   empatados.forEach(e=>resAv.appendChild(heroCanvas(e.avatar,96)));
   $('#ov-results').classList.add('on');
   if(list[0]&&!list[0].e.isHost)sendTo(list[0].e.id,{k:'vib',ms:[90,50,90,50,220]});
@@ -9481,7 +9500,7 @@ function showStandings(){
     const div=document.createElement('div');div.className='stand-col';
     div.style.background='radial-gradient(circle at 50% 40%,'+col+' 0%,'+col+'99 42%,#05060f 105%)';
     div.innerHTML='<div class="stand-plus">+'+e.roundPts+'</div>'+
-      '<div class="stand-name">'+e.name+'</div>';
+      '<div class="stand-name">'+esc(e.name)+'</div>';
     div.appendChild(heroCanvas(e.avatar,96));
     const sc=document.createElement('div');sc.className='stand-score';
     sc.style.borderColor=col;sc.textContent=e.prevTotal||0;
@@ -9545,9 +9564,10 @@ function showFinal(){
   $('#final-title').textContent=!champ?'FIM DA FESTA!':
     champs.length>1?('EMPATE! '+champs.map(e=>e.name).join(' e ')+
       ' VENCERAM A FESTA!'):(champ.name+' VENCEU A FESTA!');
+  fitWinnerTitle($('#final-title'));
   $('#final-sub').textContent='Festa com '+Host.queue.length+
     (Host.queue.length===1?' jogo':' jogos');
-  const finAv=$('#final-av');finAv.innerHTML='';
+  const finAv=$('#final-av');finAv.innerHTML='';finAv.classList.toggle('empate',champs.length>1);
   champs.forEach(e=>finAv.appendChild(heroCanvas(e.avatar,96)));
   $('#ov-results').classList.remove('on');
   $('#ov-final').classList.add('on');
@@ -9760,15 +9780,17 @@ function layoutLabels(list){
   // afasta etiquetas que se sobreporiam (desloca pra cima em cascata)
   const placed=[];
   for(const e of list){
-    const w=labelBig()?Math.max(84,e.name.length*14+40):76,h=labelBig()?34:28;
-    let x=clamp(e.x,w/2+4,W-w/2-4),
-      y=e.y-e.r*HERO_VR*(Host.phase==='lobby'?1.6:1)-(labelBig()?46:34);
+    const w=labelBig()?Math.max(96,(e.name.length+3)*15+34):76,h=labelBig()?34:28;
+    const vr=e.r*HERO_VR*(Host.phase==='lobby'?1.6:1);
+    let x=clamp(e.x,w/2+6,W-w/2-6),
+      y=e.y-vr-(labelBig()?46:34);
+    if(y<64)y=e.y+vr+12; // perto do topo: etiqueta embaixo, sem cortar
     for(let guard=0;guard<8;guard++){
       const hit=placed.find(p=>Math.abs(p.x-x)<(p.w+w)/2&&Math.abs(p.y-y)<(p.h+h)/2+2);
       if(!hit)break;
       y=hit.y-(hit.h+h)/2-4;
     }
-    y=Math.max(70,y);
+    y=clamp(y,8,H-h-8);
     e._lx=x;e._ly=y;placed.push({x,y,w,h});
   }
 }
