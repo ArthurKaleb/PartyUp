@@ -1555,6 +1555,7 @@ function dashInfo(e){
     if(m.id==='basquete')return{label:'🏀 ARREMESSAR!',cd:CONFIG.dashCd.ombrada};
     if(m.id==='obstaculos')return{label:'🔃 INVERTER!',cd:.28};
     if(m.id==='pizza')return{label:'🍕',cd:.35};
+    if(m.id==='prisao')return{label:'💪 DASH!',cd:1.6};
   }
   return{label:'💪 OMBRADA!',cd:CONFIG.dashCd.ombrada};
 }
@@ -6656,6 +6657,7 @@ function prisaoSegClear(x1,y1,x2,y2,pad){
 function prisaoNearestNode(x,y){
   let best=null,bd=1e18,bestClear=null,bcd=1e18;
   for(const n of PRISAO_NODES){if(PRISAO_CORNERS.has(n.id))continue;
+    if(!(PRISAO_ADJ.get(n.id)||[]).length)continue; /* respiros isolados travavam a rota */
     const d=dist(x,y,n.x,n.y);
     if(d<bd){bd=d;best=n;}
     if(d<bcd&&prisaoSegClear(x,y,n.x,n.y,20)){bcd=d;bestClear=n;}}
@@ -6738,9 +6740,9 @@ SCENES.prisao=function(x){const rnd=sr(606);
 
 MODES.push(
 { id:'prisao',name:'FUGA DA PRISÃO',time:90,noExtras:true,
-  controls:'Joystick anda • pegue A chave e leve pra SUA porta!',
+  controls:'Joystick anda • botão = DASH pra derrubar a chave de quem carrega!',
   objective:'Uma chave só pra todos! Coloque 2 chaves na sua porta pra escapar!',
-  desc:'Só existe UMA chave dourada no labirinto — e todo mundo quer ela! Pegue a chave, leve até a SUA porta no canto e coloque nela: precisa de DUAS chaves na sua porta pra escapar. Depositou uma? Outra chave surge no mapa e a disputa recomeça! Guarda robô que encosta manda pra cela e derruba a chave, e laser ligado atordoa, empurra E derruba a chave. Primeiro a fechar 2/2 vence!',
+  desc:'Só existe UMA chave dourada no labirinto — e todo mundo quer ela! Pegue a chave, leve até a SUA porta no canto e coloque nela: precisa de DUAS chaves na sua porta pra escapar. Depositou uma? Outra chave surge no mapa e a disputa recomeça! Quem carrega não é intocável: DASH nele derruba a chave no chão pra disputar! Guarda robô patrulha o mapa todo, persegue quem entra na lanterna e encostando manda pra cela e derruba a chave; laser ligado atordoa, empurra E derruba a chave. Primeiro a fechar 2/2 vence!',
   init(){const list=participants();
     this.ms={phase:1,key:null,carrier:null,guards:[],lasers:PRISAO_GEO.lasers,
       stats:{fugas:0,pegos:0,laser:0,roubos:0}};
@@ -6760,7 +6762,7 @@ MODES.push(
       p.e.prisaoCela=PRISAO_GEO.celas[p.ci];}
     list.forEach(e=>{const c=e.prisaoCela;
       e.prisaoEscapes=0;e.prisaoKey=false;e.prisaoCaught=0;
-      e.prisaoLaserCd=0;e.prisaoPath=null;e.prisaoGoal='';
+      e.prisaoLaserCd=0;e.prisaoPath=null;e.prisaoGoal='';e.prisaoKeyGraceT=0;
       e.prisaoStuckT=0;e.prisaoSideT=0;e.prisaoSideX=0;e.prisaoSideY=0;
       e.r=17; /* personagens menores no labirinto, como na referência */
       e.x=c.spawn.x;e.y=c.spawn.y;e.vx=e.vy=0;
@@ -6771,11 +6773,20 @@ MODES.push(
       phase:rand(0,6.28),lockT:0,lockFor:null};
     /* guardas robôs patrulhando pelos corredores (grafo), com cone
        de lanterna; encostar manda pra cela — cone sozinho não pega */
-    const mkGuard=(startId,targets,ang)=>{const s=prisaoNode(startId);
-      return{x:s.x,y:s.y,ang,targets,ti:0,path:null,idx:0,pauseT:0,
-        phase:rand(0,6.28)};};
-    this.ms.guards=[mkGuard(0,[6,20,34,28,14,0],0),
-                    mkGuard(34,[28,14,0,6,20,34],Math.PI)]; /* patrulha a prisão inteira, sentidos opostos */
+    /* patrulha em serpente por TODAS as fileiras de corredores
+       (antes: só alvos de canto pelo caminho mais curto = centro
+       camperado). Dois guardas na mesma rota, sentidos opostos e
+       defasados, cobrem o mapa inteiro ao longo do tempo. */
+    /* alvos só em nós ligados do grafo (cantos 0/6/28/34 são
+       isolados — era por isso que a patrulha antiga camperava no
+       centro: BFS pros cantos falhava e o guarda ficava no nó
+       mais perto). Rota perimetral + centro, sentidos opostos. */
+    const rota=[7,1,5,13,20,27,33,29,21,14,16,17,18,25,23,15];
+    const mkGuard=(startIdx,dir,ang)=>{const s=prisaoNode(rota[startIdx]);
+      return{x:s.x,y:s.y,vx:0,vy:0,r:20,ang,rota,ti:startIdx,dir,
+        path:null,idx:0,pauseT:0,phase:rand(0,6.28),
+        state:'patrulha',alvo:null,ultimoVisto:null,perdeuT:0,replanT:0,ignoraId:null,ignoraT:0};};
+    this.ms.guards=[mkGuard(0,1,0),mkGuard(5,-1,Math.PI)];
     announce('🔑 FUGA DA PRISÃO!',
       'Uma chave só! Coloque 2 na sua porta pra escapar!','#FFCA45');},
   /* nova chave única longe da porta de quem depositou e longe
@@ -6817,11 +6828,24 @@ MODES.push(
       floater(c.gate.x,c.gate.y+(c.gate.y<H/2?64:-64),
         '🔑 1/2 NA PORTA!',c.col);
       this.spawnKey(c);}},
-  /* ombrada no portador derruba a chave: roubo liberado */
-  onDash(){return true;}, /* sem ombrada na prisão */
+  /* DASH de volta (Arthur, 30/12/2026): quem carrega a chave não
+     é intocável. Recarga 1,6s (sem spam), impulso 470 por 0,18s;
+     acertar o portador derruba a chave no chão, disputável.
+     Proteção breve: 0,7s após pegar a chave o dash não derruba
+     (dá tempo de sair do bolo), e quem derrubou fica 0,9s sem
+     poder repegar (lockFor do dropKey). */
+  onDash(e){if(e.dashCd>0)return true;
+    e.dashCd=1.6;e.dashT=.18;
+    let dx=e.input.x,dy=e.input.y;const d=Math.hypot(dx,dy);
+    if(d<.15){dx=e.face;dy=0;}else{dx/=d;dy/=d;}
+    e.vx+=dx*470;e.vy+=dy*470;e.squash=-.18;Sound.dash();
+    burst(e.x-dx*20,e.y-dy*20,'rgba(255,243,214,.9)',6,120);
+    return true;},
   onHit(victim,attacker){if(!victim.prisaoKey)return;
-    this.dropKey(victim,.65);this.ms.stats.roubos++;
-    victim.stun=Math.max(victim.stun,.45);victim.squash=.42;
+    if((victim.prisaoKeyGraceT||0)>0){
+      floater(victim.x,victim.y-64,'🔑 SEGUROU A CHAVE!','#FFCA45');return;}
+    this.dropKey(victim,.9);this.ms.stats.roubos++;
+    victim.stun=Math.max(victim.stun,.4);victim.squash=.42;
     floater(victim.x,victim.y-64,'💥 DERRUBOU A CHAVE!','#FFCA45');
     burst(victim.x,victim.y,'#FFCA45',18,320);Sound.gold();
     if(attacker&&!attacker.isHost)
@@ -6836,7 +6860,8 @@ MODES.push(
     e.x=c.spawn.x;e.y=c.spawn.y;e.vx=e.vy=0;
     e.stun=Math.max(e.stun,.55);e.squash=.45;e.invuln=1.6;
     e.prisaoPath=null;e.prisaoGoal='';
-    if(g)g.pauseT=0; /* sem camperar depois de pegar */},
+    if(g){g.state='patrulha';g.alvo=null;g.ultimoVisto=null;g.path=null;g.pauseT=2;
+      g.ignoraId=e.id;g.ignoraT=4;g.ti=(g.ti+g.dir*4+g.rota.length)%g.rota.length;} /* sem camperar depois de pegar */},
   update(dt){const ms=this.ms;
     const ph=phaseCheck(ms,'Os guardas ficaram mais rápidos!');
     /* bots: o despachante geral não conhece este modo, então o
@@ -6846,26 +6871,76 @@ MODES.push(
       marginL:PRISAO_GEO.bounds.l,marginR:PRISAO_GEO.bounds.r,
       marginT:PRISAO_GEO.bounds.t,marginB:PRISAO_GEO.bounds.b});
     for(const e of aliveList()){prisaoCollide(e);
-      e.prisaoLaserCd=Math.max(0,(e.prisaoLaserCd||0)-dt);}
+      e.prisaoLaserCd=Math.max(0,(e.prisaoLaserCd||0)-dt);
+      e.prisaoKeyGraceT=Math.max(0,(e.prisaoKeyGraceT||0)-dt);}
     if(ms.key.lockT>0)ms.key.lockT-=dt;
-    /* guardas patrulham pelo grafo de corredores */
-    const gVel=118+(ph-1)*8; /* guardas mais lentos */
+    /* guardas: patrulha o mapa todo + persegue quem vê.
+       Visão honesta: cone da lanterna (145px, ±24°) ou bem perto
+       (62px), sempre com linha livre de parede. Perdeu de vista:
+       vai até o último lugar visto por 1,6s e volta a patrulhar. */
+    const gVel=118+(ph-1)*8, gChaseVel=130+(ph-1)*8;
+    const veJogador=(g,e)=>{
+      if(!e.alive||e.ghost||e.invuln>0)return false;
+      if(g.ignoraT>0&&g.ignoraId===e.id)return false;
+      const c=e.prisaoCela,r=c&&c.inRect;
+      if(r&&e.x>r.x&&e.x<r.x+r.w&&e.y>r.y&&e.y<r.y+r.h)return false;
+      const d=dist(g.x,g.y,e.x,e.y);
+      if(d>145)return false;
+      if(d>=62){let da=Math.atan2(e.y-g.y,e.x-g.x)-g.ang;
+        da=((da%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI;
+        if(Math.abs(da)>.42)return false;}
+      return prisaoSegClear(g.x,g.y,e.x,e.y,2);};
     for(const g of ms.guards){
+      g.ignoraT=Math.max(0,(g.ignoraT||0)-dt);
+      const vistos=aliveList().filter(e=>veJogador(g,e))
+        .sort((a,b)=>dist(g.x,g.y,a.x,a.y)-dist(g.x,g.y,b.x,b.y));
+      if(vistos.length){
+        if(g.state!=='persegue'||g.alvo!==vistos[0])
+          floater(g.x,g.y-58,'🚨 TE VI!','#FF8FA3');
+        g.state='persegue';g.alvo=vistos[0];
+        g.ultimoVisto={x:vistos[0].x,y:vistos[0].y};g.perdeuT=0;
+      }else if(g.state==='persegue'){
+        g.perdeuT+=dt;
+        if(g.perdeuT>1.6){g.state='patrulha';g.alvo=null;
+          g.ultimoVisto=null;g.path=null;}
+      }
       if(g.pauseT>0){g.pauseT-=dt;continue;}
-      if(!g.path||g.idx>=g.path.length){
-        const from=prisaoNearestNode(g.x,g.y).id;
-        const to=g.targets[g.ti%g.targets.length];g.ti++;
-        const ids=prisaoBfs(from,to)||[from];
-        g.path=ids.map(id=>{const n=prisaoNode(id);return{x:n.x,y:n.y};});
-        g.idx=g.path.length>1?1:0;}
-      const wp=g.path[g.idx];
-      if(!wp)continue;
-      const dx=wp.x-g.x,dy=wp.y-g.y,d=Math.hypot(dx,dy);
-      if(d<14){g.idx++;continue;}
-      const alvoAng=Math.atan2(dy,dx);
-      let da=((alvoAng-g.ang)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
-      g.ang+=da*Math.min(1,dt*6);
-      g.x+=dx/d*gVel*dt;g.y+=dy/d*gVel*dt;}
+      let destino=null,vel=gVel;
+      if(g.state==='persegue'&&g.ultimoVisto){
+        destino=g.ultimoVisto;vel=gChaseVel;
+        if(!vistos.length&&dist(g.x,g.y,destino.x,destino.y)<18){
+          g.state='patrulha';g.alvo=null;g.ultimoVisto=null;g.path=null;destino=null;}
+      }
+      if(destino&&prisaoSegClear(g.x,g.y,destino.x,destino.y,14)){
+        g.path=null;
+        const dx=destino.x-g.x,dy=destino.y-g.y,d=Math.hypot(dx,dy)||1;
+        const alvoAng=Math.atan2(dy,dx);
+        let da=((alvoAng-g.ang)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+        g.ang+=da*Math.min(1,dt*7);
+        g.x+=dx/d*vel*dt;g.y+=dy/d*vel*dt;
+      }else{
+        g.replanT-=dt;
+        if(destino&&g.replanT<=0){g.path=null;g.replanT=.35;}
+        if(!g.path||g.idx>=g.path.length){
+          const from=prisaoNearestNode(g.x,g.y).id;
+          let to;
+          if(destino)to=prisaoNearestNode(destino.x,destino.y).id;
+          else{g.ti=(g.ti+g.dir+g.rota.length)%g.rota.length;
+            to=g.rota[g.ti];}
+          const ids=prisaoBfs(from,to)||[from];
+          g.path=ids.map(id=>{const n=prisaoNode(id);return{x:n.x,y:n.y};});
+          if(destino)g.path.push({x:destino.x,y:destino.y});
+          g.idx=g.path.length>1?1:0;}
+        const wp=g.path[g.idx];
+        if(wp){
+          const dx=wp.x-g.x,dy=wp.y-g.y,d=Math.hypot(dx,dy);
+          if(d<14)g.idx++;
+          else{const alvoAng=Math.atan2(dy,dx);
+            let da=((alvoAng-g.ang)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+            g.ang+=da*Math.min(1,dt*6);
+            g.x+=dx/d*vel*dt;g.y+=dy/d*vel*dt;}}}
+      /* sem colisão de parede: rota do grafo é o trilho do robô
+         (perseguição direta só com linha de visão livre) */}
     /* lasers: encostar ligado atordoa e empurra pra longe da linha */
     for(const e of aliveList()){
       if(e.prisaoLaserCd>0)continue;
@@ -6887,7 +6962,7 @@ MODES.push(
       if(!e.prisaoKey&&k.state==='ground'&&e.stun<=0&&
           !(k.lockT>0&&k.lockFor===e)&&
           dist(e.x,e.y,k.x,k.y)<46){
-        e.prisaoKey=true;k.state='carried';ms.carrier=e;e.squash=-.22;
+        e.prisaoKey=true;k.state='carried';ms.carrier=e;e.squash=-.22;e.prisaoKeyGraceT=.7;
         burst(k.x,k.y,'#FFCA45',22,320);Sound.gold();
         floater(e.x,e.y-62,'🔑 PEGOU A CHAVE!',c.col);
         if(!e.isHost)sendTo(e.id,{k:'vib',ms:70});
@@ -6900,7 +6975,8 @@ MODES.push(
       const c=e.prisaoCela,r=c&&c.inRect;
       if(r&&e.x>r.x&&e.x<r.x+r.w&&e.y>r.y&&e.y<r.y+r.h)continue;
       for(const g of ms.guards)
-        if(dist(e.x,e.y,g.x,g.y)<38){this.caught(e,g);break;}}
+        if(!(g.ignoraT>0&&g.ignoraId===e.id)&&
+           dist(e.x,e.y,g.x,g.y)<32){this.caught(e,g);break;}}
     participants().forEach(e=>e.metric=this.metric(e));},
   endCheck(){return participants().some(e=>(e.prisaoEscapes||0)>=2);},
   /* tempo esgotado: mais chaves na porta vence; desempate por
@@ -6929,7 +7005,7 @@ MODES.push(
       '! ('+(e.prisaoEscapes||0)+'/2)';
     const car=this.ms&&this.ms.carrier;
     if(car&&car!==e)return '💥 '+(car.name||'Rival')+
-      ' tá com A chave! Ombrada nele pra roubar! ('+(e.prisaoEscapes||0)+'/2)';
+      ' tá com A chave! DASH nele pra derrubar! ('+(e.prisaoEscapes||0)+'/2)';
     return 'pegue A chave 🔑 e coloque na sua porta '+
       (c?c.nome:'')+' ('+(e.prisaoEscapes||0)+'/2)';},
   /* bot navega pelo grafo disputando A chave única: busca a chave
@@ -7175,10 +7251,10 @@ MODES.push(
     for(const g of ms.guards){
       const fx=g.x+Math.cos(g.ang)*26,fy=g.y+Math.sin(g.ang)*26;
       const grad=actx.createRadialGradient(fx,fy,6,fx,fy,158);
-      grad.addColorStop(0,'rgba(255,230,150,.42)');
-      grad.addColorStop(1,'rgba(255,210,90,0)');
+      grad.addColorStop(0,g.state==='persegue'?'rgba(255,90,90,.5)':'rgba(255,230,150,.42)');
+      grad.addColorStop(1,g.state==='persegue'?'rgba(255,60,60,0)':'rgba(255,210,90,0)');
       actx.fillStyle=grad;actx.beginPath();actx.moveTo(fx,fy);
-      actx.arc(fx,fy,158,g.ang-.35,g.ang+.35);actx.closePath();actx.fill();}
+      actx.arc(fx,fy,145,g.ang-.42,g.ang+.42);actx.closePath();actx.fill();}
     arenaGlow('rgba(90,140,255,.06)');},
   drawTop(){const ms=this.ms,t=Host.elapsed,ink='#100E24';
     /* guardas robôs por cima, virados pra direção da patrulha */
