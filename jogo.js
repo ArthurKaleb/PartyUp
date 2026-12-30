@@ -5837,21 +5837,29 @@ MODES.push(
       const off=this.nearestIdx(e);
       e.offroad=off>58;e.sand=off>58&&off<=80;
       const mag=Math.hypot(e.input.x,e.input.y);
-      let throttle=0;
-      if(mag>.14&&e.stun<=0){const want=Math.atan2(e.input.y,e.input.x);
-        let diff=((want-e.carAng+Math.PI*3)%(Math.PI*2))-Math.PI;
-        const turn=3.35*clamp(Math.abs(e.carSpd)/240,.35,1.15);
+      let throttle=0,diff=0;
+      if(mag>.10&&e.stun<=0){const want=Math.atan2(e.input.y,e.input.x);
+        diff=((want-e.carAng+Math.PI*3)%(Math.PI*2))-Math.PI;
+        /* direcao mais responsiva e previsivel: vira mais rapido em
+           qualquer velocidade (raio a 394px/s: 102px -> 77px) e
+           manobra bem devagar/parado, sem derrapar */
+        const turn=4.55*clamp(Math.abs(e.carSpd)/250,.5,1.12);
         e.carAng+=clamp(diff,-turn*dt,turn*dt);
-        throttle=clamp(Math.cos(diff),-.25,1)*Math.min(1,mag+.25);}
-      const maxSpd=(e.turboT>0?532:e.offroad?(e.sand?272:186):394)*
-        (e.isBot?(e.botSkill||.85)*1.02:1);
-      const accel=throttle>0?382*throttle:throttle*240;
+        /* apontar pra tras freia de verdade (antes era so -25%) */
+        throttle=clamp(Math.cos(diff),-.55,1)*Math.min(1,mag+.25);}
+      const maxSpd=(e.turboT>0?532:e.offroad?(e.sand?300:235):394)*
+        (e.isBot?(e.botSkill||.85)*.99:1);
+      const accel=throttle>0?400*throttle:throttle*460;
       e.carSpd+=accel*dt;
-      e.carSpd*=Math.exp(-(e.offroad?1.15:.32)*dt);
+      /* grama segura menos (da pra voltar sem atolar); curva fechada
+         demais esfrega um pouco a velocidade em vez de jogar pra fora */
+      const scrub=Math.max(0,Math.abs(diff)-.65)*.55;
+      e.carSpd*=Math.exp(-((e.offroad?.8:.32)+scrub)*dt);
       e.carSpd=clamp(e.carSpd,-90,maxSpd);
       if(Math.abs(e.carSpd)<4&&throttle===0)e.carSpd=0;
-      e.pushX=(e.pushX||0)*Math.exp(-4.2*dt);
-      e.pushY=(e.pushY||0)*Math.exp(-4.2*dt);
+      /* empurrao assenta rapido: menos deslize lateral pos-trombada */
+      e.pushX=(e.pushX||0)*Math.exp(-5.5*dt);
+      e.pushY=(e.pushY||0)*Math.exp(-5.5*dt);
       e.vx=Math.cos(e.carAng)*e.carSpd+e.pushX;
       e.vy=Math.sin(e.carAng)*e.carSpd+e.pushY;
       e.x=clamp(e.x+e.vx*dt,52,W-52);
