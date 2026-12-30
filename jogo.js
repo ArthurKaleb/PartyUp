@@ -6393,22 +6393,22 @@ const PRISAO_GEO={
      720x616, saídas recolhidas pra dentro (não nos cantos extremos),
      cerca elétrica só nas laterais, salas fechadas com ventoinha,
      corredor central entre duas paredes e lasers horizontais. */
-  bounds:{l:280,r:1000,t:76,b:692},
+  bounds:{l:278,r:1002,t:34,b:686},
   celas:[
-    {nome:'amarela',col:'#FFCA45',spawn:{x:520,y:150},gate:{x:520,y:96},
-     out:{x:520,y:216},open:{x:520,y:212},outId:35,inRect:{x:436,y:76,w:168,h:128}},
-    {nome:'azul',col:'#35C4FF',spawn:{x:760,y:150},gate:{x:760,y:96},
-     out:{x:760,y:216},open:{x:760,y:212},outId:36,inRect:{x:676,y:76,w:168,h:128}},
-    {nome:'vermelha',col:'#FF4757',spawn:{x:520,y:618},gate:{x:520,y:672},
-     out:{x:520,y:552},open:{x:520,y:556},outId:37,inRect:{x:436,y:564,w:168,h:128}},
-    {nome:'verde',col:'#2ED573',spawn:{x:760,y:618},gate:{x:760,y:672},
-     out:{x:760,y:552},open:{x:760,y:556},outId:38,inRect:{x:676,y:564,w:168,h:128}}],
-  cols:[368,463,560,640,720,817,912],rows:[150,216,384,552,618],
+    {nome:'amarela',col:'#FFCA45',spawn:{x:515,y:125},gate:{x:515,y:42},
+     out:{x:515,y:205},open:{x:515,y:200},outId:35,inRect:{x:431,y:10,w:168,h:140}},
+    {nome:'azul',col:'#35C4FF',spawn:{x:795,y:125},gate:{x:795,y:42},
+     out:{x:795,y:205},open:{x:795,y:200},outId:36,inRect:{x:711,y:10,w:168,h:140}},
+    {nome:'vermelha',col:'#FF4757',spawn:{x:515,y:595},gate:{x:515,y:678},
+     out:{x:515,y:515},open:{x:515,y:520},outId:37,inRect:{x:431,y:570,w:168,h:140}},
+    {nome:'verde',col:'#2ED573',spawn:{x:795,y:595},gate:{x:795,y:678},
+     out:{x:795,y:515},open:{x:795,y:520},outId:38,inRect:{x:711,y:570,w:168,h:140}}],
+  cols:[320,465,560,660,760,855,960],rows:[125,205,360,515,595],
   /* salas fechadas com ventoinha (centro + cela dona da cor) */
-  vents:[{x:520,y:289,ci:0},{x:760,y:289,ci:1},
-         {x:520,y:478,ci:2},{x:760,y:478,ci:3}],
-  lasers:[{x:367,y:248,phase:0},{x:913,y:248,phase:0},
-          {x:367,y:500,phase:2.15},{x:913,y:500,phase:2.15}]};
+  vents:[{x:465,y:238,ci:0},{x:855,y:238,ci:1},
+         {x:465,y:462,ci:2},{x:855,y:462,ci:3}],
+  lasers:[{x:372,y:192,phase:0},{x:948,y:192,phase:0},
+          {x:372,y:517,phase:2.15},{x:948,y:517,phase:2.15}]};
 /* nós do grafo: grade 7x5 de corredores + saídas (35-38) + respiros
    do corredor central (39-44). Arestas só onde não há parede. */
 const PRISAO_NODES=[];
@@ -6435,22 +6435,24 @@ const PRISAO_ADJ=new Map(PRISAO_NODES.map(n=>[n.id,[]]));
 /* Paredes no desenho da referência: L nos cantos das saídas, cotos
    laterais, salas fechadas das ventoinhas e corredor central. */
 const PRISAO_WALLS=[
-  {x:364,y:150,w:94,h:26},{x:434,y:92,w:24,h:84},
-  {x:822,y:150,w:94,h:26},{x:822,y:92,w:24,h:84},
-  {x:364,y:602,w:94,h:27},{x:434,y:602,w:24,h:90},
-  {x:822,y:602,w:94,h:27},{x:822,y:602,w:24,h:90},
-  {x:280,y:244,w:61,h:27},{x:280,y:487,w:61,h:26},
-  {x:939,y:244,w:61,h:27},{x:939,y:487,w:61,h:26},
-  {x:458,y:234,w:135,h:26},{x:458,y:234,w:23,h:111},
-  {x:434,y:318,w:159,h:27},{x:570,y:260,w:23,h:58},
-  {x:434,y:418,w:159,h:27},{x:458,y:418,w:23,h:116},
-  {x:458,y:508,w:135,h:26},{x:570,y:445,w:23,h:63},
-  {x:687,y:234,w:135,h:26},{x:799,y:234,w:23,h:111},
-  {x:687,y:318,w:159,h:27},{x:687,y:260,w:23,h:58},
-  {x:687,y:418,w:159,h:27},{x:799,y:418,w:23,h:116},
-  {x:687,y:508,w:135,h:26},{x:687,y:445,w:23,h:63},
-  {x:593,y:92,w:24,h:179},{x:593,y:413,w:24,h:279},
-  {x:663,y:92,w:24,h:179},{x:663,y:413,w:24,h:279}];
+  {x:335,y:88,w:90,h:24},{x:400,y:15,w:25,h:97},
+  {x:895,y:88,w:90,h:24},{x:895,y:15,w:25,h:97},
+  {x:335,y:626,w:90,h:24},{x:400,y:626,w:25,h:89},
+  {x:895,y:626,w:90,h:24},{x:895,y:626,w:25,h:89},
+  {x:275,y:180,w:70,h:25},{x:275,y:505,w:70,h:25},
+  {x:975,y:180,w:70,h:25},{x:975,y:505,w:70,h:25},
+  {x:400,y:165,w:115,h:25},{x:400,y:165,w:25,h:135},
+  {x:350,y:275,w:165,h:25},{x:490,y:190,w:25,h:85},
+  {x:805,y:165,w:115,h:25},{x:895,y:165,w:25,h:135},
+  {x:805,y:275,w:165,h:25},{x:805,y:190,w:25,h:85},
+  {x:350,y:395,w:165,h:25},{x:400,y:395,w:25,h:135},
+  {x:400,y:505,w:115,h:25},{x:490,y:420,w:25,h:85},
+  {x:805,y:395,w:165,h:25},{x:895,y:395,w:25,h:135},
+  {x:805,y:505,w:115,h:25},{x:805,y:420,w:25,h:85},
+  {x:605,y:15,w:25,h:225},{x:580,y:165,w:25,h:135},
+  {x:580,y:395,w:25,h:135},{x:605,y:505,w:25,h:210},
+  {x:690,y:15,w:25,h:225},{x:715,y:165,w:25,h:135},
+  {x:715,y:395,w:25,h:135},{x:690,y:505,w:25,h:210}];
 function prisaoNode(id){return PRISAO_NODES.find(n=>n.id===id);}
 function prisaoBfs(from,to){ /* caminho de nós (inclusive pontas) ou null */
   if(from===to)return[from];
@@ -6876,36 +6878,35 @@ MODES.push(
       actx.beginPath();actx.ellipse(k.x,k.y+16,34+Math.sin(t*5+k.phase)*3,
         12,0,0,7);actx.stroke();actx.globalAlpha=1;
       if(!drawAssetObj('cenas/prisao/objetos/chave.png',
-          k.x,k.y+bobY,68,34,-.12)){
+          k.x,k.y+bobY,54,61,0)){
         actx.fillStyle='#FFCA45';actx.strokeStyle=ink;actx.lineWidth=3;
         actx.beginPath();actx.arc(k.x-16,k.y+bobY,12,0,7);actx.fill();actx.stroke();
         actx.fillRect(k.x-6,k.y-5+bobY,36,10);actx.strokeRect(k.x-6,k.y-5+bobY,36,10);}}}
-    /* grades circulares rentes ao chão das salas, na cor do dono */
+    const fundoPrisao=assetImg('cenas/prisao/fundo.webp');
+    if(!fundoPrisao){ /* grades circulares rentes ao chão das salas */
     for(const v of PRISAO_GEO.vents){
       const cela=PRISAO_GEO.celas[v.ci];
       const dono=participants().find(e=>e.prisaoCela===cela);
       const corV=dono?(COLORS[dono.avatar.color]||cela.col):cela.col;
       const spr=tintedAsset('cenas/prisao/objetos/ventoinha.png',corV);
-      actx.save();actx.translate(v.x,v.y);actx.globalAlpha=.55;
-      if(spr)actx.drawImage(spr,-27,-27,54,54);
+      actx.save();actx.translate(v.x,v.y);actx.globalAlpha=.92;
+      if(spr)actx.drawImage(spr,-29,-29,58,58);
       actx.restore();}
     /* paredes: sprite de metal repetido sobre a caixa de colisão */
     const paredeImg=assetImg('cenas/prisao/objetos/parede.png');
     for(const r of PRISAO_WALLS){
-      actx.fillStyle='rgba(4,8,24,.38)';
-      actx.fillRect(r.x+2,r.y+4,r.w,r.h);
+      actx.fillStyle='rgba(4,8,24,.42)';
+      actx.fillRect(r.x+2,r.y+5,r.w,r.h);
       if(paredeImg){
-        /* recorte central proporcional: sprite cobre EXATAMENTE a
-           caixa de colisão sem espremer os rebites; vertical gira */
-        const len=Math.max(r.w,r.h),th=Math.min(r.w,r.h);
-        const srcW=Math.min(paredeImg.width,
-          paredeImg.height*len/th),sx=(paredeImg.width-srcW)/2;
-        if(r.w>=r.h)actx.drawImage(paredeImg,sx,0,srcW,paredeImg.height,
-          r.x-2,r.y-3,r.w+4,r.h+6);
-        else{actx.save();actx.translate(r.x+r.w/2,r.y+r.h/2);
-          actx.rotate(Math.PI/2);
-          actx.drawImage(paredeImg,sx,0,srcW,paredeImg.height,
-            -r.h/2-2,-r.w/2-3,r.h+4,r.w+6);
+        /* textura em painéis repetidos a cada ~34px, sem esticar:
+           rebites e emendas na mesma escala da referência */
+        const horiz=r.w>=r.h,len=horiz?r.w:r.h,th=(horiz?r.h:r.w)+4;
+        const n=Math.max(1,Math.round(len/34)),seg=len/n;
+        for(let i=0;i<n;i++){
+          actx.save();
+          if(horiz)actx.translate(r.x+seg*(i+.5),r.y+r.h/2);
+          else{actx.translate(r.x+r.w/2,r.y+seg*(i+.5));actx.rotate(Math.PI/2);}
+          actx.drawImage(paredeImg,-seg/2-1,-th/2,seg+2,th);
           actx.restore();}}
       else{actx.fillStyle='#9AA7BD';actx.fillRect(r.x,r.y,r.w,r.h);
         actx.lineWidth=3;actx.strokeStyle='#3A4358';
@@ -6927,8 +6928,8 @@ MODES.push(
         if(!dono)actx.globalAlpha=.72; /* cela vazia: saída apagada */
         actx.translate(r.x+r.w/2,r.y+r.h/2);
         if(baixo)actx.rotate(Math.PI);
-        actx.drawImage(base,-92,-70,184,140);
-        actx.drawImage(camada,-92,-70,184,140);
+        actx.drawImage(base,-88,-68,176,136);
+        actx.drawImage(camada,-88,-68,176,136);
         actx.restore();}
       else{ /* reserva se as imagens da saída faltarem */
         const spr=tintedAsset('cenas/prisao/objetos/portao.png',corSaida);
@@ -6948,6 +6949,22 @@ MODES.push(
         actx.beginPath();actx.arc(0,2,2.6,0,7);actx.fill();
         actx.fillRect(-1.2,2,2.4,4.5);actx.restore();}
 }
+    } /* fim do desenho de reserva sem fundo pintado */
+    /* fechadurinhas de progresso sobre o painel de cada saída */
+    for(const c of PRISAO_GEO.celas){
+      const dono=participants().find(e=>e.prisaoCela===c);
+      const prog=dono?(dono.prisaoEscapes||0):0;
+      for(let i=0;i<2;i++){
+        const lx=c.gate.x+(i?38:-38),ly=c.gate.y,acesa=prog>i;
+        actx.save();actx.translate(lx,ly);
+        actx.strokeStyle=ink;actx.lineWidth=2.4;
+        actx.beginPath();actx.arc(0,-4,5,Math.PI,0);actx.stroke();
+        actx.fillStyle=acesa?'#FFCA45':'#2A3350';
+        actx.beginPath();actx.roundRect(-8,-4,16,14,3);
+        actx.fill();actx.stroke();
+        actx.fillStyle=acesa?ink:'#8FA3C8';
+        actx.beginPath();actx.arc(0,2,2.6,0,7);actx.fill();
+        actx.fillRect(-1.2,2,2.4,4.5);actx.restore();}}
     /* lasers horizontais (efeito): emissores + feixe por estado */
     for(const l of ms.lasers){
       const st=prisaoLaserState(l,t);
@@ -6989,7 +7006,7 @@ MODES.push(
       actx.fillStyle='rgba(4,8,24,.4)';
       actx.beginPath();actx.ellipse(g.x,g.y+22,30,11,0,0,7);actx.fill();
       if(!drawAssetObj('cenas/prisao/objetos/guarda.png',
-          g.x,g.y,66,72,g.ang)){
+          g.x,g.y,80,66,g.ang)){
         actx.save();actx.translate(g.x,g.y);actx.rotate(g.ang);
         actx.fillStyle='#2E7CD6';actx.strokeStyle=ink;actx.lineWidth=3.5;
         actx.beginPath();actx.arc(0,0,25,0,7);actx.fill();actx.stroke();
@@ -7005,7 +7022,7 @@ MODES.push(
       if(e.prisaoKey){
         const bobY=Math.sin(t*5+e.phase)*3;
         if(!drawAssetObj('cenas/prisao/objetos/chave.png',
-            e.x,e.y-54+bobY,58,29,-.12)){
+            e.x,e.y-56+bobY,46,52,0)){
           actx.font='26px Fredoka';actx.textAlign='center';
           actx.fillText('🔑',e.x,e.y-44+bobY);}}
       if(e.stun>0){
