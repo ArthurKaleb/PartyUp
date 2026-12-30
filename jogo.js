@@ -7052,7 +7052,7 @@ MODES.push(
 MODES.push(
 { id:'obstaculos',name:'CORRIDA DE OBSTÁCULOS',time:60,noExtras:true,
   controls:'Você corre pra direita sozinho! Botão = INVERTER a gravidade (chão ↔ teto) • Joystick ←→ adianta/atrasa!',
-  objective:'Inverta a gravidade e desvie: caixa empurra pra esquerda, e quem sair da pista perde!',
+  objective:'Inverta a gravidade e desvie: caixa bloqueia e leva pra trás, quem sair da esquerda perde!',
   desc:'Quatro trilhas de caverna empilhadas, uma pra cada herói, e a pista\nnão para! Botão inverte a gravidade: corra no chão ou de cabeça pra\nbaixo no teto pra escapar das caixas. Invertendo junto do vizinho,\nvocês TROMBAM na viga entre as trilhas!',
   cfg:{vel0:330,velMax:560,grav:2300,flipCd:.28,caixa:53,heroi:56},
   /* proporções medidas na referência do Arthur (28/12/2026, foto das
@@ -7125,19 +7125,18 @@ MODES.push(
     ms.laneTail[laneIdx]=pat[pat.length-1];
     ms.laneSpawnAt[laneIdx]=t;
     ms.laneNext[laneIdx]=lerp(2.6,1.45,p)*rand(.88,1.14);},
-  crateHit(e,c){ /* caixa não mata: empurra pra esquerda.
-       Só morre quem for empurrado até o fim da esquerda. */
-    burst(e.x,e.y,'#FF8A1E',22,360);
-    burst(e.x,e.y,'#FFF3D6',12,260);
-    Sound.scrape();Sound.thump(.5);
-    Host.shake=Math.min(CONFIG.legibilidade.shakeMax,Host.shake+5);
-    e.pushX-=560;e.stun=Math.max(e.stun,.35);e.squash=.42;
-    floater(e.x,e.y-52,'EMPURRADO! 📦','#FF8A1E');
-    if(!e.isHost&&!e.isBot)sendTo(e.id,{k:'vib',ms:110});
-    if(c)c.x=-999; /* caixa quebra no impacto, não empurra de novo */},
+  crateHit(e,c){ /* caixa não some nem empurra: ela BLOQUEIA.
+       O jogador fica preso nela, sendo levado pra trás junto,
+       até inverter pra outra superfície ou sair da esquerda. */
+    if(e.obsBlockedBy===c)return;
+    e.obsBlockedBy=c;e.squash=.42;
+    burst(e.x+24,e.y,'#FF8A1E',16,300);
+    Sound.scrape();Sound.thump(.45);
+    floater(e.x,e.y-52,'BLOQUEADO! 📦','#FF8A1E');
+    if(!e.isHost&&!e.isBot)sendTo(e.id,{k:'vib',ms:110});},
   foraDaPista(e){const gx=e.x,gy=e.y;
-    eliminate(e,'EMPURRADO PRA FORA! 📦');
-    e.r=HERO_R; /* fantasma volta ao desenho/tamanho padrão */
+    eliminate(e,'LEVADO PRA FORA! 📦');
+    e.r=HERO_R;e.obsBlockedBy=null;
     e.x=clamp(gx+90,150,W-80);e.y=gy;e.vx=e.vy=0;e.pushX=0;
     if(aliveList().length===1&&participants().length>1)
       announce('🏆 '+aliveList()[0].name+' VENCEU A CORRIDA!','','#FFCA45');},
@@ -7185,7 +7184,12 @@ MODES.push(
       const desiredX=clamp(e.baseX+ix*118,150,560);
       e.vx=lerp(e.vx,clamp((desiredX-e.x)*4.2,-480,480),Math.min(1,dt*7));
       e.pushX*=Math.exp(-4.6*dt);
-      e.x=clamp(e.x+(e.vx+e.pushX)*dt,58,640);
+      if(e.obsBlockedBy){
+        const c=e.obsBlockedBy;
+        /* soltou ao inverter pra outra superfície ou caixa saiu */
+        if((c.side>0)!==(e.obsDir>0)||c.x<-80)e.obsBlockedBy=null;
+        else{e.x=c.x-42;e.vx=-ms.vel;}}
+      if(!e.obsBlockedBy)e.x=clamp(e.x+(e.vx+e.pushX)*dt,58,640);
       if(e.x<=66){this.foraDaPista(e);continue;}
       e.obsDist=ms.scroll+(e.x-e.baseX);
       /* gravidade própria: cai pro chão ou pro teto da trilha */
@@ -7303,7 +7307,7 @@ MODES.push(
       (e.obsCleared||0)*3+Math.round((e.obsDist||0)/120)+
       e.ko*15+(vivo?70:0);},
   detail(e){return (e.alive&&!e.ghost?'SOBREVIVEU À CAVERNA!':
-      'empurrado pra fora aos '+Math.round(e.survived)+'s')+
+      'levado pra fora aos '+Math.round(e.survived)+'s')+
       ' • '+(e.obsCleared||0)+' caixas desviadas • '+
       Math.round((e.obsDist||0)/50)+'m';},
   padSub(e){return e.ghost?'fantasma • jogue tomates em quem corre!':
