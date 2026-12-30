@@ -2669,7 +2669,7 @@ function assetImg(path){let a=ASSET_IMG[path];
   if(!a){a=ASSET_IMG[path]={img:new Image(),ok:false};
     a.img.onload=()=>a.ok=true;
     a.img.onerror=()=>{a.ok=false;};
-    a.img.src=path;}
+    a.img.src=path+'?v=20261230d'; /* cache: imagem nova entra na hora */}
   return a.ok?a.img:null;}
 /* desenha objeto PNG transparente centrado; retorna false se não carregou */
 function drawAssetObj(path,cx,cy,w,h,rot){const img=assetImg(path);if(!img)return false;
