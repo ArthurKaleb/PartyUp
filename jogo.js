@@ -7512,6 +7512,49 @@ SCENES.pizza=function(x){const G=PIZZA_GEO,rnd=sr(1010);
     x.ellipse(o.x,o.y+16,26,18,0,0,7);x.fill();}
   vignette(x,.12);};
 
+/* Fundo da pizza com a cor de cada canto trocada pela cor do dono,
+   preservando o desenho/sombreamento original: só muda o matiz dos
+   pixels coloridos do canto (viga, telhadinho, detalhes). */
+let PIZZA_TINT_CACHE={key:'',canvas:null};
+function pizzaTintedScene(donos){
+  const fundo=assetImg('cenas/pizza/fundo.webp');
+  if(!fundo)return null;
+  const cores=PIZZA_GEO.counters.map((c,ci)=>{
+    const d=donos[ci];return d?(COLORS[d.avatar.color]||c.cor):'#8E97AD';});
+  const key=cores.join('|');
+  if(PIZZA_TINT_CACHE.key===key)return PIZZA_TINT_CACHE.canvas;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const x=cv.getContext('2d');x.drawImage(fundo,0,0,W,H);
+  const hexHsl=h=>{const n=parseInt(h.slice(1),16);
+    let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;
+    if(mx===mn)return[0,0,l];
+    const d=mx-mn,sat=l>.5?d/(2-mx-mn):d/(mx+mn);
+    let hue=mx===r?((g-b)/d+(g<b?6:0)):mx===g?(b-r)/d+2:(r-g)/d+4;
+    return[hue*60,sat,l];};
+  const hslRgb=(h,sat,l)=>{h=((h%360)+360)%360/360;
+    const q=l<.5?l*(1+sat):l+sat-l*sat,p=2*l-q;
+    const f=t=>{t=((t%1)+1)%1;
+      return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};
+    return[f(h+1/3)*255,f(h)*255,f(h-1/3)*255];};
+  PIZZA_GEO.counters.forEach((c,ci)=>{
+    const [hueFixo]=hexHsl(c.cor);
+    const [hueNovo,satNovo]=hexHsl(cores[ci]);
+    const regioes=[
+      {x:ci%2?992:254,y:c.top?0:360,w:34,h:360},
+      {x:c.cx-115,y:c.top?42:H-96,w:230,h:96},
+      {x:c.rect.x-8,y:c.rect.y-8,w:c.rect.w+16,h:c.rect.h+16}];
+    for(const r of regioes){
+      const img=x.getImageData(r.x,r.y,r.w,r.h),d=img.data;
+      for(let i=0;i<d.length;i+=4){
+        const [h,sat,l]=hexHsl('#'+[d[i],d[i+1],d[i+2]]
+          .map(v=>v.toString(16).padStart(2,'0')).join(''));
+        let dh=Math.abs(h-hueFixo);dh=Math.min(dh,360-dh);
+        if(sat>.32&&dh<42){
+          const [nr,ng,nb]=hslRgb(hueNovo,Math.max(sat,satNovo*.85),l);
+          d[i]=nr;d[i+1]=ng;d[i+2]=nb;}}
+      x.putImageData(img,r.x,r.y);}});
+  PIZZA_TINT_CACHE={key,canvas:cv};return cv;}
 MODES.push(
 { id:'pizza',name:'HORA DA PIZZA',time:75,noExtras:true,
   controls:'Joystick anda • encoste pra pegar/entregar • botão solta o item',
@@ -7950,33 +7993,11 @@ MODES.push(
         Math.random()<dt*4.5){
       b.input={x:dx,y:dy};tryDash(b);}},
   draw(){const ms=this.ms,G=PIZZA_GEO,t=Host.elapsed,ink='#100E24';
-    drawScene('pizza');
     const donos={};
     for(const e of participants())
       if(e.pz)donos[G.counters.indexOf(e.pz.corner)]=e;
-    /* detalhes do dono na cor DELE (não cor fixa do canto):
-       viga/parede lateral, telhadinho listrado, borda da bancada,
-       tapete e lenço do chef. Canto vazio fica apagado. */
-    G.counters.forEach((c,ci)=>{
-      const dono=donos[ci];
-      const col=dono?(COLORS[dono.avatar.color]||'#FF4F85'):'#8E97AD';
-      const bx=ci%2?992:254,by=c.top?0:360;
-      actx.fillStyle=col;actx.fillRect(bx,by,34,360);
-      actx.fillStyle='rgba(0,0,0,.18)';
-      for(let y=by;y<by+360;y+=44)actx.fillRect(bx,y,34,10);
-      actx.fillStyle='rgba(255,255,255,.35)';actx.fillRect(bx+4,by,5,360);
-      for(let i=0;i<8;i++){actx.fillStyle=i%2?'#FFFFFF':col;
-        actx.fillRect(c.cx-108+i*27,c.top?50:H-38,27,38);}
-      actx.lineWidth=3;actx.strokeStyle='rgba(16,14,36,.55)';
-      actx.strokeRect(c.cx-108,c.top?50:H-38,216,38);
-      actx.fillStyle=col;actx.globalAlpha=.28;
-      actx.fillRect(c.cx-78,c.top?88:c.rect.y+c.rect.h,156,46);
-      actx.globalAlpha=1;
-      actx.lineWidth=8;actx.strokeStyle=col;
-      rrPath(actx,c.rect.x,c.rect.y,c.rect.w,c.rect.h,10);actx.stroke();
-      if(!dono){actx.fillStyle='rgba(90,100,120,.35)';
-        actx.fillRect(bx,by,34,360);
-        actx.fillRect(c.cx-108,c.top?50:H-38,216,38);}});
+    const tinted=pizzaTintedScene(donos);
+    if(tinted)actx.drawImage(tinted,0,0);else drawScene('pizza');
     /* ingredientes nas mesas (sprites sobre os pratinhos) */
     for(const ing of Object.keys(G.stations)){
       const s=G.stations[ing];
