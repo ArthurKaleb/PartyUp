@@ -8979,7 +8979,7 @@ function endRound(){
   const list=participants().map(e=>({e,m:mode.metric(e)}))
     .sort((a,b)=>b.m-a.m);
   const max=Math.max(1,...list.map(x=>x.m));
-  list.forEach(({e,m})=>{e.roundPts=m<=0?10:Math.round(25+75*m/max);e.total+=e.roundPts;});
+  list.forEach(({e,m})=>{e.prevTotal=e.total;e.roundPts=m<=0?10:Math.round(25+75*m/max);e.total+=e.roundPts;});
   const last=Host.qi>=Host.queue.length-1;
   // tela do vencedor (pedido do Luciano): sem painel, só o ganhador,
   // sem coroa, "NOME VENCEU!" em cima e o número do jogo embaixo
@@ -9004,8 +9004,54 @@ function endRound(){
 function nextStep(){
   clearTimeout(Host.resultsTimer);
   if(Host.qi>=Host.queue.length-1){showFinal();return;}
+  if(Host.queue.length>1){showStandings();return;}
   Host.qi++;startRound();
 }
+let standingsTimers=[];
+function showStandings(){
+  Host.phase='standings';updateTouchOverlay();
+  $('#ov-results').classList.remove('on');
+  const cols=$('#standings-cols');cols.innerHTML='';
+  const players=participants().slice();
+  const byRound=players.slice().sort((a,b)=>b.roundPts-a.roundPts);
+  const colEls={};
+  players.forEach(e=>{
+    const col=COLORS[e.avatar.color]||'#FF4F85';
+    const div=document.createElement('div');div.className='stand-col';
+    div.style.background='linear-gradient(180deg,'+col+'55,'+col+'CC)';
+    div.style.borderColor=col;
+    div.innerHTML='<div class="stand-plus">+'+e.roundPts+'</div>'+
+      '<div class="stand-name">'+e.name+'</div>';
+    div.appendChild(heroCanvas(e.avatar,96));
+    const sc=document.createElement('div');sc.className='stand-score';
+    sc.style.borderColor=col;sc.textContent=e.prevTotal||0;
+    div.appendChild(sc);cols.appendChild(div);
+    colEls[e.id]={div,sc};});
+  $('#ov-standings').classList.add('on');
+  standingsTimers.forEach(clearTimeout);standingsTimers=[];
+  byRound.forEach((e,i)=>{
+    standingsTimers.push(setTimeout(()=>{
+      const {div,sc}=colEls[e.id];
+      div.querySelector('.stand-plus').classList.add('drop');
+      const rank=byRound.filter(o=>o.roundPts>e.roundPts).length;
+      const react=rank===0?'react-jump':rank===1?'react-flip':
+        rank===2?'react-serious':'react-sad';
+      div.classList.add(react);
+      Sound.coin();
+      const from=e.prevTotal||0,to=e.total,t0=performance.now();
+      const tick=now=>{const p=Math.min(1,(now-t0)/650);
+        sc.textContent=Math.round(from+(to-from)*p);
+        if(p<1&&Host.phase==='standings')requestAnimationFrame(tick);};
+      requestAnimationFrame(tick);
+    },700+i*1150));});
+}
+$('#standings-next').onclick=()=>{Sound.confirm();
+  standingsTimers.forEach(clearTimeout);
+  $('#ov-standings').classList.remove('on');
+  Host.qi++;startRound();};
+$('#standings-lobby').onclick=()=>{Sound.back();
+  standingsTimers.forEach(clearTimeout);
+  $('#ov-standings').classList.remove('on');backToLobby();};
 $('#res-next').onclick=()=>{Sound.confirm();nextStep();};
 $('#res-lobby').onclick=()=>{Sound.back();backToLobby();};
 $('#final-lobby').onclick=()=>{Sound.back();backToLobby();};

@@ -1511,3 +1511,24 @@ label.lab{color:var(--soft)}
   box-shadow:0 6px 0 rgba(10,30,90,.5),0 18px 34px rgba(10,30,90,.45)}
 #bots-row .bots-lab{color:#dbeafe}
 #bots-count{color:#fbbf24}
+
+/* tela de pontos do campeonato entre jogos */
+.overlay.standings-ov{background:rgba(8,10,28,.92);padding:14px;flex-direction:column}
+.standings-title{color:#fff;font-size:clamp(24px,4vw,44px);margin:4px 0 14px;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.standings-cols{display:flex;gap:10px;width:min(1180px,96vw);flex:1;min-height:0}
+.stand-col{flex:1;border-radius:18px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:4px solid rgba(255,255,255,.25)}
+.stand-col .stand-name{color:#fff;font-weight:800;font-size:clamp(17px,2.4vw,28px);text-shadow:0 3px 0 rgba(0,0,0,.4);z-index:2}
+.stand-col canvas{width:min(24vh,190px);height:min(24vh,190px);z-index:2}
+.stand-score{background:#101426;color:#fff;border:4px solid #fff;border-radius:12px;font-size:clamp(30px,4.5vw,54px);font-weight:900;padding:2px 26px;z-index:2;transform:rotate(-2deg)}
+.stand-plus{position:absolute;top:12%;left:50%;transform:translateX(-50%);background:#FFCA45;color:#5b3a00;font-weight:900;font-size:clamp(22px,3vw,38px);border-radius:999px;padding:4px 20px;opacity:0;z-index:3;border:3px solid #fff}
+.stand-plus.drop{animation:standDrop .55s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes standDrop{0%{opacity:0;transform:translate(-50%,-90px) scale(.6)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+.react-jump canvas{animation:standJump .8s ease}
+@keyframes standJump{0%,100%{transform:translateY(0)}35%{transform:translateY(-64px) scale(1.06)}55%{transform:translateY(0) scale(1.12,.82)}75%{transform:translateY(-22px)}}
+.react-flip canvas{animation:standFlip .9s ease}
+@keyframes standFlip{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.react-serious canvas{animation:standSerious .7s ease}
+@keyframes standSerious{0%,100%{transform:scale(1)}30%{transform:scale(1.1) rotate(-3deg)}60%{transform:scale(1.1) rotate(3deg)}}
+.react-sad canvas{animation:standSad 1.1s ease forwards;filter:saturate(.45) brightness(.8)}
+@keyframes standSad{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(26px) rotate(-7deg) scale(.94)}}
+.standings-ov .ov-btns{margin-top:14px}
