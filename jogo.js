@@ -6395,13 +6395,13 @@ const PRISAO_GEO={
      corredor central entre duas paredes e lasers horizontais. */
   bounds:{l:278,r:1002,t:34,b:686},
   celas:[
-    {nome:'amarela',col:'#FFCA45',spawn:{x:515,y:125},gate:{x:515,y:42},
+    {nome:'amarela',col:'#FFCA45',spawn:{x:465,y:238},gate:{x:515,y:42},
      out:{x:515,y:205},open:{x:515,y:200},outId:35,inRect:{x:431,y:10,w:168,h:140}},
-    {nome:'azul',col:'#35C4FF',spawn:{x:795,y:125},gate:{x:795,y:42},
+    {nome:'azul',col:'#35C4FF',spawn:{x:855,y:238},gate:{x:795,y:42},
      out:{x:795,y:205},open:{x:795,y:200},outId:36,inRect:{x:711,y:10,w:168,h:140}},
-    {nome:'vermelha',col:'#FF4757',spawn:{x:515,y:595},gate:{x:515,y:678},
+    {nome:'vermelha',col:'#FF4757',spawn:{x:465,y:462},gate:{x:515,y:678},
      out:{x:515,y:515},open:{x:515,y:520},outId:37,inRect:{x:431,y:570,w:168,h:140}},
-    {nome:'verde',col:'#2ED573',spawn:{x:795,y:595},gate:{x:795,y:678},
+    {nome:'verde',col:'#2ED573',spawn:{x:855,y:462},gate:{x:795,y:678},
      out:{x:795,y:515},open:{x:795,y:520},outId:38,inRect:{x:711,y:570,w:168,h:140}}],
   cols:[320,465,560,660,760,855,960],rows:[125,205,360,515,595],
   /* salas fechadas com ventoinha (centro + cela dona da cor) */
