@@ -1449,7 +1449,7 @@ function dashInfo(e){
     if(m.id==='zumbi')return{label:'💪 OMBRADA!',cd:CONFIG.zumbi.dashHumanoCd};
     if(m.id==='basquete')return{label:'🏀 ARREMESSAR!',cd:CONFIG.dashCd.ombrada};
     if(m.id==='obstaculos')return{label:'🔃 INVERTER!',cd:.28};
-    if(m.id==='pizza')return{label:'🍕 SOLTAR!',cd:.35};
+    if(m.id==='pizza')return{label:'🍕',cd:.35};
   }
   return{label:'💪 OMBRADA!',cd:CONFIG.dashCd.ombrada};
 }
@@ -7557,9 +7557,9 @@ function pizzaTintedScene(donos){
   PIZZA_TINT_CACHE={key,canvas:cv};return cv;}
 MODES.push(
 { id:'pizza',name:'HORA DA PIZZA',time:75,noExtras:true,
-  controls:'Joystick anda • encoste pra pegar/entregar • botão solta o item',
+  controls:'Joystick anda • encoste pra pegar/entregar • encoste em outro ingrediente pra trocar',
   objective:'Monte, asse e entregue mais pizzas que todo mundo!',
-  desc:'O chef pede 2 ingredientes no balão da SUA bancada colorida. Pegue nas mesas do centro (um por vez, encostando) e entregue na bancada — ingrediente errado é recusado, botão solta pra trocar!\\nCompletou o pedido, a pizza crua aparece na bancada: leve a um FORNO livre, espere assar e entregue a pizza pronta pro chef = 1 ponto. Pizza pronta no chão pode ser roubada!',
+  desc:'O chef pede 2 ingredientes no balão da SUA bancada colorida. Pegue nas mesas do centro (um por vez, encostando) e entregue na bancada — ingrediente errado é recusado — encoste em outro ingrediente pra trocar, o antigo some!\\nCompletou o pedido, a pizza crua aparece na bancada: leve a um FORNO livre, espere assar e entregue a pizza pronta pro chef = 1 ponto. Pizza pronta no chão pode ser roubada!',
   newOrder(){const pool=Object.keys(PIZZA_ING);
     const a=pick(pool);let b=pick(pool);
     while(b===a)b=pick(pool);return[a,b];},
@@ -7623,12 +7623,7 @@ MODES.push(
   /* botão: mãos cheias solta o item (sem ombrada); mãos vazias
      cai na ombrada normal. Bot nunca solta pelo botão genérico —
      ele decide sozinho no botThink. */
-  onDash(e){const pz=e.pz;
-    if(pz&&pz.carry){
-      if(e.isBot)return true;
-      this.dropCarry(e,false);e.dashCd=.35;e.squash=.16;
-      floater(e.x,e.y-58,'SOLTOU!','#FFFFFF');Sound.pop();}
-    return true; /* sem ombrada na pizza: botão só solta item */},
+  onDash(){return true;}, /* sem jogar no chão e sem ombrada */
   onHit(victim,attacker){const pz=victim.pz;
     if(!pz||pz.hitCd>0)return;
     pz.hitCd=1.4;
@@ -7699,6 +7694,19 @@ MODES.push(
       const dCounter=this.rectDist(e.x,e.y,corner.rect);
       if(pz.carry){
         const c=pz.carry;
+        /* trocar de ingrediente encostando em outro: o antigo some */
+        if(c.kind==='ing'&&pz.pickCd<=0){
+          let best=null,bd=64;
+          for(const ing of Object.keys(G.stations)){
+            if(ing===c.ing)continue;
+            if(e.isBot&&!this.needed(e,ing)&&pz.botWrong!==ing)continue;
+            const st=G.stations[ing],d=dist(e.x,e.y,st.x,st.y);
+            if(d<bd){bd=d;best=ing;}}
+          if(best){pz.carry={kind:'ing',ing:best,owner:e};
+            pz.pickCd=.65;pz.botWrong=null;e.squash=.16;Sound.pop();
+            floater(e.x,e.y-62,PIZZA_ING[best].emoji+' TROCOU!','#7ED957');
+            if(!e.isHost)sendTo(e.id,{k:'vib',ms:40});
+            continue;}}
         if(dCounter<46){
           if(c.kind==='ing'){
             const idx=pz.order.findIndex((o,i)=>o===c.ing&&!pz.got[i]);
@@ -7714,7 +7722,7 @@ MODES.push(
               if(!e.isHost)sendTo(e.id,{k:'vib',ms:55});}
             else if(pz.refuseCd<=0){pz.refuseCd=1.7;pz.shakeT=.45;
               ms.stats.recusas++;Sound.error();e.squash=.24;
-              floater(e.x,e.y-62,'NÃO É ESSE! ✗ botão solta','#FF8FA3');}}
+              floater(e.x,e.y-62,'NÃO É ESSE! ✗ troca na mesa','#FF8FA3');}}
           else if(c.kind==='ready'){
             const owner=c.owner;pz.carry=null;pz.pts++;
             ms.stats.pizzas++;e.squash=-.3;
@@ -7792,7 +7800,7 @@ MODES.push(
             const quer=this.needed(e,best);
             floater(e.x,e.y-62,PIZZA_ING[best].emoji+' '+
               PIZZA_ING[best].nome.toUpperCase()+
-              (quer?'! → SUA BANCADA':'? botão solta'),
+              (quer?'! → SUA BANCADA':'? troca na mesa'),
               quer?'#7ED957':'#FFD9A0');
             if(!e.isHost)sendTo(e.id,{k:'vib',ms:40});}}}}
     if(!ms.warned10&&Host.t<=10.5&&Host.phase==='play'){
@@ -7817,11 +7825,11 @@ MODES.push(
       if(pz.carry.kind==='ready')
         return'🍕 PRONTA → SUA BANCADA! ('+pz.pts+' pizza(s))';
       if(pz.carry.kind==='raw')
-        return'🍕 crua → FORNO LIVRE! botão solta';
+        return'🍕 crua → FORNO LIVRE!';
       return PIZZA_ING[pz.carry.ing].emoji+
         (this.needed(e,pz.carry.ing)?
-          ' → SUA BANCADA! botão solta':
-          ' não é do pedido! botão solta');}
+          ' → SUA BANCADA!':
+          ' não é do pedido! troca na mesa');}
     if(pz.counterPizza)return'🍕 Pizza montada na bancada — pegue e asse!';
     const meuForno=this.ms&&this.ms.ovens.find(o=>o.owner===e&&
       o.state!=='free');
@@ -7965,7 +7973,7 @@ MODES.push(
     if(pz.dropT>0){pz.dropT-=dt;
       if(pz.dropT<=0&&pz.carry&&pz.carry.kind==='ing'&&
           !this.needed(b,pz.carry.ing)){
-        this.dropCarry(b,false);pz.botWrong=null;pz.planT=0;}}
+        pz.carry=null;pz.botWrong=null;pz.planT=0; /* some, sem chão */}}
     let tx=pz.tx,ty=pz.ty;
     if(pz.path&&pz.path.length){
       while(pz.pathI<pz.path.length-1&&
