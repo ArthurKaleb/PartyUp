@@ -8984,11 +8984,15 @@ function endRound(){
   // tela do vencedor (pedido do Luciano): sem painel, só o ganhador,
   // sem coroa, "NOME VENCEU!" em cima e o número do jogo embaixo
   const win=list[0]&&list[0].e;
-  $('#res-title').textContent=win?(win.name+' VENCEU!'):'NINGUÉM VENCEU!';
+  const empatados=list.length?list.filter(x=>Math.abs(x.m-list[0].m)<.001)
+    .map(x=>x.e):[];
+  $('#res-title').textContent=!win?'NINGUÉM VENCEU!':
+    empatados.length>1?('EMPATE! '+empatados.map(e=>e.name).join(' e ')+
+      ' VENCERAM!'):(win.name+' VENCEU!');
   $('#res-sub').textContent='Jogo '+(Host.qi+1)+' de '+Host.queue.length;
   $('#res-next').textContent=last?'VER O CAMPEÃO ★':'PRÓXIMO JOGO ▶';
   const resAv=$('#res-av');resAv.innerHTML='';
-  if(win)resAv.appendChild(heroCanvas(win.avatar,96));
+  empatados.forEach(e=>resAv.appendChild(heroCanvas(e.avatar,96)));
   $('#ov-results').classList.add('on');
   if(list[0]&&!list[0].e.isHost)sendTo(list[0].e.id,{k:'vib',ms:[90,50,90,50,220]});
   Sound.cheer();
@@ -9031,12 +9035,14 @@ function showFinal(){
   participants().forEach(e=>{e.bomb=false;e.ghost=false;e.alive=true;});
   const list=participants().slice().sort((a,b)=>b.total-a.total);
   const champ=list[0];
-  // final no mesmo espírito: só o campeão, sem painel nem troféu na cabeça
-  $('#final-title').textContent=champ?(champ.name+' VENCEU A FESTA!'):'FIM DA FESTA!';
+  const champs=list.length?list.filter(e=>e.total===champ.total):[];
+  $('#final-title').textContent=!champ?'FIM DA FESTA!':
+    champs.length>1?('EMPATE! '+champs.map(e=>e.name).join(' e ')+
+      ' VENCERAM A FESTA!'):(champ.name+' VENCEU A FESTA!');
   $('#final-sub').textContent='Festa com '+Host.queue.length+
     (Host.queue.length===1?' jogo':' jogos');
   const finAv=$('#final-av');finAv.innerHTML='';
-  if(champ)finAv.appendChild(heroCanvas(champ.avatar,96));
+  champs.forEach(e=>finAv.appendChild(heroCanvas(e.avatar,96)));
   $('#ov-results').classList.remove('on');
   $('#ov-final').classList.add('on');
   Sound.fanfare();setTimeout(()=>Sound.cheer(),500);
