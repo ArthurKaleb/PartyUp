@@ -1208,7 +1208,7 @@ const CONFIG={
      TUDO e dá invencibilidade pra levantar e sair da rua. */
   banco:{capacidade:3,ouroValor:3,lentoItem:.085,lentoOuro:.12,
     atordoaPolicia:1.5,invulnPolicia:2.9,atordoaOmbrada:.55,
-    estoqueBase:4,policiaVel:[0,262,304,344],
+    estoqueBase:4,policiaVel:[0,294,341,386],
     ouroChance:[0,.08,.12,.22]},
 };
 const PLAYER_SYMBOLS=['★','●','▲','■','◆','♥','✚','⬟','⬢','✿','☀','☾'];
@@ -4921,14 +4921,14 @@ SCENES.banco=function(x){const rnd=sr(707),G=BANCO_GEO,ink='#100E24';
   x.fillStyle='rgba(255,243,214,.75)';
   x.fillRect(G.streetL+12,64,6,H-64);x.fillRect(G.streetR-18,64,6,H-64);
   x.fillStyle='#FFCA45';
-  for(let py=78;py<H-40;py+=64)rrPath(x,496,py,9,38,4),x.fill();
+  for(let py=78;py<H-40;py+=64)rrPath(x,(G.streetL+G.streetR)/2-4.5,py,9,38,4),x.fill();
   /* setas de sentido pintadas nas pistas */
   const arrow=(ax,ay,dir)=>{x.save();x.translate(ax,ay);x.scale(1,dir);
     x.fillStyle='rgba(255,243,214,.4)';
     x.beginPath();x.moveTo(0,34);x.lineTo(20,6);x.lineTo(8,6);x.lineTo(8,-34);
     x.lineTo(-8,-34);x.lineTo(-8,6);x.lineTo(-20,6);x.closePath();x.fill();
     x.restore();};
-  arrow(424,150,1);arrow(424,576,1);arrow(578,150,-1);arrow(578,576,-1);
+  arrow(720,150,1);arrow(720,576,1);arrow(490,150,-1);arrow(490,576,-1);
   /* faixas de pedestre atravessando a rua */
   for(const cy of[210,514]){
     for(let px=G.streetL+18;px<G.streetR-48;px+=42){
@@ -5365,22 +5365,28 @@ MODES.push(
       {x:720,y:160,dir:1,factor:1.03,phase:2.1,kind:'verde'}];},
   policeVel(){const C=CONFIG.banco;
     return C.policiaVel[this.ms.phase||1]||C.policiaVel[1];},
-  spawnLoot(forceGold){const C=CONFIG.banco,G=BANCO_GEO,ms=this.ms;
+  lootSpotOk(bx,by){const G=BANCO_GEO;
+    /* só nasce onde dá pra chegar andando: bolsão da entrada do
+       banco, em frente às mesas. Nada dentro da fachada (parede),
+       atrás das mesas nem no interior selado atrás dos balcões. */
+    if(bx<932||bx>992||by<238||by>492)return false;
+    for(const r of this.solids())
+      if(bx>r.x-30&&bx<r.x+r.w+30&&by>r.y-30&&by<r.y+r.h+30)
+        return false;
+    if(dist(bx,by,G.vault.x,G.vault.y)<G.vault.r+56)return false;
+    return true;},
+  spawnLoot(forceGold){const C=CONFIG.banco,ms=this.ms;
     const ph=ms.phase||1;
     const gold=forceGold||Math.random()<C.ouroChance[ph];
-    let bx=900,by=360,achou=false;
-    for(let tent=0;tent<60;tent++){
-      if(Math.random()<.45){bx=rand(940,1000);by=rand(215,515);}
-      else{bx=rand(930,1175);by=rand(105,640);}
-      if(G.counters.some(c=>bx>c.x-38&&bx<c.x+c.w+38&&
-          by>c.y-38&&by<c.y+c.h+38))continue;
-      if(dist(bx,by,G.vault.x,G.vault.y)<G.vault.r+54)continue;
-      if(ms.loot.some(o=>dist(bx,by,o.x,o.y)<64))continue;
-      if(participants().some(e=>dist(bx,by,e.x,e.y)<76))continue;
-      if(dist(bx,by,1170,105)<72||dist(bx,by,1170,625)<72)continue;
+    let bx=962,by=360,achou=false;
+    for(let tent=0;tent<80;tent++){
+      bx=rand(936,988);by=rand(242,488);
+      if(!this.lootSpotOk(bx,by))continue;
+      if(ms.loot.some(o=>dist(bx,by,o.x,o.y)<58))continue;
+      if(participants().some(e=>dist(bx,by,e.x,e.y)<70))continue;
       achou=true;break;}
-    if(!achou){const seguros=[[965,250],[965,470],[965,360],
-        [1072,150],[1072,580],[965,140],[965,600]];
+    if(!achou){const seguros=[[962,262],[962,330],[962,398],[962,466],
+        [962,296],[962,364],[962,432]];
       seguros.sort((p,q)=>Math.min(...ms.loot.map(o=>dist(q[0],q[1],o.x,o.y)))-
         Math.min(...ms.loot.map(o=>dist(p[0],p[1],o.x,o.y))));
       bx=seguros[0][0];by=seguros[0][1];}
@@ -5446,7 +5452,12 @@ MODES.push(
       '🚗 O trânsito acelerou!');
     if(ph!==ms.phasePrev){ms.phasePrev=ph;
       if(ph>=3&&ms.police.length<3){
-        ms.police.push({x:490,y:850,dir:-1,factor:1.08,phase:4.2,kind:'amarelo'});
+        const ocupados=ms.police.filter(c=>c.x===490).map(c=>c.y);
+        let melhorY=870,melhorD=-1;
+        for(let yy=-160;yy<=880;yy+=20){
+          const d=Math.min(...ocupados.map(o=>Math.abs(o-yy)));
+          if(d>melhorD){melhorD=d;melhorY=yy;}}
+        ms.police.push({x:490,y:melhorY,dir:-1,factor:1.08,phase:4.2,kind:'amarelo'});
         Sound.horn();}}
     stepPhysics(dt,{bounds:'rect',marginL:30,marginR:W-30,
       marginT:70,marginB:H-30,speed:352});
@@ -5466,12 +5477,22 @@ MODES.push(
     const vel=this.policeVel();
     for(const car of ms.police){
       car.y+=car.dir*vel*car.factor*dt;
-      if(car.dir>0&&car.y>H+150)car.y=-150;
-      if(car.dir<0&&car.y<-150)car.y=H+150;}
+      if(car.dir>0&&car.y>H+170)car.y=-170;
+      if(car.dir<0&&car.y<-170)car.y=H+170;}
+    /* nunca colados: mesma faixa mantém distância mínima entre
+       centros (carro tem 282 de comprimento; 410 = 128 livres) */
+    for(let i=0;i<ms.police.length;i++)
+      for(let j=0;j<ms.police.length;j++){
+        if(i===j)continue;
+        const a=ms.police[i],b=ms.police[j];
+        if(a.x!==b.x||a.dir!==b.dir)continue;
+        let gap=(b.y-a.y)*a.dir;const ciclo=H+340;
+        gap=((gap%ciclo)+ciclo)%ciclo;
+        if(gap>0&&gap<410)a.y-=a.dir*(410-gap);}
     for(const e of aliveList()){
       if(e.invuln>0)continue;
       for(const car of ms.police)
-        if(Math.abs(e.x-car.x)<58&&Math.abs(e.y-car.y)<108){
+        if(Math.abs(e.x-car.x)<65&&Math.abs(e.y-car.y)<121){
           this.policeHit(e,car);break;}}
     /* saque no chão: desliza, para e espera ser roubado */
     for(const it of ms.loot){
@@ -5684,7 +5705,7 @@ MODES.push(
     drawScene('banco');
     /* faróis + giroflex tingindo o asfalto (sob os heróis) */
     for(const car of ms.police){
-      const frontY=car.y+car.dir*112;
+      const frontY=car.y+car.dir*126;
       const cone=actx.createLinearGradient(car.x,frontY,
         car.x,frontY+car.dir*190);
       cone.addColorStop(0,'rgba(255,240,180,.34)');
@@ -5761,8 +5782,8 @@ MODES.push(
         :'cenas/banco/objetos/carro-civil-amarelo.png';
       const rot=car.kind==='verde'?(car.dir<0?Math.PI:0)
         :(car.dir>0?Math.PI:0);
-      if(!drawAssetObj(spr,car.x,car.y,142,252,rot))
-        actx.drawImage(bancoPoliceSprite(car.dir),car.x-62,car.y-98,124,196);}
+      if(!drawAssetObj(spr,car.x,car.y,159,282,rot))
+        actx.drawImage(bancoPoliceSprite(car.dir),car.x-70,car.y-110,139,220);}
     /* saque nas costas/cabeça + estrelinhas do atordoamento */
     for(const e of aliveList()){
       if(e.carry&&e.carry.length){
