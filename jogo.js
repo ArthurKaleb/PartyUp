@@ -6375,8 +6375,11 @@ MODES.push(
    pads coloridos menores nos cantos); TODAS as paredes são o
    sprite cenas/prisao/objetos/parede.png desenhado EXATAMENTE
    sobre as caixas de colisão abaixo — imagem e física nunca
-   desencontram. Porta = portao.png tingido da cor do jogador,
-   com 2 fechaduras de progresso desenhadas por cima.
+   desencontram. Saída = baia da referência do Arthur (30/12/2026):
+   arco brilhante + chevrons no piso + painel + tiles de chave,
+   em saida-base/saida-cor.png, recolorida pra cor exata do dono
+   da cela (cela vazia fica na cor base dela), girada 180° embaixo,
+   com 2 fechaduras de progresso e placar sobre o painel.
    MECÂNICA (Arthur, 28/12/2026): UMA chave dourada por vez no
    mapa, qualquer um pega; cada jogador tem a SUA porta no canto
    e precisa colocar DUAS chaves nela pra escapar/vencer. Ao
@@ -6505,6 +6508,26 @@ function prisaoHue(hex){const n=parseInt(hex.slice(1),16);
   if(!d)return 0;
   let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;
   return ((h*60)+360)%360;}
+/* saída da prisão em duas camadas (referência do Arthur, 30/12/2026):
+   saida-base.png = piso/painel/tiles de chave; saida-cor.png = arco
+   brilhante + chevrons em cinza de sombreamento, recoloridos aqui
+   pra cor EXATA do jogador (dono da cela). Cache por cor. */
+const PRISAO_SAIDA_CACHE={};
+function prisaoSaidaCor(col){
+  if(PRISAO_SAIDA_CACHE[col])return PRISAO_SAIDA_CACHE[col];
+  const img=assetImg('cenas/prisao/objetos/saida-cor.png');
+  if(!img)return null;
+  const c=document.createElement('canvas');
+  c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const x=c.getContext('2d');x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  const n=parseInt(col.slice(1),16);
+  const cr=(n>>16)&255,cg=(n>>8)&255,cb=n&255;
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;
+    const f=p[i]/185; /* 185 = tom cheio do arco; chevron vem mais escuro */
+    p[i]=Math.min(255,cr*f);p[i+1]=Math.min(255,cg*f);
+    p[i+2]=Math.min(255,cb*f);}
+  x.putImageData(d,0,0);PRISAO_SAIDA_CACHE[col]=c;return c;}
 /* cenário de reserva (só se cenas/prisao/fundo.webp faltar) */
 SCENES.prisao=function(x){const rnd=sr(606);
   x.fillStyle=sgrad(x,0,0,0,H,[[0,'#16294F'],[.55,'#122242'],[1,'#0D1A36']]);
@@ -6831,11 +6854,12 @@ MODES.push(
     drawScene('prisao');
     /* anel da cor da cela sob cada herói (identidade no labirinto) */
     for(const e of aliveList()){const c=e.prisaoCela;if(!c)continue;
-      actx.strokeStyle=c.col;actx.globalAlpha=.85;actx.lineWidth=4;
+      const corE=COLORS[e.avatar.color]||c.col;
+      actx.strokeStyle=corE;actx.globalAlpha=.85;actx.lineWidth=4;
       actx.beginPath();actx.ellipse(e.x,e.y+19,27,11,0,0,7);actx.stroke();
       actx.globalAlpha=1;
-      if(e.prisaoKey){ /* portão alvo pulsando */
-        actx.strokeStyle=c.col;actx.lineWidth=4.5;
+      if(e.prisaoKey){ /* saída alvo pulsando */
+        actx.strokeStyle=corE;actx.lineWidth=4.5;
         actx.setLineDash([10,8]);actx.lineDashOffset=-t*46;
         actx.beginPath();actx.arc(c.gate.x,c.gate.y,
           52+Math.sin(t*6)*4,0,7);actx.stroke();actx.setLineDash([]);}}
@@ -6875,31 +6899,45 @@ MODES.push(
       else{actx.fillStyle='#9AA7BD';actx.fillRect(r.x,r.y,r.w,r.h);
         actx.lineWidth=3;actx.strokeStyle='#3A4358';
         actx.strokeRect(r.x,r.y,r.w,r.h);}}
-    /* portas dos cantos (128px, tingidas da cor do dono) com as
-       duas fechaduras de progresso e o placar 0/2 · 1/2 · 2/2 */
+    /* saídas dos cantos no estilo da referência: baia inteira da
+       cela (168x128) com arco + chevrons na cor exata do dono,
+       painel no meio e tiles de chave; embaixo gira 180° pra
+       apontar pra fora. Fechaduras + placar sobre o painel. */
     for(const c of PRISAO_GEO.celas){
       const dono=participants().find(e=>e.prisaoCela===c);
       const prog=dono?(dono.prisaoEscapes||0):0;
-      const spr=tintedAsset('cenas/prisao/objetos/portao.png',c.col);
-      if(spr)actx.drawImage(spr,c.gate.x-64,c.gate.y-29,128,58);
-      else if(!drawAssetObj('cenas/prisao/objetos/portao.png',
-          c.gate.x,c.gate.y,128,58)){
-        actx.fillStyle=c.col;actx.fillRect(c.gate.x-64,c.gate.y-10,28,20);
-        actx.fillRect(c.gate.x+36,c.gate.y-10,28,20);}
-      for(let i=0;i<2;i++){ /* fechadura acende ao depositar */
-        const lx=c.gate.x+(i?46:-46),ly=c.gate.y,acesa=prog>i;
+      const corSaida=dono?(COLORS[dono.avatar.color]||c.col):c.col;
+      const base=assetImg('cenas/prisao/objetos/saida-base.png');
+      const camada=prisaoSaidaCor(corSaida);
+      if(base&&camada){
+        const r=c.inRect,baixo=c.gate.y>H/2;
+        actx.save();
+        if(!dono)actx.globalAlpha=.72; /* cela vazia: saída apagada */
+        actx.translate(r.x+r.w/2,r.y+r.h/2);
+        if(baixo)actx.rotate(Math.PI);
+        actx.drawImage(base,-r.w/2,-r.h/2,r.w,r.h);
+        actx.drawImage(camada,-r.w/2,-r.h/2,r.w,r.h);
+        actx.restore();}
+      else{ /* reserva se as imagens da saída faltarem */
+        const spr=tintedAsset('cenas/prisao/objetos/portao.png',corSaida);
+        if(spr)actx.drawImage(spr,c.gate.x-64,c.gate.y-29,128,58);
+        else{actx.fillStyle=corSaida;
+          actx.fillRect(c.gate.x-64,c.gate.y-10,28,20);
+          actx.fillRect(c.gate.x+36,c.gate.y-10,28,20);}}
+      for(let i=0;i<2;i++){ /* fechadurinha acende ao depositar */
+        const lx=c.gate.x+(i?38:-38),ly=c.gate.y,acesa=prog>i;
         actx.save();actx.translate(lx,ly);
-        actx.strokeStyle=ink;actx.lineWidth=3;
-        actx.beginPath();actx.arc(0,-6,7,Math.PI,0);actx.stroke();
+        actx.strokeStyle=ink;actx.lineWidth=2.4;
+        actx.beginPath();actx.arc(0,-4,5,Math.PI,0);actx.stroke();
         actx.fillStyle=acesa?'#FFCA45':'#2A3350';
-        actx.beginPath();actx.roundRect(-11,-6,22,19,4);
+        actx.beginPath();actx.roundRect(-8,-4,16,14,3);
         actx.fill();actx.stroke();
         actx.fillStyle=acesa?ink:'#8FA3C8';
-        actx.beginPath();actx.arc(0,2,3.4,0,7);actx.fill();
-        actx.fillRect(-1.6,2,3.2,6);actx.restore();}
-      actx.font='800 27px Fredoka';actx.textAlign='center';
+        actx.beginPath();actx.arc(0,2,2.6,0,7);actx.fill();
+        actx.fillRect(-1.2,2,2.4,4.5);actx.restore();}
+      actx.font='800 18px Fredoka';actx.textAlign='center';
       actx.textBaseline='middle';
-      actx.lineWidth=6;actx.strokeStyle=ink;
+      actx.lineWidth=5;actx.strokeStyle=ink;
       actx.strokeText(prog+'/2',c.gate.x,c.gate.y+1);
       actx.fillStyle=prog>=2?'#FFCA45':'#FFFFFF';
       actx.fillText(prog+'/2',c.gate.x,c.gate.y+1);
