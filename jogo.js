@@ -6379,7 +6379,7 @@ MODES.push(
    arco brilhante + chevrons no piso + painel + tiles de chave,
    em saida-base/saida-cor.png, recolorida pra cor exata do dono
    da cela (cela vazia fica na cor base dela), girada 180° embaixo,
-   com 2 fechaduras de progresso e placar sobre o painel.
+   com 2 fechadurinhas de progresso sobre o painel (sem número).
    MECÂNICA (Arthur, 28/12/2026): UMA chave dourada por vez no
    mapa, qualquer um pega; cada jogador tem a SUA porta no canto
    e precisa colocar DUAS chaves nela pra escapar/vencer. Ao
@@ -6902,7 +6902,8 @@ MODES.push(
     /* saídas dos cantos no estilo da referência: baia inteira da
        cela (168x128) com arco + chevrons na cor exata do dono,
        painel no meio e tiles de chave; embaixo gira 180° pra
-       apontar pra fora. Fechaduras + placar sobre o painel. */
+       apontar pra fora. Base transparente: o piso da arena
+       aparece em volta, sem retângulo colado. */
     for(const c of PRISAO_GEO.celas){
       const dono=participants().find(e=>e.prisaoCela===c);
       const prog=dono?(dono.prisaoEscapes||0):0;
@@ -6935,13 +6936,7 @@ MODES.push(
         actx.fillStyle=acesa?ink:'#8FA3C8';
         actx.beginPath();actx.arc(0,2,2.6,0,7);actx.fill();
         actx.fillRect(-1.2,2,2.4,4.5);actx.restore();}
-      actx.font='800 18px Fredoka';actx.textAlign='center';
-      actx.textBaseline='middle';
-      actx.lineWidth=5;actx.strokeStyle=ink;
-      actx.strokeText(prog+'/2',c.gate.x,c.gate.y+1);
-      actx.fillStyle=prog>=2?'#FFCA45':'#FFFFFF';
-      actx.fillText(prog+'/2',c.gate.x,c.gate.y+1);
-      actx.textBaseline='alphabetic';}
+}
     /* lasers verticais (efeito): emissores + feixe por estado */
     for(const l of ms.lasers){
       const st=prisaoLaserState(l,t);
