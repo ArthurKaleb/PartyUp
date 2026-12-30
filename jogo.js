@@ -1403,11 +1403,116 @@ addEventListener('resize',updateRotateHint);
 addEventListener('orientationchange',updateRotateHint);
 setInterval(updateRotateHint,300);updateRotateHint();
 addEventListener('resize',fitArena);
+/* Intensidade do brilho da moldura (Arthur, 30/12/2026: "o esfumado
+   esta muito forte, um personagem pequeno ja deixa quase tudo vermelho.
+   diminui"). Halo contido perto da borda, sem lavar a tela: blur,
+   saturacao, opacidade, expansao e alcance do boneco bem menores. */
+const GLOW_TUNE={pad:48,ring:2,blur:5,saturate:1.15,brightness:1,
+  alpha:.26,expand:6,fade:.6,reach:90,blobBase:18,blobExtra:22,
+  blobAlpha:.32,power:2};
 function fitArena(){
   const wrap=$('#arena-wrap');if(!wrap||!$('#scr-host').classList.contains('on'))return;
   const aw=wrap.clientWidth,ah=wrap.clientHeight;
+  // arena SEMPRE em tamanho cheio (Arthur, 30/12/2026): nada de
+  // encolher pra caber brilho — o brilho fica mais escondido, tudo bem
   const s=Math.min(aw/W,ah/H);
-  arena.style.width=Math.floor(W*s)+'px';arena.style.height=Math.floor(H*s)+'px';
+  const dw=Math.floor(W*s),dh=Math.floor(H*s);
+  arena.style.width=dw+'px';arena.style.height=dh+'px';
+  const gl=$('#arena-glow');
+  if(gl){const pad=GLOW_TUNE.pad; // respiro contido do halo alem da arena
+    gl.style.width=(dw+pad*2)+'px';gl.style.height=(dh+pad*2)+'px';
+    gl.style.left=((aw-dw)/2-pad)+'px';gl.style.top=((ah-dh)/2-pad)+'px';}
+}
+/* Moldura do jogo (Arthur, 30/12/2026): fundo preto, halo difuso na
+   cor correspondente ao tema/borda de cada jogo, nome + tempo no
+   topo no lugar do código. Só durante a partida; lobby/menu intactos. */
+const MODE_GLOW={bomba:'#ff4757',tanque:'#4ade80',zumbi:'#84cc16',
+  dinossauro:'#fb923c',pintor:'#e879f9',galinhas:'#4ade80',
+  banco:'#fbbf24',corrida:'#38bdf8',futebol:'#22c55e',
+  basquete:'#fb923c',prisao:'#7dd3fc',obstaculos:'#a78bfa',pizza:'#f87171'};
+let molduraCache='';
+/* Brilho dinamico localizado (Arthur, 30/12/2026): nao e cor unica do
+   tema — cada trecho da borda brilha na cor do que esta encostado nela
+   naquele lugar (borda esquerda verde -> brilho esquerdo verde; direita
+   vermelha -> brilho direito vermelho), e boneco perto da borda tinge o
+   brilho local na cor dele, mais forte quanto mais perto.
+   Metodo barato: amostra a arena em 72x40 a cada ~110ms, fica so com o
+   anel fino das bordas, desenha ampliado com blur leve num canvas atras
+   da arena sobre o preto; fade parcial a cada amostra suaviza no tempo
+   (sem piscar). Reforco por jogador: blob radial na projecao dele na
+   borda mais proxima. */
+const glowSample=document.createElement('canvas');
+glowSample.width=72;glowSample.height=40;
+let glowLast=0;
+function hexRgb(h){const n=parseInt(h.slice(1),16);
+  return[(n>>16)&255,(n>>8)&255,n&255];}
+function updateGlow(){
+  const gl=$('#arena-glow');if(!gl)return;
+  const now=performance.now();if(now-glowLast<110)return;glowLast=now;
+  if(gl.width!==640){gl.width=640;gl.height=420;}
+  const g=gl.getContext('2d'),GW=gl.width,GH=gl.height;
+  // suavizacao temporal: apaga parte do halo anterior
+  g.globalCompositeOperation='destination-out';
+  g.fillStyle='rgba(0,0,0,'+GLOW_TUNE.fade+')';g.fillRect(0,0,GW,GH);
+  g.globalCompositeOperation='source-over';
+  // amostra das bordas da arena (anel externo de ~3px na miniatura)
+  const sc=glowSample.getContext('2d');
+  sc.globalCompositeOperation='source-over';
+  sc.clearRect(0,0,72,40);sc.drawImage(arena,0,0,72,40);
+  sc.globalCompositeOperation='destination-out';
+  sc.fillRect(GLOW_TUNE.ring,GLOW_TUNE.ring,72-GLOW_TUNE.ring*2,40-GLOW_TUNE.ring*2); // anel fino das bordas
+  const padX=GW*GLOW_TUNE.pad/(parseFloat(gl.style.width)||GW);
+  const padY=GH*GLOW_TUNE.pad/(parseFloat(gl.style.height)||GH);
+  g.save();
+  g.filter='blur('+GLOW_TUNE.blur+'px) saturate('+GLOW_TUNE.saturate+') brightness('+GLOW_TUNE.brightness+')';
+  g.globalAlpha=GLOW_TUNE.alpha;
+  // anel ampliado um pouco alem da arena: a cor vaza pra fora da borda
+  g.drawImage(glowSample,padX-GLOW_TUNE.expand,padY-GLOW_TUNE.expand,
+    GW-padX*2+GLOW_TUNE.expand*2,GH-padY*2+GLOW_TUNE.expand*2);
+  g.restore();
+  // reforco: boneco perto da borda tinge o brilho local na cor dele
+  const aw=GW-padX*2,ah=GH-padY*2;
+  for(const e of participants()){
+    if(!e.alive||e.ghost)continue;
+    const col=COLORS[e.avatar.color]||'#FF4F85';
+    const edges=[{d:e.x,px:padX,py:padY+e.y/H*ah},
+      {d:W-e.x,px:padX+aw,py:padY+e.y/H*ah},
+      {d:e.y,px:padX+e.x/W*aw,py:padY},
+      {d:H-e.y,px:padX+e.x/W*aw,py:padY+ah}];
+    edges.sort((a,b)=>a.d-b.d);
+    const near=edges[0];if(near.d>GLOW_TUNE.reach)continue;
+    const forca=Math.pow(1-near.d/GLOW_TUNE.reach,GLOW_TUNE.power),[r,gg,b]=hexRgb(col);
+    const rad=GLOW_TUNE.blobBase+GLOW_TUNE.blobExtra*forca;
+    const grad=g.createRadialGradient(near.px,near.py,2,near.px,near.py,rad);
+    grad.addColorStop(0,`rgba(${r},${gg},${b},${(GLOW_TUNE.blobAlpha*forca).toFixed(3)})`);
+    grad.addColorStop(1,`rgba(${r},${gg},${b},0)`);
+    g.fillStyle=grad;g.beginPath();g.arc(near.px,near.py,rad,0,7);g.fill();
+  }
+}
+function updateMoldura(){
+  const scr=$('#scr-host');if(!scr)return;
+  const jogando=!!(Host.mode&&Host.phase!=='lobby');
+  if(scr.classList.contains('playing')!==jogando){
+    scr.classList.toggle('playing',jogando);molduraCache='';fitArena();}
+  if(!jogando)return;
+  updateGlow();
+  const m=Host.mode,glow=MODE_GLOW[m.id]||'#fbbf24';
+  const t=Math.max(0,Math.ceil(Host.t));
+  const leader=participants().slice()
+    .sort((a,b)=>(b.total+b.metric)-(a.total+a.metric))[0];
+  const meta=(Host.phase==='play'||Host.phase==='intro')
+    ?(participants().filter(e=>e.alive&&!e.ghost).length+' vivos'+
+      (leader?'  ★ '+(leader.num?leader.num+' ':'')+leader.name:''))
+    :'jogo '+(Host.qi+1)+'/'+Host.queue.length;
+  const chave=m.id+'|'+t+'|'+meta;
+  if(chave===molduraCache)return;molduraCache=chave;
+  scr.style.setProperty('--glow',glow);
+  scr.style.setProperty('--glow-soft',glow+'59');
+  $('#host-game-name').textContent=m.name+'  ·  jogo '+(Host.qi+1)+'/'+Host.queue.length;
+  const tempo=$('#host-game-time');
+  tempo.textContent=(Host.phase==='play'||Host.phase==='intro')?t:'';
+  tempo.classList.toggle('urgente',t<=10&&Host.phase==='play');
+  $('#host-game-meta').textContent=meta;
 }
 
 /* eventos de rede no host */
@@ -9299,6 +9404,7 @@ function drawLobbyAlive(ctx){
 }
 
 function drawArena(){
+  updateMoldura();
   const ctx=actx;ctx.save();
   // tela do vencedor: só o cenário atrás, sem personagens nem HUD
   const winnerScreen=Host.phase==='results'||Host.phase==='final';
@@ -9595,63 +9701,16 @@ function drawEntity(e){
   if(emergeP<1)ctx.restore();
 }
 function drawHUD(){
-  const ctx=actx,m=Host.mode;
-  if(m.id==='prisao'){
-    /* HUD só nos cantos (sobre a mata) e relógio em pílula no
-       centro: nada tampa as saídas de cima do cenário */
-    const t=Math.max(0,Host.t),frac=clamp(t/m.time,0,1);
-    ctx.textAlign='left';ctx.font='600 22px Fredoka';
-    ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=6;
-    ctx.fillStyle='#FFFFFF';ctx.fillText(m.name,18,30);
-    ctx.font='800 16px Nunito';ctx.fillStyle='#bfdbfe';
-    ctx.fillText('jogo '+(Host.qi+1)+'/'+Host.queue.length,20,52);
-    const leader=participants().slice()
-      .sort((a,b)=>(b.total+b.metric)-(a.total+a.metric))[0];
-    ctx.textAlign='right';ctx.font='800 20px Nunito';ctx.fillStyle='#FFFFFF';
-    ctx.fillText(participants().filter(e=>e.alive&&!e.ghost).length+' vivos',W-18,30);
-    if(leader){ctx.font='800 18px Nunito';ctx.fillStyle='#fbbf24';
-      ctx.fillText('★ '+(leader.num?leader.num+' ':'')+leader.name,W-18,52);}
-    ctx.shadowBlur=0;
-    ctx.fillStyle='rgba(23,58,140,.88)';
-    ctx.beginPath();ctx.roundRect(W/2-105,6,210,46,23);ctx.fill();
-    ctx.lineWidth=3;ctx.strokeStyle='#fbbf24';ctx.stroke();
-    ctx.textAlign='center';ctx.font='700 30px Fredoka';
-    ctx.fillStyle=t<=10?'#ff5d73':'#FFFFFF';
-    ctx.fillText(Math.ceil(t)+'',W/2,34);
-    ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(W/2-82,41,164,6);
-    ctx.fillStyle=t<=10?'#ff5d73':'#4ade80';ctx.fillRect(W/2-82,41,164*frac,6);
-    return;}
-  // faixa superior fora da área jogável: jogo, tempo, líder e vivos
-  ctx.fillStyle='rgba(23,58,140,.95)';ctx.fillRect(0,0,W,58);
-  ctx.fillStyle='#fbbf24';ctx.fillRect(0,58,W,3);
-  ctx.textAlign='left';ctx.font='600 25px Fredoka';ctx.fillStyle='#FFFFFF';
-  ctx.fillText(m.name,22,34);
-  ctx.font='800 18px Nunito';ctx.fillStyle='#bfdbfe';
-  ctx.fillText('jogo '+(Host.qi+1)+'/'+Host.queue.length,24,53);
-  const t=Math.max(0,Host.t),frac=clamp(t/m.time,0,1);
-  ctx.textAlign='center';
-  const tPulse=t<=10&&Host.phase==='play'?
-    1+.16*Math.max(0,Math.sin((1-(t%1))*Math.PI)):1;
-  ctx.font='700 '+Math.round(34*tPulse)+'px Fredoka';
-  ctx.fillStyle=t<=10?'#ff5d73':'#FFFFFF';
-  ctx.fillText(Math.ceil(t)+'',W/2,40);
-  ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(W/2-170,47,340,7);
-  ctx.fillStyle=t<=10?'#ff5d73':'#4ade80';ctx.fillRect(W/2-170,47,340*frac,7);
-  const leader=participants().slice()
-    .sort((a,b)=>(b.total+b.metric)-(a.total+a.metric))[0];
-  ctx.textAlign='right';ctx.font='800 23px Nunito';ctx.fillStyle='#FFFFFF';
-  ctx.fillText(participants().filter(e=>e.alive&&!e.ghost).length+' vivos',W-22,32);
-  if(m.id==='pintor'&&Host.t<=CONFIG.pintor.finalDobro&&Host.phase==='play'){
-    ctx.font='800 20px Nunito';ctx.fillStyle='#fbbf24';
-    ctx.fillText('★ ??? placar secreto',W-22,54);}
-  else if(leader){ctx.font='800 20px Nunito';ctx.fillStyle='#fbbf24';
-    ctx.fillText('★ '+(leader.num?leader.num+' ':'')+leader.name,W-22,54);}
+  /* Moldura nova (Arthur, 30/12/2026): nome, tempo, vivos e líder
+     moram na barra preta acima da arena (updateMoldura) — nenhuma
+     faixa cobre o jogo. Aqui só o aviso de evento, pequeno no canto. */
+  const ctx=actx;
   if(Host.event){ctx.textAlign='left';ctx.font='800 20px Nunito';
-    ctx.fillStyle='rgba(23,58,140,.92)';
+    ctx.fillStyle='rgba(0,0,0,.72)';
     const et='EVENTO: '+({gelo:'CHÃO DE GELO',vento:'VENTANIA',apagao:'APAGÃO'})[Host.event.kind]+
       ' '+Math.ceil(Host.event.t)+'s';
-    ctx.fillRect(16,66,ctx.measureText(et).width+22,30);
-    ctx.fillStyle='#86efac';ctx.fillText(et,27,88);}
+    ctx.beginPath();ctx.roundRect(16,12,ctx.measureText(et).width+22,32,10);ctx.fill();
+    ctx.fillStyle='#86efac';ctx.fillText(et,27,35);}
 }
 function drawIntro(){
   const ctx=actx,m=Host.mode;

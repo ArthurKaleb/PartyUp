@@ -1540,3 +1540,31 @@ label.lab{color:var(--soft)}
  radial-gradient(circle at 64% 18%,rgba(255,255,255,.18) 0 2px,transparent 3px),
  radial-gradient(circle at 34% 24%,rgba(255,255,255,.16) 0 2px,transparent 3px),
  linear-gradient(180deg,rgba(0,0,0,.42),transparent 34%,transparent 66%,rgba(0,0,0,.5));pointer-events:none}
+
+/* ---------- moldura do jogo (pedido do Arthur, 30/12/2026) ----------
+   Durante a partida: fundo preto, jogo brilhando com halo difuso na
+   cor correspondente ao tema/borda, nome + tempo no topo no lugar
+   do código da sala, nada cobrindo a arena. Menu/lobby intactos. */
+#host-game-name,#host-game-time,#host-game-meta{display:none}
+#scr-host.playing{background:#000}
+#scr-host.playing #host-bar{background:#000;border-bottom:none;box-shadow:none;
+  padding:6px 16px;flex-wrap:nowrap}
+#scr-host.playing .hlogo,#scr-host.playing #host-bar-info{display:none}
+#scr-host.playing #host-game-name{display:block;font-family:'Fredoka',sans-serif;
+  font-size:24px;font-weight:600;color:#fff;letter-spacing:.5px;white-space:nowrap;
+  text-shadow:0 0 18px var(--glow,#fbbf24)}
+#scr-host.playing #host-game-time{display:block;font-family:'Fredoka',sans-serif;
+  font-size:34px;font-weight:700;color:#fff;line-height:1;min-width:76px;text-align:center;
+  text-shadow:0 0 22px var(--glow,#fbbf24)}
+#scr-host.playing #host-game-time.urgente{color:#ff5d73}
+#scr-host.playing #host-game-meta{display:block;font-size:18px;font-weight:800;
+  color:#fbbf24;white-space:nowrap}
+#scr-host.playing #host-bar button{background:rgba(255,255,255,.10);color:#fff;
+  --edge:rgba(0,0,0,.6);min-height:38px;padding:6px 12px}
+#scr-host.playing #host-main{background:#000}
+#scr-host.playing #arena-wrap{background:#000}
+#scr-host.playing #arena{border-radius:8px;position:relative;z-index:1}
+/* halo dinamico localizado: canvas atras da arena, cores amostradas das
+   bordas + cor do boneco perto da borda (jogo.js updateGlow) */
+#arena-glow{position:absolute;pointer-events:none;display:none;z-index:0}
+#scr-host.playing #arena-glow{display:block}

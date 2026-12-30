@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="assets/logo%20party%20club.png">
 <title>PARTY CLUB — minijogos com celular como controle</title>
 <style>html,body{background:#1d4ed8;background:linear-gradient(180deg,#2f6bff,#1d4ed8 75%,#1e40af)}</style>
-<link rel="stylesheet" href="estilo.css?v=20261230zb">
+<link rel="stylesheet" href="estilo.css?v=20261230zc">
 </head>
 <body>
 <canvas id="bgfx"></canvas>
@@ -134,6 +134,9 @@
   <div id="host-bar">
     <span class="hlogo">PARTY CLUB</span>
     <span id="host-bar-info" style="font-size:22px;color:var(--turq)"></span>
+    <span id="host-game-name"></span>
+    <span id="host-game-time"></span>
+    <span id="host-game-meta"></span>
     <span class="sp"></span>
     <button id="host-pause">PAUSAR</button>
     <button id="host-sound">SOM: ON</button>
@@ -155,6 +158,7 @@
       </div>
     </aside>
     <div id="arena-wrap">
+      <canvas id="arena-glow"></canvas>
       <canvas id="arena" width="1280" height="720"></canvas>
       <div id="lobby-actions">
         <div id="bots-row">
@@ -205,10 +209,10 @@
 
 <div id="rotate-hint"><div class="rh-ico">📱</div><h2>DEITE O CELULAR</h2></div>
 <div id="toast" role="status"></div>
-<script src="peerjs.js?v=20261230zb"></script>
-<script src="qrcode.js?v=20261230zb"></script>
-<script src="rede.js?v=20261230zb"></script>
-<script src="Sons/trilhas.js?v=20261230zb"></script>
-<script src="jogo.js?v=20261230zb"></script>
+<script src="peerjs.js?v=20261230zc"></script>
+<script src="qrcode.js?v=20261230zc"></script>
+<script src="rede.js?v=20261230zc"></script>
+<script src="Sons/trilhas.js?v=20261230zc"></script>
+<script src="jogo.js?v=20261230zc"></script>
 </body>
 </html>
