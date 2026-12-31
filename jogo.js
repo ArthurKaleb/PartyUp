@@ -9697,16 +9697,14 @@ function endRound(){
   const max=Math.max(1,...list.map(x=>x.m));
   const PTS_POR_POSICAO=[5,3,2,1];
   list.forEach(({e,m})=>{e.prevTotal=e.total;
-    const pos=list.findIndex(x=>x.e===e);
+    const pos=list.filter(x=>x.m>m+.001).length;
     e.roundPts=PTS_POR_POSICAO[Math.min(pos,3)];e.total+=e.roundPts;});
   const last=Host.qi>=Host.queue.length-1;
   // tela do vencedor (pedido do Luciano): sem painel, só o ganhador,
   // sem coroa, "NOME VENCEU!" em cima e o número do jogo embaixo
   const win=list[0]&&list[0].e;
-  /* vencedor unico sempre (31/12): empate na metrica desempata por
-     quem sobreviveu mais tempo exato / esta mais a frente */
-  list.sort((a,b)=>b.m-a.m||((b.e.survived||0)-(a.e.survived||0))||(b.e.x-a.e.x));
-  const empatados=list.length?[list[0].e]:[];
+  const empatados=list.length?list.filter(x=>Math.abs(x.m-list[0].m)<.001)
+    .map(x=>x.e):[];
   $('#res-title').textContent=!win?'NINGUÉM VENCEU!':
     empatados.length>1?('EMPATE! '+empatados.map(e=>e.name).join(' e ')+
       ' VENCERAM!'):(win.name+' VENCEU!');
