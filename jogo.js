@@ -1220,7 +1220,7 @@ const CONFIG={
   dinossauro:{topo:178,baixo:582,baseX:726,bocaBase:342,vel0:288,
     velMax:505,desvioVel:405,recupera:2.6},
   pintor:{cd:1.05,finalDobro:10,alcanceLeque:3},
-  legibilidade:{nomeGrandeSeg:3,floatersMax:4,bannerSeg:1.5,shakeMax:6,hitStop:.07},
+  legibilidade:{nomeGrandeSeg:3,floatersMax:4,bannerSeg:1.5,shakeMax:6},
   bomba:{pavioBase:6.4,pavioPorJogador:.9,pavioMin:7.5,pavioMax:12,respawn:.7,
     semDevolucao:1,portadorVel:1.18,portadorDash:1.35,dueloInsetX:175,dueloInsetY:125},
   tanque:{vidas:4,escudoNascimento:1.5,tiroVel:740,tiroVelPorFase:80,
@@ -1698,7 +1698,6 @@ function hitPlayer(victim,attacker,power){
   burst(victim.x,victim.y,COLORS[victim.avatar.color],12,300);
   Sound.thump(clamp(power/700,.15,.55));
   Host.shake=Math.min(CONFIG.legibilidade.shakeMax,Host.shake+power/160);
-  if(power>430)Host.hitStop=CONFIG.legibilidade.hitStop;
   if(attacker&&!attacker.isHost)sendTo(attacker.id,{k:'vib',ms:40});
   if(!victim.isHost)sendTo(victim.id,{k:'vib',ms:90});
   if(Host.mode&&Host.mode.onHit)Host.mode.onHit(victim,attacker,power);
@@ -3686,7 +3685,6 @@ MODES.push(
     burst(e.x,e.y,'#FFF3D6',16,300);
     Sound.dinoBite();Sound.dinoRoar(false);
     Host.shake=Math.min(CONFIG.legibilidade.shakeMax,Host.shake+6);
-    Host.hitStop=Math.max(Host.hitStop||0,CONFIG.legibilidade.hitStop);
     const gx=e.x,gy=e.y;
     eliminate(e,'DEVORADO! 🦖');
     e.x=clamp(gx+170,470,W-80);e.y=clamp(gy,190,H-150);e.vx=e.vy=0;
@@ -9677,7 +9675,8 @@ function startHostLoop(){if(hostRaf)return;lastT=performance.now();
 function stopHostLoop(){cancelAnimationFrame(hostRaf);hostRaf=0;}
 function updateHost(dt){
   if(Host.paused)return;
-  if(Host.hitStop>0){Host.hitStop-=dt;dt*=.12;} // hit-stop curtinho no impacto
+  /* sem hit-stop (pedido do Arthur 30/12/2026): bater nao congela a tela;
+     impacto fica no som/particula/squash/tremida leve */
   Host.shake=Math.max(0,Host.shake-dt*26);
   for(const p of Host.particles){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;p.r+=p.vr*dt;}
   Host.particles=Host.particles.filter(p=>p.t<p.life);
