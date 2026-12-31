@@ -2898,32 +2898,89 @@ function drawScene(id){
 
 
 /* PEGA AS GALINHAS — layout da referência do Arthur (30/12/2026):
-   arena circular de terra no centro cercada de madeira marrom, 4 currais
-   quadrados nos cantos com cerca na cor do dono e PORTA ABERTA voltada
-   pra arena (entra/sai carregando, inclusive pra roubar); a cerca do
-   círculo tem portões alinhados às portas dos currais. */
-const GAL_GEO={cx:640,cy:360,R:332,pw:292,ph:264,door:96,
-  slots:[{x:178,y:164},{x:1102,y:556},{x:1102,y:164},{x:178,y:556}],
+   arena de terra no centro NÃO é círculo: é um TETRADECÁGONO (14 lados
+   retos) cercado de madeira marrom, 4 currais QUADRADOS (264x264, lados
+   retos, cantos 90°) nos cantos com cerca na cor do dono. A PONTA do
+   curral voltada pra arena (canto interno) é a entrada, abertura limpa
+   no canto, SEM folha de porta, e coincide com o VÉRTICE do polígono:
+   a saída da cerca de madeira é o vértice recortado, alinhada com a
+   ponta, corredor reto centro→vértice→curral. Abertura assimétrica
+   (lado horizontal para 70px antes do canto, vertical 16px — proporção
+   da diagonal) pro corte ficar perpendicular ao corredor e o meio da
+   entrada cair na linha da saída. Cerca do curral fora do polígono. */
+const GAL_GEO={cx:640,cy:360,R:338,pw:252,ph:252,door:72,gapX:70,gapY:16,
+  slots:[{x:262,y:186},{x:1018,y:534},{x:1018,y:186},{x:262,y:534}],
   cores:['#FFC21C','#20C93F','#1E9BFF','#FF2E2E']};
 function galDoor(slot){const c=GAL_GEO.slots[slot];
-  return {x:c.x+(c.x<GAL_GEO.cx?GAL_GEO.pw/2:-GAL_GEO.pw/2),y:c.y};}
+  /* a ponta: canto interno do curral, voltado pra arena circular */
+  return {x:c.x+(c.x<GAL_GEO.cx?GAL_GEO.pw/2:-GAL_GEO.pw/2),
+          y:c.y+(c.y<GAL_GEO.cy?GAL_GEO.ph/2:-GAL_GEO.ph/2),
+          sx:c.x<GAL_GEO.cx?1:-1,sy:c.y<GAL_GEO.cy?1:-1};}
 function galGate(slot){const d=galDoor(slot);
+  /* saída = vértice do tetradecágono de frente pra ponta do curral;
+     quadrados puxados pro centro ENCOSTAM na arena: a cerca é recortada
+     exatamente na borda do polígono (sem vão de grama, sem invadir) */
+  let best=null,bd=1e18;
+  for(const [x,y] of galPoly()){const dd=(x-d.x)**2+(y-d.y)**2;
+    if(dd<bd){bd=dd;best={x,y};}}
   const a=Math.atan2(d.y-GAL_GEO.cy,d.x-GAL_GEO.cx);
-  return {a,x:GAL_GEO.cx+Math.cos(a)*GAL_GEO.R,
-          y:GAL_GEO.cy+Math.sin(a)*GAL_GEO.R};}
+  return {a,x:best.x,y:best.y};}
+function galInsidePoly(x,y){const pts=galPoly();let sign=0;
+  for(let k=0;k<14;k++){const [x1,y1]=pts[k],[x2,y2]=pts[(k+1)%14];
+    const cr=(x2-x1)*(y-y1)-(y2-y1)*(x-x1);
+    if(Math.abs(cr)<1e-6)continue;
+    const sg=cr>0?1:-1;if(sign&&sg!==sign)return false;sign=sg;}
+  return true;}
+/* recorta um segmento mantendo só a parte FORA do tetradecágono:
+   a cerca do curral termina encostada na borda da arena */
+function galClipOutside(x1,y1,x2,y2){const pts=galPoly(),ts=[0,1];
+  for(let k=0;k<14;k++){const [ax,ay]=pts[k],[bx,by]=pts[(k+1)%14];
+    const dx=x2-x1,dy=y2-y1,ex=bx-ax,ey=by-ay,den=dx*ey-dy*ex;
+    if(Math.abs(den)<1e-9)continue;
+    const t=((ax-x1)*ey-(ay-y1)*ex)/den,
+          u=((ax-x1)*dy-(ay-y1)*dx)/den;
+    if(t>0&&t<1&&u>=0&&u<=1)ts.push(t);}
+  ts.sort((a,b)=>a-b);const out=[];
+  for(let i=0;i<ts.length-1;i++){const t0=ts[i],t1=ts[i+1];
+    if(t1-t0<1e-4)continue;const tm=(t0+t1)/2;
+    if(!galInsidePoly(x1+(x2-x1)*tm,y1+(y2-y1)*tm))
+      out.push([x1+(x2-x1)*t0,y1+(y2-y1)*t0,
+                x1+(x2-x1)*t1,y1+(y2-y1)*t1]);}
+  return out;}
+/* tetradecágono (14 lados retos, igual referência): vértices a cada
+   360/14°, girado pra ter lado reto à esquerda/direita; os 4 vértices
+   de frente pros currais (167°/193°/347°/13°) são as saídas e coincidem
+   com as pontas dos currais quadrados. */
+function galPoly(){const G=GAL_GEO,pts=[];
+  for(let k=0;k<14;k++){const a=(12.857142857+k*360/14)*Math.PI/180;
+    pts.push([G.cx+Math.cos(a)*G.R,G.cy+Math.sin(a)*G.R]);}
+  return pts;}
+/* Cerca de madeira no TOPO e no FUNDO (vermelho na imagem marcada
+   do Arthur) + a paredinha vertical do MEIO de cada lateral (pins
+   dele: faltou uma paredinha aqui e daqui também). As diagonais
+   laterais de frente pros currais continuam abertas, passagem livre.
+   As cercas quadradas e os currais NÃO se movem. Ficam os 4 lados
+   do topo (k=8..11), os 4 do fundo (k=1..4) e os lados verticais
+   do meio esquerdo (k=6, x=310) e direito (k=13, x=970) do
+   tetradecágono. Desenho e colisão usam estes mesmos segmentos,
+   então onde a cerca sumiu também não colide. */
+const GAL_POLY_SEGS=(()=>{const pts=galPoly(),segs=[];
+  for(let k=0;k<14;k++){
+    if(![1,2,3,4,6,8,9,10,11,13].includes(k))continue;
+    const [x1,y1]=pts[k],[x2,y2]=pts[(k+1)%14];
+    segs.push([x1,y1,x2,y2]);}
+  return segs;})();
 const GAL_SEGS=(()=>{const segs=[],G=GAL_GEO;
   G.slots.forEach((c,slot)=>{const x0=c.x-G.pw/2,x1=c.x+G.pw/2,
-      y0=c.y-G.ph/2,y1=c.y+G.ph/2,d=galDoor(slot),h=G.door/2;
-    segs.push([x0,y0,x1,y0],[x0,y1,x1,y1]);
-    if(d.x===x1){segs.push([x0,y0,x0,y1],[x1,y0,x1,d.y-h],[x1,d.y+h,x1,y1]);}
-    else{segs.push([x1,y0,x1,y1],[x0,y0,x0,d.y-h],[x0,d.y+h,x0,y1]);}});
-  const gates=G.slots.map((_,i)=>galGate(i).a),N=72;
-  for(let i=0;i<N;i++){const a1=i/N*Math.PI*2,a2=(i+1)/N*Math.PI*2,
-      am=(a1+a2)/2;
-    if(gates.some(g=>{let da=Math.abs(am-g)%(Math.PI*2);
-      if(da>Math.PI)da=Math.PI*2-da;return da<.165;}))continue;
-    segs.push([G.cx+Math.cos(a1)*G.R,G.cy+Math.sin(a1)*G.R,
-               G.cx+Math.cos(a2)*G.R,G.cy+Math.sin(a2)*G.R]);}
+      y0=c.y-G.ph/2,y1=c.y+G.ph/2,d=galDoor(slot);
+    /* lados retos do quadrado; os dois lados que chegam na ponta
+       param g px antes do canto interno = abertura na ponta */
+    const ix=d.x,iy=d.y,ox=d.sx>0?x0:x1,oy=d.sy>0?y0:y1;
+    for(const sg of [[ox,oy,ix,oy],[ox,oy,ox,iy],
+              [ox,iy,ix-d.sx*G.gapX,iy],[ix,oy,ix,iy-d.sy*G.gapY]])
+      segs.push(...galClipOutside(...sg));});
+  /* cerca de madeira nos 14 lados retos, recortada nas saídas */
+  segs.push(...GAL_POLY_SEGS);
   return segs;})();
 function galCollide(e){const r=Math.max(10,e.r-3);
   for(const [x1,y1,x2,y2] of GAL_SEGS){
@@ -2936,6 +2993,7 @@ function galCollide(e){const r=Math.max(10,e.r-3);
       const vn=e.vx*ox/dd+e.vy*oy/dd;
       if(vn<0){e.vx-=vn*ox/dd;e.vy-=vn*oy/dd;}}}}
 function galZone(x,y){const G=GAL_GEO;
+  if(galInsidePoly(x,y))return 'arena';
   for(let i=0;i<4;i++){const c=G.slots[i];
     if(Math.abs(x-c.x)<G.pw/2&&Math.abs(y-c.y)<G.ph/2)return i;}
   return Math.hypot(x-G.cx,y-G.cy)<G.R?'arena':'fora';}
@@ -2943,22 +3001,24 @@ function galRoute(b,tx,ty){const G=GAL_GEO,z0=galZone(b.x,b.y),
     z1=galZone(tx,ty);
   if(z0===z1)return [tx,ty];
   const perto=(x,y,r)=>dist(b.x,b.y,x,y)<(r||40);
-  const sair=slot=>{const d=galDoor(slot),g=galGate(slot),
-      sx=G.slots[slot].x<G.cx?1:-1;
-    if(typeof z0==='number')return [d.x+sx*56,d.y];
-    const go=[g.x+Math.cos(g.a)*58,g.y+Math.sin(g.a)*58];
-    if(!perto(go[0],go[1],46))return go;
-    return [g.x-Math.cos(g.a)*58,g.y-Math.sin(g.a)*58];};
-  const entrar=slot=>{const d=galDoor(slot),g=galGate(slot),
-      sx=G.slots[slot].x<G.cx?1:-1;
-    if(z0==='arena'&&!perto(g.x,g.y,86))
-      return [g.x-Math.cos(g.a)*58,g.y-Math.sin(g.a)*58];
-    if(z0==='arena'||z0==='fora'){
-      const go=[g.x+Math.cos(g.a)*58,g.y+Math.sin(g.a)*58];
-      if(!perto(go[0],go[1],42))return go;
-      const dout=[d.x+sx*56,d.y];
-      if(!perto(dout[0],dout[1],40))return dout;
-      return [d.x-sx*52,d.y];}
+  /* corredor reto alinhado: saída do círculo (gate) e ponta do curral
+     estão na mesma linha radial centro→ponta. Pontos do caminho:
+     A = dentro da arena, na linha; B = entre a saída e a ponta;
+     D = dentro do curral, logo depois da ponta (diagonal do canto). */
+  const caminho=slot=>{const g=galGate(slot),c=G.slots[slot],
+      ux=Math.cos(g.a),uy=Math.sin(g.a);
+    return {A:[g.x-ux*70,g.y-uy*70],
+            B:[g.x,g.y],
+            D:[c.x,c.y]};};
+  const seguir=pts=>{for(const pt of pts)
+      if(!perto(pt[0],pt[1],38))return pt;
+    return pts[pts.length-1];};
+  const sair=slot=>{const c=caminho(slot);
+    if(typeof z0==='number')return seguir([c.D,c.B,c.A]);
+    return seguir([c.B,c.A]);};
+  const entrar=slot=>{const c=caminho(slot);
+    if(z0==='arena')return seguir([c.A,c.B,c.D]);
+    if(z0==='fora')return seguir([c.B,c.D]);
     return [tx,ty];};
   if(typeof z0==='number'&&z1==='arena')return sair(z0);
   if(typeof z0==='number'&&typeof z1==='number')return sair(z0);
@@ -2970,10 +3030,7 @@ function galRoute(b,tx,ty){const G=GAL_GEO,z0=galZone(b.x,b.y),
   if(z0==='arena'&&z1==='fora'){
     let bi=0,bd=1e18;G.slots.forEach((_,i)=>{const g=galGate(i),
       d=dist(tx,ty,g.x,g.y);if(d<bd){bd=d;bi=i;}});
-    const g=galGate(bi);
-    if(!perto(g.x,g.y,86))
-      return [g.x-Math.cos(g.a)*58,g.y-Math.sin(g.a)*58];
-    return [g.x+Math.cos(g.a)*58,g.y+Math.sin(g.a)*58];}
+    const c=caminho(bi);return seguir([c.A,c.B]);}
   return [tx,ty];}
 
 MODES.push(
@@ -4186,7 +4243,8 @@ MODES.push(
         stunT:0,stunCd:0};
       placed.push(ch);this.ms.chickens.push(ch);}},
   insidePen(e,pen,pad){pad=pad||0;
-    return Math.abs(e.x-pen.x)<pen.w/2+pad&&Math.abs(e.y-pen.y)<pen.h/2+pad;},
+    return Math.abs(e.x-pen.x)<pen.w/2+pad&&Math.abs(e.y-pen.y)<pen.h/2+pad
+      &&!galInsidePoly(e.x,e.y);},
   onHit(victim,attacker){ // ombrada derruba TODAS as galinhas carregadas
     if(!victim.carry||!victim.carry.length)return;
     const C=CONFIG.galinhas;
@@ -4242,6 +4300,10 @@ MODES.push(
         ch.x+=mx/ml2*spd*dt;ch.y+=my/ml2*spd*dt;
         ch.x=clamp(ch.x,pen.x-pen.w/2+28,pen.x+pen.w/2-28);
         ch.y=clamp(ch.y,pen.y-pen.h/2+28,pen.y+pen.h/2-28);
+        if(pen.x<GAL_GEO.cx)ch.x=Math.min(ch.x,pen.x+36);
+        else ch.x=Math.max(ch.x,pen.x-36);
+        if(pen.y<GAL_GEO.cy)ch.y=Math.min(ch.y,pen.y+36);
+        else ch.y=Math.max(ch.y,pen.y-36);
       }else{ // livre: cisca; fugindo é rápida, arrancada e imprevisível
         let perto=null,pd=1e9;
         for(const e of herois){const d=dist(ch.x,ch.y,e.x,e.y);
@@ -4321,8 +4383,8 @@ MODES.push(
         for(const ch of e.carry){pts+=ch.value;
           if(ch.gold)e.chickGold=(e.chickGold||0)+1;
           ch.state='pen';ch.owner=e;ch.pickCd=C.rouboCd;
-          ch.x=e.pen.x+rand(-e.pen.w/2+42,e.pen.w/2-42);
-          ch.y=e.pen.y+rand(-e.pen.h/2+42,e.pen.h/2-42);
+          ch.x=e.pen.x+(e.pen.x<GAL_GEO.cx?-1:1)*rand(-24,78);
+          ch.y=e.pen.y+(e.pen.y<GAL_GEO.cy?-1:1)*rand(-24,78);
           ch.vx=ch.vy=0;}
         e.carry=[];e.chickPts=(e.chickPts||0)+pts;
         e.squash=-.24;burst(e.x,e.y-30,'#FFCA45',18,280);Sound.deliver();
@@ -4377,78 +4439,122 @@ MODES.push(
     c.width=pen.w+pad*2;c.height=pen.h+pad*2;
     const x2=c.getContext('2d');
     const cx=pen.w/2+pad,cy=pen.h/2+pad,x=pad,y=pad;
-    const sx=pen.x<GAL_GEO.cx?1:-1,gateX=cx+sx*pen.w/2,outerX=cx-sx*pen.w/2;
-    const h=GAL_GEO.door/2;
+    const sx=pen.x<GAL_GEO.cx?1:-1,sy=pen.y<GAL_GEO.cy?1:-1;
+    /* ponta = canto interno (voltado pra arena); abertura limpa ali,
+       sem folha de porta: os dois lados param antes do canto */
+    const ix=cx+sx*pen.w/2,iy=cy+sy*pen.h/2;
+    const ox=cx-sx*pen.w/2,oy=cy-sy*pen.h/2,gx=GAL_GEO.gapX,gy=GAL_GEO.gapY;
+    /* cerca recortada na borda do tetradecágono: quadrado puxado pro
+       centro ENCOSTA na arena, sem vão e sem invadir o interior */
+    const wx=lx=>pen.x+(lx-cx),wy=ly=>pen.y+(ly-cy);
+    const lx2=v=>cx+(v-pen.x),ly2=v=>cy+(v-pen.y);
+    const sides=[[ox,oy,ix,oy],[ox,oy,ox,iy],
+                 [ox,iy,ix-sx*gx,iy],[ix,oy,ix,iy-sy*gy]];
+    const clipped=sides.flatMap(([a,b,c2,d])=>
+      galClipOutside(wx(a),wy(b),wx(c2),wy(d))
+        .map(([p1,p2,p3,p4])=>[lx2(p1),ly2(p2),lx2(p3),ly2(p4)]));
     if(cercaSpr&&mouraoSpr){
-      const segW=146,segH=34;
-      const fenceH=fy=>{for(let fx=x;fx<x+pen.w;fx+=segW)
-        x2.drawImage(cercaSpr,fx,fy-segH/2,Math.min(segW,x+pen.w-fx),segH);};
-      const fenceV=(fx,y1,y2)=>{x2.save();x2.translate(fx,0);
-        x2.rotate(Math.PI/2);
-        for(let fy=y1;fy<y2;fy+=segW)
-          x2.drawImage(cercaSpr,fy,-segH/2,Math.min(segW,y2-fy),segH);
+      const segW=128,segH=52;
+      const fenceH=(fy,xa,xb)=>{const a=Math.min(xa,xb),b=Math.max(xa,xb);
+        for(let fx=a;fx<b;fx+=segW)
+          x2.drawImage(cercaSpr,fx,fy-segH/2,Math.min(segW,b-fx),segH);};
+      const fenceV=(fx,ya,yb)=>{const a=Math.min(ya,yb),b=Math.max(ya,yb);
+        x2.save();x2.translate(fx,0);x2.rotate(Math.PI/2);
+        for(let fy=a;fy<b;fy+=segW)
+          x2.drawImage(cercaSpr,fy,-segH/2,Math.min(segW,b-fy),segH);
         x2.restore();};
-      fenceH(y);fenceH(y+pen.h);fenceV(outerX,y,y+pen.h);
-      fenceV(gateX,y,cy-h);fenceV(gateX,cy+h,y+pen.h);
-      /* porta ABERTA: folha da cerca escancarada pra dentro do curral */
-      x2.save();x2.translate(gateX,cy-h);
-      x2.rotate(sx>0?2.62:.52);
-      x2.drawImage(cercaSpr,0,-segH/2,86,segH);x2.restore();
-      const post=(px,py,big)=>{const ps=big?26:20;
+      for(const [a,b,c2,d] of clipped)
+        if(Math.abs(b-d)<1)fenceH(b,a,c2);else fenceV(a,b,d);
+      const post=(px,py,big)=>{if(galInsidePoly(wx(px),wy(py)))return;
+        const ps=big?20:16;
         x2.drawImage(mouraoSpr,px-ps/2,py-ps/2,ps,ps);};
-      post(x,y,true);post(x+pen.w,y,true);
-      post(x,y+pen.h,true);post(x+pen.w,y+pen.h,true);
-      post(gateX,cy-h,true);post(gateX,cy+h,true);
-      for(let px=x+73;px<x+pen.w-30;px+=73){post(px,y);post(px,y+pen.h);}
-      for(let py=y+66;py<y+pen.h-30;py+=66){
-        post(outerX,py);if(Math.abs(py-cy)>h+16)post(gateX,py);}
-    }else{ // reserva por codigo: trilhos na cor do dono, porta aberta
-      const rail=(x1,y1,x2b,y2)=>{x2.lineCap='round';
-        x2.strokeStyle='#100E24';x2.lineWidth=10;
+      /* cantos fechados + pontas da abertura e do encosto na arena */
+      post(ox,oy,true);post(ix,oy,true);post(ox,iy,true);
+      post(ix-sx*gx,iy,true);post(ix,iy-sy*gy,true);
+      for(const [a,b,c2,d] of clipped){post(a,b,true);post(c2,d,true);}
+      for(let px=x+64;px<x+pen.w-24;px+=64){
+        post(px,oy);if(Math.abs(px-ix)>gx+18)post(px,iy);}
+      for(let py=y+64;py<y+pen.h-24;py+=64){
+        post(ox,py);if(Math.abs(py-iy)>gy+18)post(ix,py);}
+    }else{ // reserva: trilhos retos quadrados, abertura limpa na ponta
+      const rail=(x1,y1,x2b,y2)=>{x2.lineCap='square';
+        x2.strokeStyle='#100E24';x2.lineWidth=13;
         x2.beginPath();x2.moveTo(x1,y1);x2.lineTo(x2b,y2);x2.stroke();
-        x2.strokeStyle=col;x2.lineWidth=6;
+        x2.strokeStyle=col;x2.lineWidth=8;
         x2.beginPath();x2.moveTo(x1,y1);x2.lineTo(x2b,y2);x2.stroke();};
-      rail(x,y,x+pen.w,y);rail(x,y+pen.h,x+pen.w,y+pen.h);
-      rail(outerX,y,outerX,y+pen.h);
-      rail(gateX,y,gateX,cy-h);rail(gateX,cy+h,gateX,y+pen.h);
-      rail(gateX,cy-h,gateX-sx*62,cy-h+58);}
+      for(const [a,b,c2,d] of clipped)rail(a,b,c2,d);}
     this._penCache[key]=c;return c;},
-  /* cerca de madeira marrom seguindo o circulo, com portoes abertos
-     alinhados as portas dos currais */
+  /* cerca de madeira marrom seguindo o circulo, com aberturas limpas
+     (sem folha de portao) alinhadas as pontas dos currais */
+  /* arena de terra em tetradecágono (14 lados retos): cobre a terra
+     redonda do fundo com grama fora do polígono e redesenha a terra
+     (textura do próprio fundo) recortada no polígono */
+  arenaPoly(){
+    const G=GAL_GEO,pts=galPoly();
+    const path=()=>{actx.beginPath();
+      pts.forEach(([x,y],k)=>k?actx.lineTo(x,y):actx.moveTo(x,y));
+      actx.closePath();};
+    if(!this._grassTile){const c=document.createElement('canvas');
+      c.width=c.height=256;const x2=c.getContext('2d'),rnd=sr(77);
+      x2.fillStyle='#93c41e';x2.fillRect(0,0,256,256);
+      for(let n=0;n<260;n++){x2.fillStyle=rnd()<.5?'#a8d62e':'#7fb516';
+        x2.globalAlpha=.25+rnd()*.4;x2.beginPath();
+        x2.ellipse(rnd()*256,rnd()*256,8+rnd()*30,5+rnd()*16,rnd()*3,0,7);
+        x2.fill();}
+      x2.globalAlpha=1;this._grassTile=c;}
+    actx.save();
+    actx.beginPath();actx.arc(G.cx,G.cy,G.R+22,0,7);path();
+    actx.clip('evenodd');
+    actx.fillStyle=actx.createPattern(this._grassTile,'repeat');
+    actx.fillRect(G.cx-G.R-24,G.cy-G.R-24,(G.R+24)*2,(G.R+24)*2);
+    actx.restore();
+    const fundo=assetImg('cenas/galinhas/fundo.webp');
+    actx.save();path();actx.clip();
+    if(fundo)actx.drawImage(fundo,(G.cx-250)*2,(G.cy-250)*2,1000,1000,
+        G.cx-G.R,G.cy-G.R,G.R*2,G.R*2);
+    else{actx.fillStyle='#c97a3d';actx.fillRect(0,0,W,H);}
+    actx.restore();
+    /* borda da terra só onde a cerca continua (topo/fundo): nas
+       laterais abertas não há linha separando centro e currais */
+    actx.lineWidth=7;actx.strokeStyle='#7c4a20';actx.lineCap='square';
+    actx.beginPath();
+    for(const [x1,y1,x2,y2] of GAL_POLY_SEGS){
+      actx.moveTo(x1,y1);actx.lineTo(x2,y2);}
+    actx.stroke();},
+  /* cerca de madeira marrom só nos lados do topo/fundo do
+     tetradecágono; laterais abertas, passagem livre pros currais */
   circleFence(){
     const cercaSpr=tintedAsset('cenas/galinhas/objetos/cerca.png','#9A652F');
     const mouraoSpr=tintedAsset('cenas/galinhas/objetos/mourao.png','#7C4E22');
-    const G=GAL_GEO,gates=G.slots.map((_,i)=>galGate(i));
-    const pertoPortao=a=>gates.some(g=>{let da=Math.abs(a-g.a)%(Math.PI*2);
-      if(da>Math.PI)da=Math.PI*2-da;return da<.175;});
-    if(cercaSpr&&mouraoSpr){
-      const seg=52;
-      for(let a=0;a<Math.PI*2;a+=seg/G.R){
-        const am=a+seg/G.R/2;if(pertoPortao(am))continue;
-        const px=G.cx+Math.cos(am)*G.R,py=G.cy+Math.sin(am)*G.R;
-        actx.save();actx.translate(px,py);actx.rotate(am+Math.PI/2);
-        actx.drawImage(cercaSpr,-seg/2-3,-17,seg+6,34);actx.restore();}
-      for(let a=0;a<Math.PI*2;a+=104/G.R){
-        if(pertoPortao(a))continue;
-        const px=G.cx+Math.cos(a)*G.R,py=G.cy+Math.sin(a)*G.R;
-        actx.drawImage(mouraoSpr,px-11,py-11,22,22);}
-      for(const g of gates){ // mourões do portão + folha escancarada
-        for(const da of[-.175,.175]){
-          const px=G.cx+Math.cos(g.a+da)*G.R,
-                py=G.cy+Math.sin(g.a+da)*G.R;
-          actx.drawImage(mouraoSpr,px-13,py-13,26,26);}
-        const px=G.cx+Math.cos(g.a-.175)*G.R,
-              py=G.cy+Math.sin(g.a-.175)*G.R;
-        actx.save();actx.translate(px,py);
-        actx.rotate(g.a-.175+Math.PI/2+.85);
-        actx.drawImage(cercaSpr,0,-17,92,34);actx.restore();}
+    if(mouraoSpr){
+      /* trilhos RETOS grossos ao longo de cada lado (lê o polígono) */
+      for(const [x1,y1,x2,y2] of GAL_POLY_SEGS){
+        const a=Math.atan2(y2-y1,x2-x1),nx=-Math.sin(a),ny=Math.cos(a);
+        actx.lineCap='square';
+        for(const [off,w,col] of [[-7,7,'#6e421c'],[7,7,'#6e421c'],
+                                  [-7,3.5,'#a06a30'],[7,3.5,'#a06a30']]){
+          actx.strokeStyle=col;actx.lineWidth=w;actx.beginPath();
+          actx.moveTo(x1+nx*off,y1+ny*off);
+          actx.lineTo(x2+nx*off,y2+ny*off);actx.stroke();}
+        const L=Math.hypot(x2-x1,y2-y1);
+        for(let d=26;d<L-10;d+=52){
+          const px=x1+Math.cos(a)*d,py=y1+Math.sin(a)*d;
+          actx.save();actx.translate(px,py);actx.rotate(a);
+          actx.drawImage(mouraoSpr,-9,-9,18,18);actx.restore();}}
+      /* mourão grande só nas pontas onde a cerca para de frente pro
+         curral (corte vermelho→azul), sem fechar a passagem */
+      for(const [x1,y1,x2,y2] of GAL_POLY_SEGS)
+        for(const [px,py] of [[x1,y1],[x2,y2]])
+          if(GAL_GEO.slots.some(c=>Math.abs(px-c.x)<=GAL_GEO.pw/2+2&&
+                                  Math.abs(py-c.y)<=GAL_GEO.ph/2+2))
+            actx.drawImage(mouraoSpr,px-11,py-11,22,22);
     }else{
       actx.lineCap='round';
       for(const [w,col] of [[13,'#5E3B18'],[8,'#9A652F']]){
-        actx.strokeStyle=col;actx.lineWidth=w;
-        for(let i=0;i<4;i++){const a1=gates[i].a+.175,
-            a2=gates[(i+1)%4].a-.175+(i===3?Math.PI*2:0);
-          actx.beginPath();actx.arc(G.cx,G.cy,G.R,a1,a2);actx.stroke();}}}},
+        actx.strokeStyle=col;actx.lineWidth=w;actx.beginPath();
+        for(const [x1,y1,x2,y2] of GAL_POLY_SEGS){
+          actx.moveTo(x1,y1);actx.lineTo(x2,y2);}
+        actx.stroke();}}},
   /* canto sem dono: decoração neutra também em cache */
   decorCanvas(slot,i){
     if(!this._decorCache)this._decorCache={};
@@ -4494,6 +4600,7 @@ MODES.push(
     this._decorCache[dkey]=c;return c;},
   draw(){const ms=this.ms,t=Host.elapsed;
     drawScene('galinhas');
+    this.arenaPoly();
     const ink='#100E24';
     /* 4 currais nos cantos, sempre visiveis (referencia): com dono na
        cor dele, sem dono na cor fixa do canto */
