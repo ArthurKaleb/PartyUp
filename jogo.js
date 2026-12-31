@@ -6050,7 +6050,7 @@ MODES.push(
   desc:'Circuito técnico estilo kart: reta de largada, curvas variadas e seção interna!\\nPista fina com zebra em volta — fora dela a grama segura o carro. Botão é TURBO pra reta, e empurrar o rival pra fora da zebra vale!',
   init(){const list=participants();
     this.ms={phase:1,laps:5,finished:0};
-    list.forEach((e,i)=>{const back=7+Math.floor(i/2)*10,lane=(i%2?26:-26);
+    list.forEach((e,i)=>{const back=4+Math.floor(i/2)*8,lane=(i%2?24:-24);
       const idx=(TRACK.length-back)%TRACK.length,p=TRACK[idx],
         q=TRACK[(idx+4)%TRACK.length];
       const ang=Math.atan2(q.y-p.y,q.x-p.x);
@@ -6059,8 +6059,13 @@ MODES.push(
       e.raceProg=-back;e.racePos=i+1;e.turboT=0;e.pushX=e.pushY=0;
       e.offroad=false;e.finishedAt=0;e.face=1;});},
   nearestIdx(e){let best=e.trackIdx||0,bd=1e18;
-    for(let k=-34;k<=44;k++){const idx=(e.trackIdx+k+TRACK.length)%TRACK.length;
-      const p=TRACK[idx],d=(e.x-p.x)**2+(e.y-p.y)**2;
+    /* janela curta + distancia ao SEGMENTO da linha central do SVG:
+       nao confunde com o trecho paralelo do S nem marca grama na pista */
+    for(let k=-14;k<=18;k++){const idx=(e.trackIdx+k+TRACK.length)%TRACK.length;
+      const p=TRACK[idx],q=TRACK[(idx+1)%TRACK.length];
+      const vx=q.x-p.x,vy=q.y-p.y,vv=vx*vx+vy*vy||1;
+      const tt=clamp(((e.x-p.x)*vx+(e.y-p.y)*vy)/vv,0,1);
+      const d=(e.x-(p.x+vx*tt))**2+(e.y-(p.y+vy*tt))**2;
       if(d<bd){bd=d;best=idx;}}
     let delta=best-e.trackIdx;
     if(delta>TRACK.length/2)delta-=TRACK.length;
@@ -6082,7 +6087,7 @@ MODES.push(
       e.emoteCd=Math.max(0,e.emoteCd-dt);
       if(e.emote){e.emote.t+=dt;if(e.emote.t>1.5)e.emote=null;}
       const off=this.nearestIdx(e);
-      e.offroad=off>58;e.sand=off>58&&off<=80;
+      e.offroad=off>48;e.sand=off>48&&off<=64;
       const mag=Math.hypot(e.input.x,e.input.y);
       let throttle=0,diff=0;
       if(mag>.10&&e.stun<=0){const want=Math.atan2(e.input.y,e.input.x);
@@ -6109,8 +6114,8 @@ MODES.push(
       e.pushY=(e.pushY||0)*Math.exp(-5.5*dt);
       e.vx=Math.cos(e.carAng)*e.carSpd+e.pushX;
       e.vy=Math.sin(e.carAng)*e.carSpd+e.pushY;
-      e.x=clamp(e.x+e.vx*dt,52,W-52);
-      e.y=clamp(e.y+e.vy*dt,104,H-52);
+      e.x=clamp(e.x+e.vx*dt,34,W-34);
+      e.y=clamp(e.y+e.vy*dt,34,H-34);
       e.face=Math.cos(e.carAng)>=0?1:-1;
       if(e.turboT>0&&Math.random()<.85&&Host.particles.length<160)
         Host.particles.push({x:e.x-Math.cos(e.carAng)*33,y:e.y-Math.sin(e.carAng)*33,
@@ -9501,14 +9506,14 @@ function updateBots(dt){
       }else if(m.id==='corrida'){
         /* mira num ponto à frente no centro da pista, com faixa própria;
            fora da pista, volta pro asfalto antes de acelerar */
-        const look=b.offroad?12:30;
+        const look=b.offroad?8:18;
         const idx=(b.trackIdx+look)%TRACK.length,p=TRACK[idx],
           q=TRACK[(idx+4)%TRACK.length];
         const ang=Math.atan2(q.y-p.y,q.x-p.x);
         const lane=Math.sin(b.phase*3)*20;
         tx=p.x-Math.sin(ang)*lane;ty=p.y+Math.cos(ang)*lane;mag=1;
         /* turbo só em trecho reto e alinhado */
-        const ahead=TRACK[(b.trackIdx+52)%TRACK.length];
+        const ahead=TRACK[(b.trackIdx+30)%TRACK.length];
         const curve=Math.abs(((Math.atan2(ahead.y-p.y,ahead.x-p.x)-ang+
           Math.PI*3)%(Math.PI*2))-Math.PI);
         if(!b.offroad&&curve<.42&&Math.abs(b.carSpd)>300&&
