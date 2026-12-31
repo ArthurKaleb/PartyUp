@@ -7528,21 +7528,19 @@ MODES.push(
         actx.fillRect(-1.2,2,2.4,4.5);actx.restore();}
 }
     } /* fim do desenho de reserva sem fundo pintado */
-    /* fechadurinhas de progresso sobre o painel de cada saída */
+    /* chave depositada encaixada na silhueta do chao (posicao
+       ajustada pelo Arthur no widget, 31/12/2026) */
     for(const c of PRISAO_GEO.celas){
       const dono=participants().find(e=>e.prisaoCela===c);
       const prog=dono?(dono.prisaoEscapes||0):0;
+      const baixo=c.gate.y>H/2;
       for(let i=0;i<2;i++){
-        const lx=c.gate.x+(i?38:-38),ly=c.gate.y,acesa=prog>i;
-        actx.save();actx.translate(lx,ly);
-        actx.strokeStyle=ink;actx.lineWidth=2.4;
-        actx.beginPath();actx.arc(0,-4,5,Math.PI,0);actx.stroke();
-        actx.fillStyle=acesa?'#FFCA45':'#2A3350';
-        actx.beginPath();actx.roundRect(-8,-4,16,14,3);
-        actx.fill();actx.stroke();
-        actx.fillStyle=acesa?ink:'#8FA3C8';
-        actx.beginPath();actx.arc(0,2,2.6,0,7);actx.fill();
-        actx.fillRect(-1.2,2,2.4,4.5);actx.restore();}}
+        if(prog<=i)continue;
+        const lx=c.gate.x+(i?64:-64);
+        const ly=c.gate.y+(baixo?-21:21);
+        const ang=(i?48:132)+(baixo?180:0);
+        drawAssetObj('cenas/prisao/objetos/chave.png',
+          lx,ly,44,21,ang*Math.PI/180);}}
     /* lasers horizontais (efeito): emissores + feixe por estado */
     for(const l of ms.lasers){
       const st=prisaoLaserState(l,t);
