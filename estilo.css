@@ -1417,6 +1417,14 @@ label.lab{color:var(--soft)}
 #joy-knob{background:linear-gradient(180deg,#4ade80,#22c55e);
   box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 6px 0 #15803d,0 14px 26px rgba(10,30,90,.4)}
 #joy-hint{background:rgba(18,39,94,.78);color:#fff}
+/* joystick flutuante estilo Brawl Stars: no limite a base segue o dedo;
+   knob aceso = velocidade maxima (saturado, nao cai ao passar) */
+#joy-knob{transition:box-shadow .12s}
+#joy-knob.max{background:linear-gradient(180deg,#86efac,#22c55e);
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 6px 0 #15803d,0 0 0 5px rgba(134,239,172,.55),0 14px 30px rgba(34,197,94,.65)}
+#joy-base.max{border-color:#fff;background:rgba(255,255,255,.26)}
+/* base encostada no limite de viagem: borda dourada avisa que parou ali (forca segue maxima) */
+#joy-base.limit{border-color:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.35),0 14px 30px rgba(251,191,36,.35)}
 #dash-btn{background:linear-gradient(180deg,#fb7185,#f43f5e);color:#fff;--edge:#be123c;
   text-shadow:0 2px 0 rgba(136,19,55,.45)}
 #dash-btn.cool{background:linear-gradient(180deg,#fda4af,#fb7185)}
