@@ -6355,9 +6355,8 @@ MODES.push(
           if(Math.random()<.5)Sound.pop();}}}
     participants().forEach(e=>e.metric=this.metric(e));},
   endCheck(){return this.ms.over;},
-  metric(e){const mine=this.ms.score[e.team],other=this.ms.score[1-e.team];
-    return Math.max(0,mine*1000+(mine>other?500:0)+(e.goals||0)*120+
-      Math.min(90,(e.touches||0)*3));},
+  /* vitoria do TIME: os dois do time vencedor ganham juntos */
+  metric(e){return this.ms.score[e.team]*1000;},
   detail(e){return 'Time '+(e.team===0?'AZUL':'VERMELHO')+' • '+
     this.ms.score[0]+' x '+this.ms.score[1]+
     ((e.goals||0)?' • '+e.goals+' gol(s) seu(s)':'');},
