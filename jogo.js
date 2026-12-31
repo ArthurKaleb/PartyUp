@@ -109,6 +109,27 @@ function randomAvatar(){const f=pick(FACES),h=pick(HATS);
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);
   const r=clamp((n>>16)+amt,0,255),g=clamp((n>>8&255)+amt,0,255),b=clamp((n&255)+amt,0,255);
   return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');}
+/* cor viva pra coluna da pontuação (pedido do Arthur, 30/12/2026:
+   "muito escuro, alegre com brilho e glow, saturado também"):
+   saturação reforçada e luz alegre, sem desbotar pra preto.
+   Neutro (cinza/branco/preto) continua neutro, só mais claro. */
+function vividCol(hex,luz){
+  const n=parseInt(hex.slice(1),16);
+  let r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  let h=0;const l0=(mx+mn)/2;
+  const s0=d===0?0:d/(1-Math.abs(2*l0-1));
+  if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+    h*=60;if(h<0)h+=360;}
+  const s=s0<.18?Math.max(s0,.2):Math.max(s0,.86);
+  /* luz perto da cor original (pêssego continua pêssego, não vira
+     laranja), só empurrada pra faixa alegre */
+  const l=s0<.18?clamp(luz+.1+(l0-.55)*.35,.4,.8):clamp(l0,luz-.1,luz+.1);
+  const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+  [r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:
+    h<300?[x,0,c]:[c,0,x];
+  const hx=v=>Math.round((v+m)*255).toString(16).padStart(2,'0');
+  return '#'+hx(r)+hx(g)+hx(b);}
 function roundedPoly(ctx,pts,rad){
   const n=pts.length;
   for(let i=0;i<n;i++){
@@ -9535,13 +9556,20 @@ function showStandings(){
   const colEls={};
   players.forEach(e=>{
     const col=COLORS[e.avatar.color]||'#FF4F85';
+    const viva=vividCol(col,.57),clara=vividCol(col,.72),funda=vividCol(col,.45);
     const div=document.createElement('div');div.className='stand-col';
-    div.style.background='radial-gradient(circle at 50% 40%,'+col+' 0%,'+col+'99 42%,#05060f 105%)';
+    /* alegre e saturada de ponta a ponta: brilho claro no centro,
+       cor viva no meio, tom fundo saturado na borda (nunca preto) */
+    div.style.background='radial-gradient(circle at 50% 34%,'+clara+' 0%,'+
+      viva+' 48%,'+funda+' 100%)';
+    div.style.setProperty('--stand-glow',viva);
+    const [lr,lg,lb]=hexRgb(viva);
+    if((.2126*lr+.7152*lg+.0722*lb)/255>.6)div.classList.add('clara');
     div.innerHTML='<div class="stand-plus">+'+e.roundPts+'</div>'+
       '<div class="stand-name">'+esc(e.name)+'</div>';
     div.appendChild(heroCanvas(e.avatar,96));
     const sc=document.createElement('div');sc.className='stand-score';
-    sc.style.borderColor=col;sc.textContent=e.prevTotal||0;
+    sc.textContent=e.prevTotal||0;
     div.appendChild(sc);cols.appendChild(div);
     colEls[e.id]={div,sc};});
   $('#ov-standings').classList.add('on');
