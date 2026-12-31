@@ -5497,10 +5497,12 @@ SCENES.futebol=function(x){const rnd=sr(909);
    do Luciano): reta de largada no topo, curvas de raios variados e
    uma seção interna, sem emaranhado. Pista mais fina (asfalto
    ~110px) e carros menores que na versão anterior. */
-const TRACK_PTS=[[730,178],[970,178],[1080,218],[1135,315],[1100,412],
-  [985,468],[860,452],[800,505],[835,585],[705,620],[450,620],
-  [305,595],[225,505],[225,400],[290,318],[430,295],[555,315],
-  [630,250],[660,182]];
+const TRACK_PTS=[[640,590],[860,590],[1020,545],[1110,445],[1105,330],
+  [1010,250],[900,215],[800,265],[700,225],[575,160],[420,140],
+  [270,150],[180,215],[160,320],[205,415],[320,450],[450,410],
+  [550,450],[610,525]]; /* circuito: reta de largada embaixo, curva
+  rapida a direita, chicane, reta dos fundos, hairpin a esquerda,
+  esses internos e curva final */
 const TRACK=(()=>{const pts=[],P=TRACK_PTS,n=P.length,per=16;
   for(let i=0;i<n;i++){const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
     for(let k=0;k<per;k++){const t=k/per,t2=t*t,t3=t2*t;
