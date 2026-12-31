@@ -5497,7 +5497,7 @@ SCENES.futebol=function(x){const rnd=sr(909);
    do Luciano): reta de largada no topo, curvas de raios variados e
    uma seção interna, sem emaranhado. Pista mais fina (asfalto
    ~110px) e carros menores que na versão anterior. */
-const TRACK_PTS=[[823,150],[1010,150],[1075,225],[1010,320],[900,375],[905,465],[1015,540],[950,625],[700,640],[540,620],[500,525],[600,450],[520,370],[390,360],[320,285],[390,205],[560,165]]; /* tracado da referencia dele (30/12): largada no topo, S a direita, hairpin embaixo */
+const TRACK_PTS=[[856, 150], [1077, 150], [1153, 225], [1077, 320], [947, 375], [953, 465], [1082, 540], [1006, 625], [711, 640], [522, 620], [475, 525], [593, 450], [498, 370], [345, 360], [262, 285], [345, 205], [546, 165]]; /* tracado da referencia dele (30/12): largada no topo, S a direita, hairpin embaixo */
 const TRACK=(()=>{const pts=[],P=TRACK_PTS,n=P.length,per=16;
   for(let i=0;i<n;i++){const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
     for(let k=0;k<per;k++){const t=k/per,t2=t*t,t3=t2*t;
