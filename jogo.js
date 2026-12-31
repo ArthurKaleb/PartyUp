@@ -10100,6 +10100,61 @@ function drawLobbyAlive(ctx){
   ctx.restore();
 }
 
+
+/* Iluminacao dramatica (31/12/2026): overlay em modo sobreposicao,
+   variando pelo tipo de lugar. Sem itens de primeiro plano. */
+const LUZ_TIPO={bomba:'janela',tanques:'sol',zumbi:'lua',dinossauro:'copas',
+ pintor:'janela',galinhas:'sol',banco:'janela',corrida:'nuvens',
+ futebol:'refletor',basquete:'sol',prisao:'grade',pizza:'janela'};
+let LUZ_CACHE={};
+function luzCanvas(tipo){
+  if(LUZ_CACHE[tipo])return LUZ_CACHE[tipo];
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const x=cv.getContext('2d');
+  x.fillStyle='rgb(128,128,128)';x.fillRect(0,0,W,H);
+  x.filter='blur(18px)';
+  const banda=(bx,larg,cor,incl)=>{x.fillStyle=cor;x.beginPath();
+    x.moveTo(bx,0);x.lineTo(bx+larg,0);x.lineTo(bx+larg-incl,H);x.lineTo(bx-incl,H);
+    x.closePath();x.fill();};
+  if(tipo==='janela'){for(let k=-1;k<4;k++){banda(k*640,240,'rgb(52,44,96)',360);
+      banda(k*640+240,400,'rgb(255,232,190)',360);}}
+  else if(tipo==='grade'){for(let k=0;k<7;k++){banda(k*214,68,'rgb(28,34,92)',240);
+      banda(k*214+68,116,'rgb(205,228,255)',240);}}
+  else if(tipo==='sol'){x.fillStyle='rgb(150,138,120)';x.fillRect(0,0,W,H);
+    for(let a=0;a<90;a+=11){const r=a*Math.PI/180;
+      x.fillStyle='rgb(255,228,165)';x.beginPath();x.moveTo(0,0);
+      x.lineTo(Math.cos(r)*1700,Math.sin(r)*1150);
+      x.lineTo(Math.cos(r)*1700+160,Math.sin(r)*1150+90);x.closePath();x.fill();}
+    x.fillStyle='rgb(255,242,195)';x.beginPath();x.arc(0,0,360,0,7);x.fill();}
+  else if(tipo==='lua'){x.fillStyle='rgb(72,76,140)';x.fillRect(0,0,W,H);
+    for(let k=0;k<4;k++)banda(k*427,190,'rgb(205,228,255)',360);}
+  else if(tipo==='copas'){x.fillStyle='rgb(96,128,92)';x.fillRect(0,0,W,H);
+    let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+    x.fillStyle='rgb(235,255,205)';
+    for(let k=0;k<52;k++){x.beginPath();
+      x.ellipse(rnd()*W,rnd()*H,50+rnd()*110,26+rnd()*55,0,0,7);x.fill();}}
+  else if(tipo==='nuvens'){x.fillStyle='rgb(168,178,150)';x.fillRect(0,0,W,H);
+    x.fillStyle='rgb(62,72,130)';
+    for(const[cx,cy,r]of[[300,160,400],[940,430,480],[600,610,360]]){
+      x.beginPath();x.ellipse(cx,cy,r,r/2,0,0,7);x.fill();}}
+  else if(tipo==='refletor'){x.fillStyle='rgb(92,110,112)';x.fillRect(0,0,W,H);
+    x.fillStyle='rgb(248,255,248)';
+    for(const cx of[140,W-140]){x.beginPath();x.moveTo(cx,0);
+      x.lineTo(cx-400,H);x.lineTo(cx+400,H);x.closePath();x.fill();}}
+  x.filter='none';
+  const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,W*.72);
+  vg.addColorStop(0,'rgba(128,128,128,0)');
+  vg.addColorStop(1,'rgba(42,20,88,.55)');
+  x.fillStyle=vg;x.fillRect(0,0,W,H);
+  LUZ_CACHE[tipo]=cv;return cv;}
+function drawLuz(){
+  if(!Host.mode||Host.phase==='lobby')return;
+  const tipo=LUZ_TIPO[Host.mode.id];if(!tipo)return;
+  const ctx=actx;ctx.save();
+  ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.55;
+  ctx.drawImage(luzCanvas(tipo),0,0);
+  ctx.restore();}
+
 function drawArena(){
   updateMoldura();
   const ctx=actx;ctx.save();
@@ -10135,6 +10190,7 @@ function drawArena(){
     for(const e of list)drawEntity(e);
     drawZombieFog();
     if(Host.mode&&Host.mode.drawTop&&Host.phase!=='lobby')Host.mode.drawTop();
+    drawLuz();
   }
   // partículas
   for(const p of Host.particles){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
