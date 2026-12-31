@@ -1378,7 +1378,7 @@ function createRoom(){
     const joinUrl=base+'?sala='+res.code;
     try{const qr=qrcode(0,'M');qr.addData(joinUrl);qr.make();
       $('#qr-img').src=qr.createDataURL(7,10);}catch(e){$('#qr-img').style.display='none';}
-    show('scr-host');startHostLoop();fitArena();
+    show('scr-host');startHostLoop();fitArena();precarregarCenas();
     if(window.Trilhas)Trilhas.tocar('lobby',1);
     toast('Sala aberta! Chama a galera pelo QR Code ou pelo código.');
   });
@@ -2886,6 +2886,65 @@ function tintedAsset(path,col){
   x.fillRect(0,0,c.width,c.height);
   x.globalCompositeOperation='destination-in';x.drawImage(img,0,0);
   TINT_CACHE[key]=c;return c;}
+
+/* Pre-carrega TODOS os cenarios/objetos ao abrir a sala: quando as
+   regras aparecem o cenario ja esta pronto, sem reserva virando
+   oficial na frente da pessoa (pedido 31/12/2026). */
+let cenasPrecarregadas=false;
+function precarregarCenas(){if(cenasPrecarregadas)return;cenasPrecarregadas=true;
+  const fundos=MODES.map(m=>'cenas/'+m.id+'/fundo.webp');
+  const objs=['cenas/banco/objetos/carro-civil-amarelo.png',
+'cenas/banco/objetos/carro-civil-verde.png',
+'cenas/banco/objetos/saco-dinheiro.png',
+'cenas/banco/objetos/van-fuga.png',
+'cenas/basquete/fundo.webp',
+'cenas/basquete/objetos/bola.png',
+'cenas/basquete/objetos/cesta.png',
+'cenas/bomba/objetos/bomba.png',
+'cenas/bomba/objetos/parede.png',
+'cenas/bomba/objetos/tnt.png',
+'cenas/corrida/objetos/kart.png',
+'cenas/corrida/objetos/pista.png',
+'cenas/dinossauro/dinossauro.png',
+'cenas/dinossauro/fundo.webp',
+'cenas/futebol/fundo.webp',
+'cenas/futebol/objetos/bola.png',
+'cenas/futebol/objetos/gol.png',
+'cenas/futebol/objetos/linhas.png',
+'cenas/galinhas/fundo.webp',
+'cenas/galinhas/objetos/arvore.png',
+'cenas/galinhas/objetos/arvores-frente.png',
+'cenas/galinhas/objetos/barril.png',
+'cenas/galinhas/objetos/cerca.png',
+'cenas/galinhas/objetos/feno.png',
+'cenas/galinhas/objetos/flores.png',
+'cenas/galinhas/objetos/galinha-dourada.png',
+'cenas/galinhas/objetos/galinha.png',
+'cenas/galinhas/objetos/mourao.png',
+'cenas/lobby/fundo.webp',
+'cenas/obstaculos/fundo-estrutura.webp',
+'cenas/obstaculos/fundo-longe.webp',
+'cenas/obstaculos/fundo.webp',
+'cenas/pintor/objetos/celula-vazia.png',
+'cenas/pintor/objetos/celula.png',
+'cenas/pizza/fundo.webp',
+'cenas/pizza/objetos/chef.png',
+'cenas/pizza/objetos/pizza-crua.png',
+'cenas/pizza/objetos/pizza-pronta.png',
+'cenas/prisao/fundo.webp',
+'cenas/prisao/objetos/chave.png',
+'cenas/prisao/objetos/guarda.png',
+'cenas/prisao/objetos/parede.png',
+'cenas/prisao/objetos/portao.png',
+'cenas/prisao/objetos/saida-base.png',
+'cenas/prisao/objetos/saida-cor.png',
+'cenas/prisao/objetos/ventoinha.png',
+'cenas/tanque/objetos/bala.png',
+'cenas/tanque/objetos/bloco.png',
+'cenas/tanque/objetos/tanque.png',
+'cenas/zumbi/objetos/bracos-zumbi.png',
+'cenas/zumbi/objetos/vela.png'];
+  [...fundos,...objs].forEach(p=>assetImg(p));}
 function drawScene(id){
   const fundo=assetImg('cenas/'+id+'/fundo.webp');
   if(fundo)actx.drawImage(fundo,0,0,W,H);
@@ -9696,7 +9755,7 @@ function startRound(){
   removeZombieBot();
   assignIdentities();
   const mode=MODES.find(m=>m.id===Host.queue[Host.qi]);
-  Host.mode=mode;resetRound();mode.init();
+  Host.mode=mode;precarregarCenas();resetRound();mode.init();
   Host.phase='intro';Host.introT=3.4;Host.t=mode.time;Host.paused=false;
   $('#host-pause').textContent='PAUSAR';
   Host.event=null;Host.eventDone=false;
