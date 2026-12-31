@@ -6116,7 +6116,7 @@ MODES.push(
       e.x=p.x-Math.sin(ang)*lane;e.y=p.y+Math.cos(ang)*lane;
       e.vx=e.vy=0;e.carAng=ang;e.carSpd=0;e.trackIdx=idx;
       e.raceProg=-back;e.racePos=i+1;e.turboT=0;e.pushX=e.pushY=0;
-      e.offroad=false;e.finishedAt=0;e.face=1;});},
+      e.offroad=false;e.finishedAt=0;e.face=1;e.lapDone=0;});},
   nearestIdx(e){let best=e.trackIdx||0,bd=1e18;
     /* janela curta + distancia ao SEGMENTO da linha central do SVG:
        nao confunde com o trecho paralelo do S nem marca grama na pista */
@@ -6185,6 +6185,15 @@ MODES.push(
         Host.particles.push({x:e.x+rand(-20,20),y:e.y+rand(-12,16),
           vx:-e.vx*.15,vy:rand(-40,-8),life:.5,t:0,s:rand(6,12),
           col:e.sand?'rgba(217,190,140,.8)':'rgba(120,190,90,.8)',r:rand(0,6),vr:0});
+      /* cruzou a faixa de chegada: efeito claro de volta pontuada */
+      const voltasFeitas=Math.floor(Math.max(0,e.raceProg||0)/TRACK.length);
+      if(voltasFeitas>(e.lapDone||0)){e.lapDone=voltasFeitas;
+        if(voltasFeitas<ms.laps){
+          floater(e.x,e.y-58,'🏁 VOLTA '+(voltasFeitas+1)+'/'+ms.laps+'!',
+            COLORS[e.avatar.color]||'#FFCA45');
+          burst(e.x,e.y,COLORS[e.avatar.color]||'#FFCA45',26,360);
+          burst(e.x,e.y,'#FFFFFF',14,280);
+          e.squash=-.34;e.sqV=-2.4;Sound.pop();Sound.cheer();}}
       if(!e.finishedAt&&e.raceProg>=ms.laps*TRACK.length){
         e.finishedAt=Host.elapsed;ms.finished++;
         announce('🏁 '+e.name+' VENCEU A CORRIDA!','','#FFCA45');
