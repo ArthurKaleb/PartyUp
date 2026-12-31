@@ -1765,7 +1765,7 @@ function stepPhysics(dt,opts){
     e.stun=Math.max(0,e.stun-dt);e.slowT=Math.max(0,e.slowT-dt);
     e.spinT=Math.max(0,e.spinT-dt);e.invuln=Math.max(0,e.invuln-dt);
     e.spawnShieldT=Math.max(0,(e.spawnShieldT||0)-dt);
-    e.emoteCd=Math.max(0,e.emoteCd-dt);
+    e.emoteCd=Math.max(0,e.emoteCd-dt);e.lapFxT=Math.max(0,(e.lapFxT||0)-dt);
     if(e.emote){e.emote.t+=dt;if(e.emote.t>1.5)e.emote=null;}
     if(!e.alive&&!e.ghost)continue;
     let spd=e.ghost?430:(opts.speed||330)*(e.slowT>0?.45:1)*(e.bomb?CONFIG.bomba.portadorVel:1)*(e.speedMul||1);
@@ -6116,7 +6116,7 @@ MODES.push(
       e.x=p.x-Math.sin(ang)*lane;e.y=p.y+Math.cos(ang)*lane;
       e.vx=e.vy=0;e.carAng=ang;e.carSpd=0;e.trackIdx=idx;
       e.raceProg=-back;e.racePos=i+1;e.turboT=0;e.pushX=e.pushY=0;
-      e.offroad=false;e.finishedAt=0;e.face=1;e.lapDone=0;});},
+      e.offroad=false;e.finishedAt=0;e.face=1;e.lapDone=0;e.lapFxT=0;});},
   nearestIdx(e){let best=e.trackIdx||0,bd=1e18;
     /* janela curta + distancia ao SEGMENTO da linha central do SVG:
        nao confunde com o trecho paralelo do S nem marca grama na pista */
@@ -6189,11 +6189,8 @@ MODES.push(
       const voltasFeitas=Math.floor(Math.max(0,e.raceProg||0)/TRACK.length);
       if(voltasFeitas>(e.lapDone||0)){e.lapDone=voltasFeitas;
         if(voltasFeitas<ms.laps){
-          floater(e.x,e.y-58,'🏁 VOLTA '+(voltasFeitas+1)+'/'+ms.laps+'!',
-            COLORS[e.avatar.color]||'#FFCA45');
-          burst(e.x,e.y,COLORS[e.avatar.color]||'#FFCA45',26,360);
-          burst(e.x,e.y,'#FFFFFF',14,280);
-          e.squash=-.34;e.sqV=-2.4;Sound.pop();Sound.cheer();}}
+          /* simples: pulso no carro + som, sem confete */
+          e.lapFxT=.65;e.squash=-.3;e.sqV=-2.2;Sound.pop();}}
       if(!e.finishedAt&&e.raceProg>=ms.laps*TRACK.length){
         e.finishedAt=Host.elapsed;ms.finished++;
         announce('🏁 '+e.name+' VENCEU A CORRIDA!','','#FFCA45');
@@ -6284,6 +6281,12 @@ MODES.push(
       actx.fillStyle='#100E24';actx.fillText('SIGA A PISTA! 🏁',W/2+3,H-15);
       actx.fillStyle='#FFCA45';actx.fillText('SIGA A PISTA! 🏁',W/2,H-18);}},
   drawTop(){for(const e of aliveList()){
+      if(e.lapFxT>0){const p=1-e.lapFxT/.65;
+        actx.save();actx.globalAlpha=(1-p)*.9;
+        actx.lineWidth=5*(1-p)+1.5;
+        actx.strokeStyle=COLORS[e.avatar.color]||'#FFCA45';
+        actx.beginPath();actx.arc(e.x,e.y,30+p*46,0,7);actx.stroke();
+        actx.restore();}
       actx.font='700 18px Fredoka';actx.textAlign='center';
       const txt=(e.racePos||'?')+'º';
       actx.lineWidth=5;actx.strokeStyle='#100E24';
