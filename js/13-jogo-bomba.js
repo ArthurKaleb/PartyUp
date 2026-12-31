@@ -50,7 +50,7 @@ MODES.push(
     ms.noReturnT=Math.max(0,ms.noReturnT-dt);
     const vivos=aliveList();
     if(vivos.length===2&&!ms.duel){ms.duel=true;
-      announce('⚔ DUELO FINAL!','Arena menor, pavio curto — que vença o melhor!','#FFCA45');
+      announce('⚔ DUELO FINAL!','Pavio curto — que vença o melhor!','#FFCA45');
       Sound.horn();}
     const holder=vivos.find(e=>e.bomb);
     if(holder){ms.fuse-=dt;
@@ -102,28 +102,13 @@ MODES.push(
             if(sgn){const spdT=360*(e.bomb?CONFIG.bomba.portadorVel:1);
               const boost=Math.min(Math.abs(vn)*.85,Math.max(0,spdT-Math.abs(vt)));
               e.vx+=txv*sgn*boost;e.vy+=tyv*sgn*boost;}}}}}
-    // duelo final: arena encolhe, ninguém foge pra sempre
-    if(ms.duel){const ix=CONFIG.bomba.dueloInsetX,iy=CONFIG.bomba.dueloInsetY;
-      for(const e of aliveList()){
-        if(e.x<ix+e.r){e.x=ix+e.r;e.vx=Math.abs(e.vx)*.7;}
-        if(e.x>W-ix-e.r){e.x=W-ix-e.r;e.vx=-Math.abs(e.vx)*.7;}
-        if(e.y<iy+e.r){e.y=iy+e.r;e.vy=Math.abs(e.vy)*.7;}
-        if(e.y>H-iy+40-e.r){e.y=H-iy+40-e.r;e.vy=-Math.abs(e.vy)*.7;}}}},
+  },
   endCheck(){return aliveList().length<=1;},
   metric(e){return Math.round((e.ghost?e.survived:Host.elapsed)+e.passes*4+(aliveList().includes(e)?25:0));},
   detail(e){return (e.ghost?Math.round(e.survived)+'s vivo':'sobreviveu')+' • '+e.passes+' passes de bomba';},
   padSub(e){return e.bomb?'A BOMBA TÁ COM VOCÊ!':e.ghost?'fantasma • jogue tomates!':'fuja de quem tá com a bomba!';},
   draw(){drawScene('bomba');
     const ms=this.ms,t=Host.elapsed;
-    if(ms.duel){ // cerca do duelo final
-      const ix=CONFIG.bomba.dueloInsetX,iy=CONFIG.bomba.dueloInsetY;
-      actx.fillStyle='rgba(20,4,18,.55)';
-      actx.fillRect(0,0,W,iy);actx.fillRect(0,H-iy+40,W,iy);
-      actx.fillRect(0,0,ix,H);actx.fillRect(W-ix,0,ix,H);
-      actx.strokeStyle='rgba(255,71,87,'+(.7+.3*Math.sin(t*7))+')';
-      actx.lineWidth=6;actx.strokeRect(ix,iy,W-2*ix,H-2*iy+40);
-      actx.font='700 24px Fredoka';actx.textAlign='center';
-      actx.fillStyle='#FFCA45';actx.fillText('⚔ DUELO FINAL ⚔',W/2,iy-14);}
     // paredes do forte: painel de metal roxo (imagem da pasta)
     // repetido em segmentos quadrados sobre a caixa de colisão,
     // sem esticar; sombra macia embaixo pra ler como barreira
