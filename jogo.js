@@ -6994,6 +6994,41 @@ function prisaoSaidaCor(col){
     p[i]=Math.min(255,cr*f);p[i+1]=Math.min(255,cg*f);
     p[i+2]=Math.min(255,cb*f);}
   x.putImageData(d,0,0);PRISAO_SAIDA_CACHE[col]=c;return c;}
+
+/* matiz dinamico da porta + quadrado de nascimento (31/12): so gira
+   o matiz dos pixels coloridos da cela pra cor do jogador, desenho/
+   sombra/brilho intactos. Cache por cela+cor. */
+const PRISAO_MATIZ_CACHE={};
+function prisaoMatiz(cela,col){
+  const chave=cela.nome+'|'+col;
+  if(PRISAO_MATIZ_CACHE[chave])return PRISAO_MATIZ_CACHE[chave];
+  const fundo=assetImg('cenas/prisao/fundo.webp');
+  if(!fundo)return null;
+  const delta=((prisaoHue(col)-prisaoHue(cela.col))%360+360)%360;
+  if(delta<8||delta>352)return null;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const x=cv.getContext('2d');
+  const boxes=[cela.inRect,
+    {x:cela.spawn.x-75,y:cela.spawn.y-80,w:150,h:160}];
+  for(const b of boxes){
+    x.drawImage(fundo,b.x,b.y,b.w,b.h,b.x,b.y,b.w,b.h);}
+  const d=x.getImageData(0,0,W,H),p=d.data,base=prisaoHue(cela.col);
+  for(let i=0;i<p.length;i+=4){
+    const r=p[i]/255,g=p[i+1]/255,b2=p[i+2]/255;
+    const mx=Math.max(r,g,b2),mn=Math.min(r,g,b2),df=mx-mn;
+    if(!df||df/(mx||1)<.18){p[i+3]=0;continue;}
+    let h=mx===r?((g-b2)/df)%6:mx===g?(b2-r)/df+2:(r-g)/df+4;
+    h=((h*60)%360+360)%360;
+    let dh=Math.abs(h-base);dh=Math.min(dh,360-dh);
+    if(dh>60){p[i+3]=0;continue;}
+    const nh=(h+delta)%360,sv=df/(mx||1),vv=mx;
+    const cc=vv*sv,xx=cc*(1-Math.abs((nh/60)%2-1)),mm=vv-cc;
+    let rr=0,gg=0,bb=0;
+    if(nh<60){rr=cc;gg=xx;}else if(nh<120){rr=xx;gg=cc;}
+    else if(nh<180){gg=cc;bb=xx;}else if(nh<240){gg=xx;bb=cc;}
+    else if(nh<300){rr=xx;bb=cc;}else{rr=cc;bb=xx;}
+    p[i]=(rr+mm)*255;p[i+1]=(gg+mm)*255;p[i+2]=(bb+mm)*255;p[i+3]=255;}
+  x.putImageData(d,0,0);PRISAO_MATIZ_CACHE[chave]=cv;return cv;}
 /* cenário de reserva (só se cenas/prisao/fundo.webp faltar) */
 SCENES.prisao=function(x){const rnd=sr(606);
   x.fillStyle=sgrad(x,0,0,0,H,[[0,'#16294F'],[.55,'#122242'],[1,'#0D1A36']]);
@@ -7394,6 +7429,11 @@ MODES.push(
              y:lerp(b.input.y,want.y,Math.min(1,dt*8.5))};},
   draw(){const ms=this.ms,t=Host.elapsed,ink='#100E24';
     drawScene('prisao');
+    for(const c of PRISAO_GEO.celas){
+      const dono=participants().find(e=>e.prisaoCela===c);
+      if(!dono)continue;
+      const camada=prisaoMatiz(c,COLORS[dono.avatar.color]||c.col);
+      if(camada)actx.drawImage(camada,0,0);}
     /* anel da cor da cela sob cada herói (identidade no labirinto) */
     for(const e of aliveList()){const c=e.prisaoCela;if(!c)continue;
       const corE=COLORS[e.avatar.color]||c.col;
