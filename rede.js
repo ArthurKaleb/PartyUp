@@ -1166,7 +1166,7 @@
             var qx = Math.round(clampNum(data && data.x) * 100) / 100;
             var qy = Math.round(clampNum(data && data.y) * 100) / 100;
             var now = Date.now();
-            var minMs = state.via === 'mqtt' ? 50 : 33; // 20 Hz relay / 30 Hz direto
+            var minMs = state.via === 'mqtt' ? 33 : 16; // 30 Hz relay / 60 Hz direto (input do celular mais responsivo)
             var flush = function (x, y) {
               state.lastInputAt = Date.now();
               state.pendingInput = null;

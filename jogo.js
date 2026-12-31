@@ -1751,10 +1751,11 @@ function stepPhysics(dt,opts){
         mR=opts.marginR!=null?opts.marginR:ARENA.r,
         mT=opts.marginT!=null?opts.marginT:ARENA.t,
         mB=opts.marginB!=null?opts.marginB:ARENA.b;
-      if(e.x<mL+e.r){e.x=mL+e.r;e.vx=Math.abs(e.vx)*.72;e.squash=.2;}
-      if(e.x>mR-e.r){e.x=mR-e.r;e.vx=-Math.abs(e.vx)*.72;e.squash=.2;}
-      if(e.y<mT+e.r){e.y=mT+e.r;e.vy=Math.abs(e.vy)*.72;e.squash=.2;}
-      if(e.y>mB-e.r){e.y=mB-e.r;e.vy=-Math.abs(e.vy)*.72;e.squash=.2;}
+      const bounce=opts.slideWalls?0:.72;
+      if(e.x<mL+e.r){e.x=mL+e.r;e.vx=Math.abs(e.vx)*bounce;e.squash=.2;}
+      if(e.x>mR-e.r){e.x=mR-e.r;e.vx=-Math.abs(e.vx)*bounce;e.squash=.2;}
+      if(e.y<mT+e.r){e.y=mT+e.r;e.vy=Math.abs(e.vy)*bounce;e.squash=.2;}
+      if(e.y>mB-e.r){e.y=mB-e.r;e.vy=-Math.abs(e.vy)*bounce;e.squash=.2;}
     }
     if(e.ghost){e.x=clamp(e.x,30,W-30);e.y=clamp(e.y,30,H-30);}
   }
@@ -3089,11 +3090,11 @@ MODES.push(
       {x:292,y:H-172,r:42,hp:C.blocoHp},{x:W-292,y:H-172,r:42,hp:C.blocoHp}]};
     this.ms.blocks.forEach(b=>{b.bx=b.x;b.by=b.y;b.maxHp=b.hp;});
     spawnCorners(520,235);
-    participants().forEach(e=>{e.lives=C.vidas;e.tkHits=0;
+    participants().forEach(e=>{e.lives=C.vidas;e.tkHits=0;e.speedMul=e.isBot?.94:1;
       e.invuln=C.escudoNascimento;e.spawnShieldT=C.escudoNascimento;
       e.tankAng=e.face>0?0:Math.PI;});},
   aim(e){const d=Math.hypot(e.input.x,e.input.y);
-    return d>.15?{x:e.input.x/d,y:e.input.y/d}
+    return d>.08?{x:e.input.x/d,y:e.input.y/d}
       :{x:Math.cos(e.tankAng||0),y:Math.sin(e.tankAng||0)};},
   onDash(e){const a=this.aim(e);
     e.dashCd=CONFIG.dashCd.tanque+(e.isBot?rand(.55,1.15):0);
@@ -3111,16 +3112,16 @@ MODES.push(
       const amp=ph===3?40:26,sp=ph===3?.8:.5;
       b.x=b.bx+Math.sin(Host.elapsed*sp+b.bx*.01)*amp;
       b.y=b.by+Math.cos(Host.elapsed*sp*1.13+b.by*.01)*amp*.72;}
-    stepPhysics(dt,{bounds:'rect',speed:335});
+    stepPhysics(dt,{bounds:'rect',speed:355,magCurve:.45,slideWalls:true}); // celular: polegar no meio do joystick ja anda bem (teclado magnitude 1 nao muda)
     // torre acompanha a mira (input) ou o movimento
     for(const e of aliveList()){
       const d=Math.hypot(e.input.x,e.input.y);
       let want=null;
-      if(d>.15)want=Math.atan2(e.input.y,e.input.x);
+      if(d>.08)want=Math.atan2(e.input.y,e.input.x);
       else if(Math.hypot(e.vx,e.vy)>70)want=Math.atan2(e.vy,e.vx);
       if(want!=null){let da=want-(e.tankAng||0);
         da=Math.atan2(Math.sin(da),Math.cos(da));
-        e.tankAng=(e.tankAng||0)+clamp(da,-dt*9,dt*9);}}
+        e.tankAng=(e.tankAng||0)+clamp(da,-dt*12,dt*12);}}
     // blocos empurram os heróis pra fora
     for(const e of aliveList())for(const b of ms.blocks){if(b.dead)continue;
       const d=dist(e.x,e.y,b.x,b.y),min=b.r+e.r;
