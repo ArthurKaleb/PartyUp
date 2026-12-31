@@ -7539,7 +7539,7 @@ MODES.push(
         if(prog<=i)continue;
         const lx=c.gate.x+(i?64:-64);
         const ly=c.gate.y+(baixo?-21:21);
-        const ang=(i?48:132)+(baixo?180:0);
+        const ang=(i?125:132)+(baixo?180:0);
         drawAssetObj('cenas/prisao/objetos/chave.png',
           lx,ly,44,21,ang*Math.PI/180);}}
     /* lasers horizontais (efeito): emissores + feixe por estado */
