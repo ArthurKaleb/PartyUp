@@ -32,63 +32,71 @@ const PRISAO_GEO={
   bounds:{l:278,r:1002,t:34,b:686},
   celas:[
     {nome:'amarela',col:'#FFCA45',spawn:{x:465,y:238},gate:{x:515,y:42},
-     out:{x:515,y:205},open:{x:515,y:200},outId:35,inRect:{x:431,y:10,w:168,h:140}},
+     out:{x:548,y:238},open:{x:548,y:150},outId:35,inRect:{x:431,y:10,w:168,h:140}},
     {nome:'azul',col:'#35C4FF',spawn:{x:855,y:238},gate:{x:795,y:42},
-     out:{x:795,y:205},open:{x:795,y:200},outId:36,inRect:{x:711,y:10,w:168,h:140}},
+     out:{x:772,y:238},open:{x:772,y:150},outId:36,inRect:{x:711,y:10,w:168,h:140}},
     {nome:'vermelha',col:'#FF4757',spawn:{x:465,y:462},gate:{x:515,y:678},
-     out:{x:515,y:515},open:{x:515,y:520},outId:37,inRect:{x:431,y:570,w:168,h:140}},
+     out:{x:548,y:462},open:{x:548,y:570},outId:37,inRect:{x:431,y:570,w:168,h:140}},
     {nome:'verde',col:'#2ED573',spawn:{x:855,y:462},gate:{x:795,y:678},
-     out:{x:795,y:515},open:{x:795,y:520},outId:38,inRect:{x:711,y:570,w:168,h:140}}],
+     out:{x:772,y:462},open:{x:772,y:570},outId:38,inRect:{x:711,y:570,w:168,h:140}}],
   cols:[320,465,560,660,760,855,960],rows:[125,205,360,515,595],
   /* salas fechadas com ventoinha (centro + cela dona da cor) */
   vents:[{x:465,y:238,ci:0},{x:855,y:238,ci:1},
          {x:465,y:462,ci:2},{x:855,y:462,ci:3}],
   lasers:[{x:372,y:192,phase:0},{x:948,y:192,phase:0},
           {x:372,y:517,phase:2.15},{x:948,y:517,phase:2.15}]};
-/* nós do grafo: grade 7x5 de corredores + saídas (35-38) + respiros
-   do corredor central (39-44). Arestas só onde não há parede. */
-const PRISAO_NODES=[];
-PRISAO_GEO.rows.forEach((y,j)=>PRISAO_GEO.cols.forEach((x,i)=>
-  PRISAO_NODES.push({id:j*7+i,x,y})));
-PRISAO_GEO.celas.forEach(c=>PRISAO_NODES.push({id:c.outId,x:c.out.x,y:c.out.y}));
-[[39,560,270],[40,640,270],[41,720,270],
- [42,560,498],[43,640,498],[44,720,498]]
-  .forEach(([id,x,y])=>PRISAO_NODES.push({id,x,y}));
-const PRISAO_CORNERS=new Set([0,1,5,6,28,29,33,34]);
+/* nós do grafo: SÓ corredores livres (medidos no fundo pintado).
+   O grafo antigo ligava nós através das salas/paredes — robô sem
+   colisão atravessava a parede seguindo a rota. Cada aresta abaixo
+   foi validada livre de parede com folga >=14px (raio do robô);
+   o aperto da direita (fim da parede da sala a 32px da cerca) é
+   do desenho e só passa raspando. 17=centro, 35-38=saídas. */
+const PRISAO_NODES=[
+ [0,314,125],[1,368,125],[2,465,125],[3,548,125],[4,660,125],
+ [5,772,125],[6,855,125],[7,961,125],[8,368,238],[9,314,238],
+ [10,465,238],[11,660,238],[12,855,238],[13,986,238],[14,368,462],
+ [15,314,462],[16,465,462],[17,660,360],[18,855,462],[19,986,462],
+ [20,314,360],[21,465,360],[22,548,330],[23,772,330],[24,855,360],
+ [25,961,360],[26,368,595],[27,465,595],[28,548,595],[29,660,595],
+ [30,772,595],[31,855,595],[32,952,595],[33,986,330],[34,986,390],
+ [35,548,238],[36,772,238],[37,548,462],[38,772,462],
+ [39,548,150],[40,772,150],[41,548,570],[42,772,570]]
+ .map(([id,x,y])=>({id,x,y}));
+const PRISAO_CORNERS=new Set([0,4,10,12,14,16,18,19,26,29,32]);
 const PRISAO_ADJ=new Map(PRISAO_NODES.map(n=>[n.id,[]]));
 (function prisaoBuildGraph(){
   const link=(a,b)=>{PRISAO_ADJ.get(a).push(b);PRISAO_ADJ.get(b).push(a);};
-  const H={0:[[1,2],[4,5]],1:[[0,1],[1,2],[4,5],[5,6]],
-           2:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]],3:[[0,1],[1,2],[4,5],[5,6]],
-           4:[[1,2],[4,5]]};
-  for(const j in H)for(const[i1,i2]of H[j])link(j*7+i1,j*7+i2);
-  const V={0:[1,2],1:[0,3],2:[0,1,2,3],3:[0,1,2,3],
-           4:[0,1,2,3],5:[0,3],6:[1,2]};
-  for(const i in V)for(const j of V[i])link(j*7+ +i,(j+1)*7+ +i);
-  [[35,8],[36,12],[37,22],[38,26],[40,3],[40,17],[43,17],[43,31]]
-    .forEach(([a,b])=>link(a,b));
+  [[0,1],[1,2],[2,3],[3,39],[39,35],[3,35],[5,40],[40,36],[5,36],
+   [5,6],[6,7],[4,11],[11,17],[1,8],[8,9],[9,20],[10,35],[35,22],
+   [22,17],[21,17],[20,21],[17,24],[24,25],[36,23],[23,17],[7,13],
+   [13,33],[33,25],[20,15],[15,14],[16,37],[37,22],[37,41],[41,28],
+   [28,27],[27,26],[36,12],[38,18],[19,34],[34,25],[38,23],[38,42],
+   [42,30],[30,31],[31,32]].forEach(([a,b])=>link(a,b));
 })();
 /* Paredes no desenho da referência: L nos cantos das saídas, cotos
    laterais, salas fechadas das ventoinhas e corredor central. */
 const PRISAO_WALLS=[
-  {x:335,y:88,w:90,h:24},{x:400,y:15,w:25,h:97},
-  {x:895,y:88,w:90,h:24},{x:895,y:15,w:25,h:97},
-  {x:335,y:626,w:90,h:24},{x:400,y:626,w:25,h:89},
-  {x:895,y:626,w:90,h:24},{x:895,y:626,w:25,h:89},
-  {x:275,y:180,w:70,h:25},{x:275,y:505,w:70,h:25},
-  {x:975,y:180,w:70,h:25},{x:975,y:505,w:70,h:25},
-  {x:400,y:165,w:115,h:25},{x:400,y:165,w:25,h:135},
-  {x:350,y:275,w:165,h:25},
-  {x:805,y:165,w:115,h:25},{x:895,y:165,w:25,h:135},
-  {x:805,y:275,w:165,h:25},
-  {x:350,y:395,w:165,h:25},{x:400,y:395,w:25,h:135},
-  {x:400,y:505,w:115,h:25},
-  {x:805,y:395,w:165,h:25},{x:895,y:395,w:25,h:135},
-  {x:805,y:505,w:115,h:25},
-  {x:605,y:15,w:25,h:225},{x:580,y:165,w:25,h:135},
-  {x:580,y:395,w:25,h:135},{x:605,y:505,w:25,h:210},
-  {x:690,y:15,w:25,h:225},{x:715,y:165,w:25,h:135},
-  {x:715,y:395,w:25,h:135},{x:690,y:505,w:25,h:210}];
+  /* caixas medidas pixel a pixel nas paredes PINTADAS do fundo
+     (31/12/2026): o L de cima estava 24px abaixo do desenho e a
+     parede central de cima invadia 46px de corredor aberto */
+  {x:337,y:64,w:88,h:25},{x:400,y:0,w:25,h:89},
+  {x:895,y:64,w:88,h:25},{x:895,y:0,w:25,h:89},
+  {x:337,y:626,w:88,h:24},{x:400,y:626,w:25,h:94},
+  {x:895,y:626,w:88,h:24},{x:895,y:626,w:25,h:94},
+  {x:274,y:178,w:64,h:24},{x:274,y:498,w:64,h:24},
+  {x:982,y:178,w:63,h:24},{x:982,y:498,w:63,h:24},
+  {x:400,y:166,w:116,h:25},{x:400,y:166,w:25,h:134},
+  {x:350,y:276,w:166,h:24},
+  {x:804,y:166,w:116,h:25},{x:895,y:166,w:25,h:134},
+  {x:804,y:276,w:166,h:24},
+  {x:350,y:396,w:166,h:25},{x:400,y:396,w:25,h:137},
+  {x:400,y:508,w:116,h:25},
+  {x:804,y:396,w:166,h:25},{x:895,y:396,w:25,h:137},
+  {x:804,y:508,w:116,h:25},
+  {x:605,y:0,w:25,h:194},{x:580,y:170,w:25,h:130},
+  {x:580,y:400,w:25,h:130},{x:605,y:508,w:25,h:212},
+  {x:690,y:0,w:25,h:194},{x:715,y:170,w:25,h:130},
+  {x:715,y:400,w:25,h:130},{x:690,y:508,w:25,h:212}];
 function prisaoNode(id){return PRISAO_NODES.find(n=>n.id===id);}
 function prisaoBfs(from,to){ /* caminho de nós (inclusive pontas) ou null */
   if(from===to)return[from];
@@ -104,7 +112,7 @@ function prisaoBfsDist(from,to){const p=prisaoBfs(from,to);
   return p?p.length-1:99;}
 /* segmento livre de parede? (amostragem a cada ~12px, com folga) */
 function prisaoSegClear(x1,y1,x2,y2,pad){
-  const d=dist(x1,y1,x2,y2),steps=Math.max(1,Math.ceil(d/12));
+  const d=dist(x1,y1,x2,y2),steps=Math.max(1,Math.ceil(d/6));
   for(let i=1;i<steps;i++){const px=x1+(x2-x1)*i/steps,
       py=y1+(y2-y1)*i/steps;
     for(const r of PRISAO_WALLS)
@@ -274,7 +282,7 @@ MODES.push(
        isolados — era por isso que a patrulha antiga camperava no
        centro: BFS pros cantos falhava e o guarda ficava no nó
        mais perto). Rota perimetral + centro, sentidos opostos. */
-    const rota=[7,1,5,13,20,27,33,29,21,14,16,17,18,25,23,15];
+    const rota=[1,6,25,31,27,20,17,24,3,5,15,28,30,9,13,19];
     const mkGuard=(startIdx,dir,ang)=>{const s=prisaoNode(rota[startIdx]);
       return{x:s.x,y:s.y,vx:0,vy:0,r:20,ang,rota,ti:startIdx,dir,
         path:null,idx:0,pauseT:0,phase:rand(0,6.28),
@@ -404,7 +412,7 @@ MODES.push(
         if(!vistos.length&&dist(g.x,g.y,destino.x,destino.y)<18){
           g.state='patrulha';g.alvo=null;g.ultimoVisto=null;g.path=null;destino=null;}
       }
-      if(destino&&prisaoSegClear(g.x,g.y,destino.x,destino.y,14)){
+      if(destino&&prisaoSegClear(g.x,g.y,destino.x,destino.y,16)){
         g.path=null;
         const dx=destino.x-g.x,dy=destino.y-g.y,d=Math.hypot(dx,dy)||1;
         const alvoAng=Math.atan2(dy,dx);
@@ -427,13 +435,14 @@ MODES.push(
         const wp=g.path[g.idx];
         if(wp){
           const dx=wp.x-g.x,dy=wp.y-g.y,d=Math.hypot(dx,dy);
-          if(d<14)g.idx++;
+          if(d<10)g.idx++;
           else{const alvoAng=Math.atan2(dy,dx);
             let da=((alvoAng-g.ang)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
             g.ang+=da*Math.min(1,dt*6);
             g.x+=dx/d*vel*dt;g.y+=dy/d*vel*dt;}}}
-      /* sem colisão de parede: rota do grafo é o trilho do robô
-         (perseguição direta só com linha de visão livre) */}
+      /* robô colide como jogador (raio menor, 14): mesmo se a
+         perseguição/atalho mirar torto, não atravessa parede */
+      const gr=g.r;g.r=14;g.vx=g.vy=0;prisaoCollide(g);g.r=gr;}
     /* lasers: encostar ligado atordoa e empurra pra longe da linha */
     for(const e of aliveList()){
       if(e.prisaoLaserCd>0)continue;
