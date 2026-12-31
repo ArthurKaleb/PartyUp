@@ -93,23 +93,49 @@ function showStandings(){
   const players=participants().slice();
   const byRound=players.slice().sort((a,b)=>b.roundPts-a.roundPts);
   const colEls={};
-  players.forEach(e=>{
+  players.forEach((e,idx)=>{
     const col=COLORS[e.avatar.color]||'#FF4F85';
     const viva=vividCol(col,.57),clara=vividCol(col,.72),funda=vividCol(col,.45);
-    const div=document.createElement('div');div.className='stand-col';
+    /* posicao no campeonato pelo total (empate divide a mesma posicao) */
+    const rank=players.filter(o=>o.total>e.total).length+1;
+    const div=document.createElement('div');
+    div.className='stand-col rank-'+rank+(rank===1?' lider':'');
+    div.dataset.rank=rank;
+    div.style.setProperty('--stand-delay',(idx*90)+'ms');
     /* alegre e saturada de ponta a ponta: brilho claro no centro,
        cor viva no meio, tom fundo saturado na borda (nunca preto) */
     div.style.background='radial-gradient(circle at 50% 34%,'+clara+' 0%,'+
       viva+' 48%,'+funda+' 100%)';
     div.style.setProperty('--stand-glow',viva);
+    div.style.setProperty('--stand-deep',funda);
     const [lr,lg,lb]=hexRgb(viva);
     if((.2126*lr+.7152*lg+.0722*lb)/255>.6)div.classList.add('clara');
     div.innerHTML='<div class="stand-plus">+'+e.roundPts+'</div>'+
+      '<div class="stand-rank">'+(rank===1?'★ ':'')+rank+'º'+
+      (rank===1?' LÍDER':'')+'</div>'+
       '<div class="stand-name">'+esc(e.name)+'</div>';
-    div.appendChild(heroCanvas(e.avatar,96));
+    /* faíscas decorativas deterministicas (sem sorteio: mesma cena) */
+    for(let i=0;i<9;i++){const sp=document.createElement('span');
+      sp.className='stand-spark';sp.textContent='✦';
+      sp.style.left=(8+((i*37+idx*13)%84))+'%';
+      sp.style.top=(12+((i*29+idx*17)%76))+'%';
+      sp.style.animationDelay=((i*0.37+idx*0.19)%2.4)+'s';
+      sp.style.fontSize=(13+(i%3)*7)+'px';div.appendChild(sp);}
+    const heroWrap=document.createElement('div');
+    heroWrap.className='stand-hero-wrap';
+    heroWrap.appendChild(heroCanvas(e.avatar,128));
+    div.appendChild(heroWrap);
+    const scoreWrap=document.createElement('div');
+    scoreWrap.className='stand-score-wrap';
     const sc=document.createElement('div');sc.className='stand-score';
     sc.textContent=e.prevTotal||0;
-    div.appendChild(sc);cols.appendChild(div);
+    const lab=document.createElement('div');lab.className='stand-score-lab';
+    lab.textContent='PONTOS';
+    scoreWrap.appendChild(sc);scoreWrap.appendChild(lab);
+    div.appendChild(scoreWrap);
+    const podium=document.createElement('div');podium.className='stand-podium';
+    podium.innerHTML='<span>'+rank+'º</span>';
+    div.appendChild(podium);cols.appendChild(div);
     colEls[e.id]={div,sc};});
   $('#ov-standings').classList.add('on');
   $('#standings-lobby').hidden=false;
@@ -123,6 +149,7 @@ function showStandings(){
   byRound.forEach((e,i)=>{
     standingsTimers.push(setTimeout(()=>{
       const {div,sc}=colEls[e.id];
+      div.classList.add('revealed');
       div.querySelector('.stand-plus').classList.add('drop');
       const rank=byRound.filter(o=>o.roundPts>e.roundPts).length;
       const react=rank===0?'react-jump':rank===1?'react-flip':
@@ -130,9 +157,11 @@ function showStandings(){
       div.classList.add(react);
       Sound.coin();
       const from=e.prevTotal||0,to=e.total,t0=performance.now();
+      div.classList.add('counting');
       const tick=now=>{const p=Math.min(1,(now-t0)/650);
         sc.textContent=Math.round(from+(to-from)*p);
-        if(p<1&&Host.phase==='standings')requestAnimationFrame(tick);};
+        if(p<1&&Host.phase==='standings')requestAnimationFrame(tick);
+        else div.classList.remove('counting');};
       requestAnimationFrame(tick);
     },700+i*1150));});
 }
