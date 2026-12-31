@@ -8106,8 +8106,12 @@ MODES.push(
     /* bots decidem aqui dentro (updateBots genérico roda antes e
        seria sobrescrito): input/ombrada do botThink valem. */
     for(const e of participants())if(e.isBot)this.botThink(e,dt);
+    /* personagens menores na cozinha (r17 vs r22): velocidade
+       maior pra compensar o tamanho (Arthur, 30/12/2026).
+       348 -> 410 px/s (+18%), só neste modo; jogadores e bots
+       usam o mesmo stepPhysics, carregando pizza continua .94. */
     stepPhysics(dt,{bounds:'rect',marginL:288,marginR:W-288,
-      marginT:61,marginB:H-14,speed:348});
+      marginT:61,marginB:H-14,speed:410});
     const solids=this.solids();
     for(const e of aliveList()){
       for(const r of solids)pushOutRect(e,r);
