@@ -1698,6 +1698,14 @@ function stepPhysics(dt,opts){
       const lead=Math.max(...participants().map(o=>o.total));
       spd*=1+clamp((lead-e.total)/900,0,.09);}
     let ix=e.input.x,iy=e.input.y;
+    /* Bombas (30/12/2026, relato do Arthur: no celular anda lento,
+       no computador normal): teclado sempre manda magnitude 1, mas
+       o joystick do celular so da 1 empurrando o polegar ate o fim
+       (46px) — a meio caminho anda a ~60%. Curva sqrt aproxima o
+       celular do teclado sem mudar direcao nem velocidade maxima;
+       teclado/bot (magnitude 1) nao mudam nada. */
+    if(opts.magCurve){const m=Math.hypot(ix,iy);
+      if(m>.01&&m<1){const sc=Math.pow(m,opts.magCurve)/m;ix*=sc;iy*=sc;}}
     if(e.stun>0||e.spinT>0){ix=iy=0;}
     if(e.spinT>0){const a=Host.elapsed*14;e.vx+=Math.cos(a)*900*dt;e.vy+=Math.sin(a)*900*dt;}
     /* Movimento com controle direto (27/12/2026, pedido do Arthur:
@@ -2968,7 +2976,7 @@ MODES.push(
       if(ms.respawn<=0){const novo=pick(aliveList());
         ms.fuseMax=this.fuseFor(aliveList().length);ms.fuse=ms.fuseMax;
         this.giveBomb(novo);}}
-    stepPhysics(dt,{bounds:'rect',speed:360});
+    stepPhysics(dt,{bounds:'rect',speed:360,magCurve:.5});
     // paredes do forte e TNT (colisão círculo×retângulo, desliza)
     for(const e of aliveList()){
       for(const c of ms.walls.concat(ms.tnts.filter(t=>!t.dead))){
@@ -2984,7 +2992,17 @@ MODES.push(
           const push=(e.r-d)/(d||1);
           e.x+=dx*push;e.y+=dy*push;
           const vn=e.vx*(dx/(d||1))+e.vy*(dy/(d||1));
-          if(vn<0){e.vx-=vn*dx/(d||1);e.vy-=vn*dy/(d||1);}}}}
+          if(vn<0){e.vx-=vn*dx/(d||1);e.vy-=vn*dy/(d||1);
+            /* deslize assistido: parte da energia que batia na parede
+               vira deslize ao longo dela (sentido do joystick), teto
+               na velocidade do jogo — encostar raspando nao freia
+               mais pra ~100px/s; reto na parede continua parado. */
+            const txv=-dy/(d||1),tyv=dx/(d||1);
+            const vt=e.vx*txv+e.vy*tyv;
+            const sgn=vt!==0?Math.sign(vt):Math.sign(e.input.x*txv+e.input.y*tyv);
+            if(sgn){const spdT=360*(e.bomb?CONFIG.bomba.portadorVel:1);
+              const boost=Math.min(Math.abs(vn)*.85,Math.max(0,spdT-Math.abs(vt)));
+              e.vx+=txv*sgn*boost;e.vy+=tyv*sgn*boost;}}}}}
     // duelo final: arena encolhe, ninguém foge pra sempre
     if(ms.duel){const ix=CONFIG.bomba.dueloInsetX,iy=CONFIG.bomba.dueloInsetY;
       for(const e of aliveList()){
