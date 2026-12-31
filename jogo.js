@@ -7020,8 +7020,8 @@ function prisaoMatiz(cela,col){
     let h=mx===r?((g-b2)/df)%6:mx===g?(b2-r)/df+2:(r-g)/df+4;
     h=((h*60)%360+360)%360;
     let dh=Math.abs(h-base);dh=Math.min(dh,360-dh);
-    if(dh>60&&!(r>b2+.03)){p[i+3]=0;continue;}
-    if(df/(mx||1)<.18&&!(r>b2+.03)){p[i+3]=0;continue;}
+    if(dh>45&&!(base<80&&r>b2+.03)){p[i+3]=0;continue;}
+    if(df/(mx||1)<.18&&!(base<80&&r>b2+.03)){p[i+3]=0;continue;}
     const nh=(h+delta)%360,sv=df/(mx||1),vv=mx;
     const cc=vv*sv,xx=cc*(1-Math.abs((nh/60)%2-1)),mm=vv-cc;
     let rr=0,gg=0,bb=0;
