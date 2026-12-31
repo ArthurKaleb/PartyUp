@@ -1596,14 +1596,14 @@ function updateMoldura(){
     ?(participants().filter(e=>e.alive&&!e.ghost).length+' vivos'+
       (leader?'  ★ '+(leader.num?leader.num+' ':'')+leader.name:''))
     :'jogo '+(Host.qi+1)+'/'+Host.queue.length;
-  const chave=m.id+'|'+t+'|'+meta;
+  const chave=m.id+'|'+(m.semTempo?Math.floor(Host.elapsed):t)+'|'+meta;
   if(chave===molduraCache)return;molduraCache=chave;
   scr.style.setProperty('--glow',glow);
   scr.style.setProperty('--glow-soft',glow+'59');
   $('#host-game-name').textContent=m.name+'  ·  jogo '+(Host.qi+1)+'/'+Host.queue.length;
   const tempo=$('#host-game-time');
-  tempo.textContent=(Host.phase==='play'||Host.phase==='intro')?t:'';
-  tempo.classList.toggle('urgente',t<=10&&Host.phase==='play');
+  tempo.textContent=(Host.phase==='play'||Host.phase==='intro')?(m.semTempo?Math.floor(Host.elapsed)+'s':t):'';
+  tempo.classList.toggle('urgente',!m.semTempo&&t<=10&&Host.phase==='play');
   $('#host-game-meta').textContent=meta;
 }
 
@@ -3688,7 +3688,7 @@ MODES.push(
     actx.beginPath();actx.ellipse(24,6,30,12,0,0,Math.PI);actx.fill();
     actx.restore();}
 },
-{ id:'dinossauro',name:'FUJA DO DINOSSAURO!',time:60,noExtras:true,
+{ id:'dinossauro',name:'FUJA DO DINOSSAURO!',time:60,semTempo:true,noExtras:true,
   controls:'Você corre pra direita sozinho! Joystick ↑↓ desvia dos obstáculos, ←→ adianta/atrasa • Botão = ombrada!',
   objective:'Desvie dos obstáculos e não fique pra trás! Último vivo vence!',
   desc:'O dinossauro gigante vem atrás pela clareira e o caminho não para!\\nDesvie de caixotes, pedras e troncos: bater empurra você pra boca dele.\\nQuanto mais tempo vivo, MAIS obstáculos aparecem pra desviar!',
@@ -7586,7 +7586,7 @@ MODES.push(
    baixo); encostar na caixa elimina. Adaptado do teste arquivado
    Gravidade Maluca, com caixas no lugar das serras. */
 MODES.push(
-{ id:'obstaculos',name:'CORRIDA DE OBSTÁCULOS',time:60,noExtras:true,
+{ id:'obstaculos',name:'CORRIDA DE OBSTÁCULOS',time:60,semTempo:true,noExtras:true,
   controls:'Você corre pra direita sozinho! Botão = INVERTER a gravidade (chão ↔ teto) • Joystick ←→ adianta/atrasa!',
   objective:'Inverta a gravidade e desvie: caixa bloqueia e leva pra trás, quem sair da esquerda perde!',
   desc:'Quatro trilhas de caverna empilhadas, uma pra cada herói, e a pista\nnão para! Botão inverte a gravidade: corra no chão ou de cabeça pra\nbaixo no teto pra escapar das caixas. Invertendo junto do vizinho,\nvocês TROMBAM na viga entre as trilhas!',
@@ -9697,14 +9697,16 @@ function endRound(){
   const max=Math.max(1,...list.map(x=>x.m));
   const PTS_POR_POSICAO=[5,3,2,1];
   list.forEach(({e,m})=>{e.prevTotal=e.total;
-    const pos=list.filter(x=>x.m>m+.001).length;
+    const pos=list.findIndex(x=>x.e===e);
     e.roundPts=PTS_POR_POSICAO[Math.min(pos,3)];e.total+=e.roundPts;});
   const last=Host.qi>=Host.queue.length-1;
   // tela do vencedor (pedido do Luciano): sem painel, só o ganhador,
   // sem coroa, "NOME VENCEU!" em cima e o número do jogo embaixo
   const win=list[0]&&list[0].e;
-  const empatados=list.length?list.filter(x=>Math.abs(x.m-list[0].m)<.001)
-    .map(x=>x.e):[];
+  /* vencedor unico sempre (31/12): empate na metrica desempata por
+     quem sobreviveu mais tempo exato / esta mais a frente */
+  list.sort((a,b)=>b.m-a.m||((b.e.survived||0)-(a.e.survived||0))||(b.e.x-a.e.x));
+  const empatados=list.length?[list[0].e]:[];
   $('#res-title').textContent=!win?'NINGUÉM VENCEU!':
     empatados.length>1?('EMPATE! '+empatados.map(e=>e.name).join(' e ')+
       ' VENCERAM!'):(win.name+' VENCEU!');
@@ -9890,7 +9892,7 @@ function updateHost(dt){
     if(Host.introT<=0){Host.phase='play';announce('JÁ!','','#FFCA45');
       Sound.beep(true);sendSnap();}
   }else if(Host.phase==='play'){
-    Host.elapsed+=dt;Host.t-=dt;
+    Host.elapsed+=dt;if(!Host.mode.semTempo)Host.t-=dt;
     // música dinâmica: fases e segundos finais sobem a intensidade
     Host._musT=(Host._musT||0)+dt;
     if(window.Trilhas&&Host._musT>.4){Host._musT=0;
@@ -9906,9 +9908,9 @@ function updateHost(dt){
       Trilhas.intensidade(inten);}
     updateBots(dt);
     Host.mode.update(dt);updateExtras(dt);
-    if(Host.t<=10.5&&Host.t>0){const s=Math.ceil(Host.t);
+    if(!Host.mode.semTempo&&Host.t<=10.5&&Host.t>0){const s=Math.ceil(Host.t);
       if(Host.announced.cd!==s){Host.announced.cd=s;if(s<=5)Sound.beep(s===1);}}
-    if(Host.t<=0||(Host.mode.endCheck&&Host.mode.endCheck())){
+    if((!Host.mode.semTempo&&Host.t<=0)||(Host.mode.endCheck&&Host.mode.endCheck())){
       Sound.whistle();endRound();}
   }
   if(performance.now()-Host.lastSnap>240){Host.lastSnap=performance.now();sendSnap();}
