@@ -2947,10 +2947,7 @@ function precarregarCenas(){if(cenasPrecarregadas)return;cenasPrecarregadas=true
   [...fundos,...objs].forEach(p=>assetImg(p));}
 function drawScene(id){
   const fundo=assetImg('cenas/'+id+'/fundo.webp');
-  if(fundo){if(id==='galinhas'){const G=GAL_GEO;
-      actx.drawImage(fundo,(G.cx-250)*2,(G.cy-250)*2,1000,1000,
-        G.cx-G.R,G.cy-G.R,G.R*2,G.R*2);}
-    else actx.drawImage(fundo,0,0,W,H);}
+  if(fundo)actx.drawImage(fundo,0,0,W,H);
   else{if(!SCENE_CACHE[id]){const c=document.createElement('canvas');
       c.width=W;c.height=H;SCENES[id](c.getContext('2d'));SCENE_CACHE[id]=c;}
     actx.drawImage(SCENE_CACHE[id],0,0);}
