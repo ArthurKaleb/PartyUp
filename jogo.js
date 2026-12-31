@@ -6226,11 +6226,13 @@ MODES.push(
     const kartSpr=tintedAsset('cenas/corrida/objetos/kart.png',col);
     if(kartSpr){
       actx.save();actx.translate(e.x,e.y);actx.rotate(e.carAng);
+      {const pu=1+Math.sin(Math.min(1,(e.lapFxT||0)/.65)*Math.PI)*.28;actx.scale(pu,pu);}
       actx.fillStyle='rgba(0,0,0,.34)';
       actx.beginPath();actx.ellipse(3,14,42,13,0,0,7);actx.fill();
       actx.drawImage(kartSpr,-42+11,-24,84,47);
       actx.restore();return;}
-    actx.save();actx.translate(e.x,e.y);actx.rotate(e.carAng);actx.scale(.72,.72);
+    actx.save();actx.translate(e.x,e.y);actx.rotate(e.carAng);
+    {const pu=.72*(1+Math.sin(Math.min(1,(e.lapFxT||0)/.65)*Math.PI)*.28);actx.scale(pu,pu);}
     actx.fillStyle='rgba(0,0,0,.34)';
     actx.beginPath();actx.ellipse(3,17,46,15,0,0,7);actx.fill();
     /* rodas */
@@ -6281,12 +6283,6 @@ MODES.push(
       actx.fillStyle='#100E24';actx.fillText('SIGA A PISTA! 🏁',W/2+3,H-15);
       actx.fillStyle='#FFCA45';actx.fillText('SIGA A PISTA! 🏁',W/2,H-18);}},
   drawTop(){for(const e of aliveList()){
-      if(e.lapFxT>0){const p=1-e.lapFxT/.65;
-        actx.save();actx.globalAlpha=(1-p)*.9;
-        actx.lineWidth=5*(1-p)+1.5;
-        actx.strokeStyle=COLORS[e.avatar.color]||'#FFCA45';
-        actx.beginPath();actx.arc(e.x,e.y,30+p*46,0,7);actx.stroke();
-        actx.restore();}
       actx.font='700 18px Fredoka';actx.textAlign='center';
       const txt=(e.racePos||'?')+'º';
       actx.lineWidth=5;actx.strokeStyle='#100E24';
