@@ -7005,9 +7005,10 @@ function prisaoMatiz(cela,col){
   const fundo=assetImg('cenas/prisao/fundo.webp');
   if(!fundo)return null;
   const delta=((prisaoHue(col)-prisaoHue(cela.col))%360+360)%360;
+  if(delta<8||delta>352)return null;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d');
-  const boxes=[{x:cela.gate.x-75,y:cela.inRect.y,w:150,h:160},
+  const boxes=[{x:cela.gate.x-85,y:cela.gate.y<H/2?0:H-175,w:170,h:175},
     {x:cela.spawn.x-55,y:cela.spawn.y-55,w:110,h:110}];
   for(const b of boxes){
     x.drawImage(fundo,b.x,b.y,b.w,b.h,b.x,b.y,b.w,b.h);}
@@ -7021,7 +7022,7 @@ function prisaoMatiz(cela,col){
     let dh=Math.abs(h-base);dh=Math.min(dh,360-dh);
     if(dh>60&&!(r>b2+.03)){p[i+3]=0;continue;}
     if(df/(mx||1)<.18&&!(r>b2+.03)){p[i+3]=0;continue;}
-    const nh=(h+delta)%360,sv=Math.max(df/(mx||1),.72),vv=Math.max(mx,.5);
+    const nh=(h+delta)%360,sv=df/(mx||1),vv=mx;
     const cc=vv*sv,xx=cc*(1-Math.abs((nh/60)%2-1)),mm=vv-cc;
     let rr=0,gg=0,bb=0;
     if(nh<60){rr=cc;gg=xx;}else if(nh<120){rr=xx;gg=cc;}
