@@ -4885,6 +4885,34 @@ function bancoVanSprite(col){
         px[i+2]=(comp[2]+mm)*255;}}
     x.putImageData(id,0,0);}
   BANCO_VAN_SPRITE[col]=c;return c;}
+
+/* carro civil com cor dinamica: gira o matiz dos pixels saturados
+   pra cor sorteada do carro, preservando vidro/pneu/sombra */
+const BANCO_CIVIL_SPRITE={};
+function bancoCivilSprite(kind,hue){
+  const key=kind+'|'+hue;
+  if(BANCO_CIVIL_SPRITE[key])return BANCO_CIVIL_SPRITE[key];
+  const img=assetImg('cenas/banco/objetos/carro-civil-'+kind+'.png');
+  if(!img)return null;
+  const c=document.createElement('canvas');
+  c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const x=c.getContext('2d');x.drawImage(img,0,0);
+  const id=x.getImageData(0,0,c.width,c.height),px=id.data;
+  for(let i=0;i<px.length;i+=4){
+    const R=px[i],G=px[i+1],B=px[i+2];
+    const mx=Math.max(R,G,B),mn=Math.min(R,G,B);
+    if(mx-mn<70||mx<70)continue;
+    const lum=(mx+mn)/510;
+    const sat=(mx-mn)/(255-Math.abs(mx+mn-255)||1);
+    const h=hue/360,cc=(1-Math.abs(2*lum-1))*Math.min(1,sat);
+    const xx=cc*(1-Math.abs((h*6)%2-1)),mm=lum-cc/2;
+    const seg=Math.floor(h*6)%6;
+    const comp=[[cc,xx,0],[xx,cc,0],[0,cc,xx],[0,xx,cc],
+      [xx,0,cc],[cc,0,xx]][seg];
+    px[i]=(comp[0]+mm)*255;px[i+1]=(comp[1]+mm)*255;
+    px[i+2]=(comp[2]+mm)*255;}
+  x.putImageData(id,0,0);
+  BANCO_CIVIL_SPRITE[key]=c;return c;}
 /* viatura top-down vertical; dir=1 desce (frente embaixo), -1 sobe.
    Luzes vermelho/azul são dinâmicas, desenhadas por cima. */
 const BANCO_POLICE_SPRITE={};
@@ -5657,8 +5685,8 @@ MODES.push(
     for(let i=0;i<total;i++)this.spawnLoot(i===0);
     /* viaturas patrulhando a rua: uma desce, outra sobe */
     this.ms.police=[
-      {x:490,y:560,dir:-1,factor:.97,phase:0,kind:'amarelo'},
-      {x:720,y:160,dir:1,factor:1.03,phase:2.1,kind:'verde'}];},
+      {x:490,y:560,dir:-1,factor:.97,phase:0,kind:'amarelo',hue:pick([0,30,200,270,330])},
+      {x:720,y:160,dir:1,factor:1.03,phase:2.1,kind:'verde',hue:pick([160,200,270,20])}];},
   policeVel(){const C=CONFIG.banco;
     return C.policiaVel[this.ms.phase||1]||C.policiaVel[1];},
   lootSpotOk(bx,by){const G=BANCO_GEO;
@@ -5753,7 +5781,7 @@ MODES.push(
         for(let yy=-160;yy<=880;yy+=20){
           const d=Math.min(...ocupados.map(o=>Math.abs(o-yy)));
           if(d>melhorD){melhorD=d;melhorY=yy;}}
-        ms.police.push({x:490,y:melhorY,dir:-1,factor:1.08,phase:4.2,kind:'amarelo'});
+        ms.police.push({x:490,y:melhorY,dir:-1,factor:1.08,phase:4.2,kind:'amarelo',hue:pick([0,30,200,270,330])});
         Sound.horn();}}
     stepPhysics(dt,{bounds:'rect',marginL:30,marginR:W-30,
       marginT:70,marginB:H-30,speed:380}); /* +8% pedido Arthur 30/12 */
@@ -5773,8 +5801,10 @@ MODES.push(
     const vel=this.policeVel();
     for(const car of ms.police){
       car.y+=car.dir*vel*car.factor*dt;
-      if(car.dir>0&&car.y>H+170)car.y=-170;
-      if(car.dir<0&&car.y<-170)car.y=H+170;}
+      if(car.dir>0&&car.y>H+170){car.y=-170;
+        car.hue=pick([0,30,90,160,200,270,330]);}
+      if(car.dir<0&&car.y<-170){car.y=H+170;
+        car.hue=pick([0,30,90,160,200,270,330]);}}
     /* nunca colados: mesma faixa mantém distância mínima entre
        centros (carro tem 282 de comprimento; 410 = 128 livres) */
     for(let i=0;i<ms.police.length;i++)
@@ -6074,12 +6104,12 @@ MODES.push(
   drawTop(){const ms=this.ms,t=Host.elapsed,ink='#100E24';
     /* carros civis por cima (atropelou, passou por cima) */
     for(const car of ms.police){
-      const spr=car.kind==='verde'?'cenas/banco/objetos/carro-civil-verde.png'
-        :'cenas/banco/objetos/carro-civil-amarelo.png';
       const rot=car.kind==='verde'?(car.dir<0?Math.PI:0)
         :(car.dir>0?Math.PI:0);
-      if(!drawAssetObj(spr,car.x,car.y,159,282,rot))
-        actx.drawImage(bancoPoliceSprite(car.dir),car.x-70,car.y-110,139,220);}
+      const spr=bancoCivilSprite(car.kind,car.hue||0);
+      if(spr){actx.save();actx.translate(car.x,car.y);actx.rotate(rot);
+        actx.drawImage(spr,-159/2,-282/2,159,282);actx.restore();}
+      else actx.drawImage(bancoPoliceSprite(car.dir),car.x-70,car.y-110,139,220);}
     /* saque nas costas/cabeça + estrelinhas do atordoamento */
     for(const e of aliveList()){
       if(e.carry&&e.carry.length){
