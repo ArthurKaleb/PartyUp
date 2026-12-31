@@ -7008,19 +7008,20 @@ function prisaoMatiz(cela,col){
   if(delta<8||delta>352)return null;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d');
-  const boxes=[cela.inRect,
-    {x:cela.spawn.x-75,y:cela.spawn.y-80,w:150,h:160}];
+  const boxes=[{x:cela.gate.x-75,y:cela.inRect.y,w:150,h:160},
+    {x:cela.spawn.x-55,y:cela.spawn.y-55,w:110,h:110}];
   for(const b of boxes){
     x.drawImage(fundo,b.x,b.y,b.w,b.h,b.x,b.y,b.w,b.h);}
   const d=x.getImageData(0,0,W,H),p=d.data,base=prisaoHue(cela.col);
   for(let i=0;i<p.length;i+=4){
     const r=p[i]/255,g=p[i+1]/255,b2=p[i+2]/255;
     const mx=Math.max(r,g,b2),mn=Math.min(r,g,b2),df=mx-mn;
-    if(!df||df/(mx||1)<.12){p[i+3]=0;continue;}
+    if(!df){p[i+3]=0;continue;}
     let h=mx===r?((g-b2)/df)%6:mx===g?(b2-r)/df+2:(r-g)/df+4;
     h=((h*60)%360+360)%360;
     let dh=Math.abs(h-base);dh=Math.min(dh,360-dh);
-    if(dh>95){p[i+3]=0;continue;}
+    if(dh>60&&!(r>b2+.03)){p[i+3]=0;continue;}
+    if(df/(mx||1)<.18&&!(r>b2+.03)){p[i+3]=0;continue;}
     const nh=(h+delta)%360,sv=df/(mx||1),vv=mx;
     const cc=vv*sv,xx=cc*(1-Math.abs((nh/60)%2-1)),mm=vv-cc;
     let rr=0,gg=0,bb=0;
