@@ -4454,19 +4454,26 @@ MODES.push(
       galClipOutside(wx(a),wy(b),wx(c2),wy(d))
         .map(([p1,p2,p3,p4])=>[lx2(p1),ly2(p2),lx2(p3),ly2(p4)]));
     if(cercaSpr&&mouraoSpr){
-      const segW=128,segH=52;
+      /* cerca DESENHADA (asset novo madeira pintada tingivel) com
+         sombra macia no chao pra fazer parte do cenario; posicao,
+         tamanho e colisao exatamente os mesmos */
+      x2.shadowColor='rgba(35,55,8,.30)';x2.shadowBlur=3;
+      x2.shadowOffsetY=3;
+      const segW=180,segH=30;
       const fenceH=(fy,xa,xb)=>{const a=Math.min(xa,xb),b=Math.max(xa,xb);
-        for(let fx=a;fx<b;fx+=segW)
-          x2.drawImage(cercaSpr,fx,fy-segH/2,Math.min(segW,b-fx),segH);};
+        for(let fx=a;fx<b;fx+=segW){const w=Math.min(segW,b-fx);
+          x2.drawImage(cercaSpr,0,0,cercaSpr.width*w/segW,cercaSpr.height,
+            fx,fy-segH/2,w,segH);}};
       const fenceV=(fx,ya,yb)=>{const a=Math.min(ya,yb),b=Math.max(ya,yb);
         x2.save();x2.translate(fx,0);x2.rotate(Math.PI/2);
-        for(let fy=a;fy<b;fy+=segW)
-          x2.drawImage(cercaSpr,fy,-segH/2,Math.min(segW,b-fy),segH);
+        for(let fy=a;fy<b;fy+=segW){const w=Math.min(segW,b-fy);
+          x2.drawImage(cercaSpr,0,0,cercaSpr.width*w/segW,cercaSpr.height,
+            fy,-segH/2,w,segH);}
         x2.restore();};
       for(const [a,b,c2,d] of clipped)
         if(Math.abs(b-d)<1)fenceH(b,a,c2);else fenceV(a,b,d);
       const post=(px,py,big)=>{if(galInsidePoly(wx(px),wy(py)))return;
-        const ps=big?20:16;
+        const ps=big?17:14;
         x2.drawImage(mouraoSpr,px-ps/2,py-ps/2,ps,ps);};
       /* cantos fechados + pontas da abertura e do encosto na arena */
       post(ox,oy,true);post(ix,oy,true);post(ox,iy,true);
@@ -4476,6 +4483,7 @@ MODES.push(
         post(px,oy);if(Math.abs(px-ix)>gx+18)post(px,iy);}
       for(let py=y+64;py<y+pen.h-24;py+=64){
         post(ox,py);if(Math.abs(py-iy)>gy+18)post(ix,py);}
+      x2.shadowColor='transparent';x2.shadowBlur=0;x2.shadowOffsetY=0;
     }else{ // reserva: trilhos retos quadrados, abertura limpa na ponta
       const rail=(x1,y1,x2b,y2)=>{x2.lineCap='square';
         x2.strokeStyle='#100E24';x2.lineWidth=13;
@@ -4526,28 +4534,33 @@ MODES.push(
   circleFence(){
     const cercaSpr=tintedAsset('cenas/galinhas/objetos/cerca.png','#9A652F');
     const mouraoSpr=tintedAsset('cenas/galinhas/objetos/mourao.png','#7C4E22');
-    if(mouraoSpr){
-      /* trilhos RETOS grossos ao longo de cada lado (lê o polígono) */
+    if(mouraoSpr&&cercaSpr){
+      /* cerca de madeira DESENHADA (mesmo asset tingivel dos currais,
+         marrom) girada ao longo de cada lado reto, com sombra macia;
+         mesma posicao/tamanho/colisao de antes */
+      actx.save();
+      actx.shadowColor='rgba(35,55,8,.30)';actx.shadowBlur=3;
+      actx.shadowOffsetY=3;
       for(const [x1,y1,x2,y2] of GAL_POLY_SEGS){
-        const a=Math.atan2(y2-y1,x2-x1),nx=-Math.sin(a),ny=Math.cos(a);
-        actx.lineCap='square';
-        for(const [off,w,col] of [[-7,7,'#6e421c'],[7,7,'#6e421c'],
-                                  [-7,3.5,'#a06a30'],[7,3.5,'#a06a30']]){
-          actx.strokeStyle=col;actx.lineWidth=w;actx.beginPath();
-          actx.moveTo(x1+nx*off,y1+ny*off);
-          actx.lineTo(x2+nx*off,y2+ny*off);actx.stroke();}
+        const a=Math.atan2(y2-y1,x2-x1);
         const L=Math.hypot(x2-x1,y2-y1);
+        actx.save();actx.translate(x1,y1);actx.rotate(a);
+        actx.beginPath();actx.rect(0,-15,L,30);actx.clip();
+        for(let fx=-40;fx<L;fx+=140)
+          actx.drawImage(cercaSpr,fx,-13,140,26);
+        actx.restore();
         for(let d=26;d<L-10;d+=52){
           const px=x1+Math.cos(a)*d,py=y1+Math.sin(a)*d;
           actx.save();actx.translate(px,py);actx.rotate(a);
-          actx.drawImage(mouraoSpr,-9,-9,18,18);actx.restore();}}
+          actx.drawImage(mouraoSpr,-6.5,-6.5,13,13);actx.restore();}}
       /* mourão grande só nas pontas onde a cerca para de frente pro
          curral (corte vermelho→azul), sem fechar a passagem */
       for(const [x1,y1,x2,y2] of GAL_POLY_SEGS)
         for(const [px,py] of [[x1,y1],[x2,y2]])
           if(GAL_GEO.slots.some(c=>Math.abs(px-c.x)<=GAL_GEO.pw/2+2&&
                                   Math.abs(py-c.y)<=GAL_GEO.ph/2+2))
-            actx.drawImage(mouraoSpr,px-11,py-11,22,22);
+            actx.drawImage(mouraoSpr,px-8,py-8,16,16);
+      actx.restore();
     }else{
       actx.lineCap='round';
       for(const [w,col] of [[13,'#5E3B18'],[8,'#9A652F']]){
@@ -4618,6 +4631,10 @@ MODES.push(
       actx.drawImage(this.penCanvas(fake,col),
         slot.x-GAL_GEO.pw/2-30,slot.y-GAL_GEO.ph/2-30);});
     this.circleFence();
+    /* arvores do cenario POR CIMA da cerca onde sobrepoem (a cerca
+       passa atras da copa, nao por cima da arvore) */
+    const arvFrente=assetImg('cenas/galinhas/objetos/arvores-frente.png');
+    if(arvFrente)actx.drawImage(arvFrente,0,0,W,H);
     // galinhas livres e guardadas (carregadas vão sobre o herói)
     const soltas=ms.chickens.filter(c=>c.state!=='carried')
       .sort((a,b)=>a.y-b.y);
