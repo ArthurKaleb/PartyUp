@@ -10223,19 +10223,14 @@ function drawEntity(e){
   if(big){
     ctx.font='800 23px Nunito';
     const label=e.npc?'🧟 '+e.name:(e.num?e.num+' ':'')+e.name;
-    const tw=ctx.measureText(label).width;
-    ctx.fillStyle='rgba(13,10,36,.86)';
-    ctx.beginPath();ctx.roundRect(lx-tw/2-11,ly,tw+22,33,10);ctx.fill();
-    ctx.lineWidth=3;ctx.strokeStyle=col;ctx.stroke();
+    /* nome: so texto com sombra solida embaixo, sem fundo (31/12) */
+    ctx.fillStyle='#100E24';ctx.fillText(label,lx,ly+27);
     ctx.fillStyle=e.isHost?'#FFCA45':'#FFFFFF';
     ctx.fillText(label,lx,ly+24);
   }else{
     const label=e.npc?'🧟':(e.num||'?')+' '+(e.symbol||'★');
     ctx.font='800 20px Nunito';
-    const tw=ctx.measureText(label).width;
-    ctx.fillStyle='rgba(13,10,36,.82)';
-    ctx.beginPath();ctx.roundRect(lx-tw/2-10,ly,tw+20,28,13);ctx.fill();
-    ctx.lineWidth=3;ctx.strokeStyle=col;ctx.stroke();
+    ctx.fillStyle='#100E24';ctx.fillText(label,lx,ly+23);
     ctx.fillStyle='#FFFFFF';ctx.fillText(label,lx,ly+20);
   }
   // vidas: corações grandes abaixo do herói, longe da etiqueta
