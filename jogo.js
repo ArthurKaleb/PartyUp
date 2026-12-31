@@ -5502,7 +5502,7 @@ MODES.push(
         ms.police.push({x:490,y:melhorY,dir:-1,factor:1.08,phase:4.2,kind:'amarelo'});
         Sound.horn();}}
     stepPhysics(dt,{bounds:'rect',marginL:30,marginR:W-30,
-      marginT:70,marginB:H-30,speed:352});
+      marginT:70,marginB:H-30,speed:380}); /* +8% pedido Arthur 30/12 */
     const solids=this.solids();
     for(const e of aliveList()){
       const weight=(e.carry||[]).reduce((s,it)=>
