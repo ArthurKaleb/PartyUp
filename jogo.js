@@ -1063,7 +1063,34 @@ function padBanner(t,s,danger){$('#pad-bt').textContent=t;$('#pad-bs').textConte
     cx=r.width>m*2?clamp(cx,m,r.width-m):r.width/2;
     cy=r.height>m*2?clamp(cy,m,r.height-m):r.height/2;
     return cx!==ox||cy!==oy;}
+  /* Sempre visível (pedido do Arthur, 30/12/2026): soltou o dedo, o
+     joystick NÃO some — volta animado pra posição inicial (canto de
+     baixo do lado dele, knob no centro) e fica aparecendo. Tocando de
+     novo em qualquer lugar da zona, a base nasce no dedo e segue com
+     o limite de viagem de sempre. No modo fixo, a casa é o centro
+     fixo. Só existe na tela do controle (scr-pad): menu/personalizar
+     nem têm essa tela aberta. */
+  let returnT=0;
+  function showHome(animate){
+    if(pid!==null)return;
+    const r=zone.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    const h=(pad.fixedJoy&&pad.fixedCenter)
+      ?{x:pad.fixedCenter.cx,y:pad.fixedCenter.cy}
+      :{x:pad.lefty?r.width-105:105,y:r.height-105};
+    cx=h.x;cy=h.y;clampBase(r);
+    base.style.display=knob.style.display='block';
+    $('#joy-hint').style.display='none';
+    clearTimeout(returnT);
+    base.classList.toggle('returning',!!animate);
+    knob.classList.toggle('returning',!!animate);
+    if(animate)returnT=setTimeout(()=>{
+      base.classList.remove('returning');knob.classList.remove('returning');},360);
+    base.style.left=(cx-75)+'px';base.style.top=(cy-75)+'px';setKnob(0,0);}
+  pad.joyShowHome=showHome;
   zone.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;
+    clearTimeout(returnT);
+    base.classList.remove('returning');knob.classList.remove('returning');
     const r=zone.getBoundingClientRect();
     if(pad.fixedJoy&&pad.fixedCenter){cx=pad.fixedCenter.cx;cy=pad.fixedCenter.cy;}
     else{cx=e.clientX-r.left;cy=e.clientY-r.top;clampBase(r);}
@@ -1101,10 +1128,7 @@ function padBanner(t,s,danger){$('#pad-bt').textContent=t;$('#pad-bs').textConte
       pad.input={x:nx,y:ny};socket.emit('player:input',pad.input);}});
   const end=e=>{if(e.pointerId!==pid)return;pid=null;
     knob.classList.remove('max');base.classList.remove('max','limit');
-    if(pad.fixedJoy&&pad.fixedCenter){
-      knob.style.left=(pad.fixedCenter.cx-33)+'px';
-      knob.style.top=(pad.fixedCenter.cy-33)+'px';}
-    else base.style.display=knob.style.display='none';
+    showHome(true); // soltou: volta animado pra casa, visível (não some)
     pad.input={x:0,y:0};socket.emit('player:input',pad.input);};
   zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);
   const dash=$('#dash-btn');
@@ -1148,15 +1172,13 @@ document.addEventListener('visibilitychange',()=>{
     scr.classList.toggle('lefty',!!pad.lefty);
     $('#pad-fixed').classList.toggle('on',!!pad.fixedJoy);
     $('#pad-lefty').classList.toggle('on',!!pad.lefty);
-    const base=$('#joy-base'),knob=$('#joy-knob'),zone=$('#joy-zone');
-    if(pad.fixedJoy){
-      const r=zone.getBoundingClientRect();
-      const cx=pad.lefty?r.width-105:105,cy=r.height-105;
-      base.style.display=knob.style.display='block';
-      base.style.left=(cx-75)+'px';base.style.top=(cy-75)+'px';
-      knob.style.left=(cx-33)+'px';knob.style.top=(cy-33)+'px';
-      pad.fixedCenter={cx,cy};
-    }else{base.style.display=knob.style.display='none';pad.fixedCenter=null;}
+    if(!scr.classList.contains('on'))return; // controle fechado: nada a posicionar
+    const zone=$('#joy-zone'),r=zone.getBoundingClientRect();
+    pad.fixedCenter=pad.fixedJoy
+      ?{cx:pad.lefty?r.width-105:105,cy:r.height-105}:null;
+    /* sempre visível na tela do controle, fixo ou flutuante: parado
+       na posição inicial até o dedo tocar (aí nasce no dedo) */
+    if(pad.joyShowHome)pad.joyShowHome(false);
   };
   try{const o=JSON.parse(localStorage.getItem('party-club-pad-opts')||'{}');
     pad.fixedJoy=!!o.fixed;pad.lefty=!!o.lefty;}catch(e){}
@@ -1165,7 +1187,7 @@ document.addEventListener('visibilitychange',()=>{
   $('#pad-fixed').onclick=()=>{pad.fixedJoy=!pad.fixedJoy;Sound.click();save();};
   $('#pad-lefty').onclick=()=>{pad.lefty=!pad.lefty;Sound.click();save();};
   pad.applyOpts=apply;
-  addEventListener('resize',()=>{if(pad.fixedJoy)apply();});
+  addEventListener('resize',apply); // girar/redimensionar: casa acompanha (sem roubar dedo em uso)
 })();
 socket.on('snap',d=>{
   if(role!=='player'||!d)return;

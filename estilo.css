@@ -1425,6 +1425,11 @@ label.lab{color:var(--soft)}
 #joy-base.max{border-color:#fff;background:rgba(255,255,255,.26)}
 /* base encostada no limite de viagem: borda dourada avisa que parou ali (forca segue maxima) */
 #joy-base.limit{border-color:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.35),0 14px 30px rgba(251,191,36,.35)}
+/* sempre visivel: soltou o dedo, base+knob voltam animados pra posicao
+   inicial (knob no centro) e ficam aparecendo; tocar de novo corta a
+   animacao na hora e a base nasce no dedo */
+#joy-base.returning{transition:left .3s cubic-bezier(.25,1.35,.45,1),top .3s cubic-bezier(.25,1.35,.45,1)}
+#joy-knob.returning{transition:left .3s cubic-bezier(.25,1.35,.45,1),top .3s cubic-bezier(.25,1.35,.45,1),box-shadow .12s}
 #dash-btn{background:linear-gradient(180deg,#fb7185,#f43f5e);color:#fff;--edge:#be123c;
   text-shadow:0 2px 0 rgba(136,19,55,.45)}
 #dash-btn.cool{background:linear-gradient(180deg,#fda4af,#fb7185)}
