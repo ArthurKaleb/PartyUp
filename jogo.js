@@ -4861,31 +4861,18 @@ function bancoVanSprite(col){
   if(!img)return null;
   const c=document.createElement('canvas');
   c.width=img.naturalWidth;c.height=img.naturalHeight;
-  const x=c.getContext('2d');x.drawImage(img,0,0);
+  const x=c.getContext('2d');
   const m=/^#?([0-9a-f]{6})$/i.exec(col||'');
+  let hue=0;
   if(m){const n=parseInt(m[1],16);
-    let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
-    const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
-    let hue=0;const d=mx-mn;
+    const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
     if(d){if(mx===r)hue=((g-b)/d)%6;else if(mx===g)hue=(b-r)/d+2;
-      else hue=(r-g)/d+4;hue*=60;if(hue<0)hue+=360;}
-    const id=x.getImageData(0,0,c.width,c.height),px=id.data;
-    for(let i=0;i<px.length;i+=4){
-      const R=px[i],G=px[i+1],B=px[i+2];
-      if(R>90&&R>G*1.7&&R>B*1.7){
-        const mx2=Math.max(R,G,B),mn2=Math.min(R,G,B);
-        const lum=(mx2+mn2)/510;
-        const sat=mx2===mn2?0:(mx2-mn2)/(255-Math.abs(mx2+mn2-255));
-        const h=hue/360,cc=(1-Math.abs(2*lum-1))*sat;
-        const xx=cc*(1-Math.abs((h*6)%2-1)),mm=lum-cc/2;
-        const seg=Math.floor(h*6)%6;
-        const comp=[[cc,xx,0],[xx,cc,0],[0,cc,xx],[0,xx,cc],
-          [xx,0,cc],[cc,0,xx]][seg];
-        px[i]=(comp[0]+mm)*255;px[i+1]=(comp[1]+mm)*255;
-        px[i+2]=(comp[2]+mm)*255;}}
-    x.putImageData(id,0,0);}
+      else hue=(r-g)/d+4;hue*=60;if(hue<0)hue+=360;}}
+  /* van base vermelha: gira o matiz inteiro pra cor do dono */
+  x.filter='hue-rotate('+hue+'deg) saturate(1.15)';
+  x.drawImage(img,0,0);
   BANCO_VAN_SPRITE[col]=c;return c;}
-
 /* carro civil com cor dinamica: gira o matiz dos pixels saturados
    pra cor sorteada do carro, preservando vidro/pneu/sombra */
 const BANCO_CIVIL_SPRITE={};
