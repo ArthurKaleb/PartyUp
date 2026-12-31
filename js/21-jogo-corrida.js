@@ -85,9 +85,12 @@ MODES.push(
       /* cruzou a faixa de chegada: efeito claro de volta pontuada */
       const voltasFeitas=Math.floor(Math.max(0,e.raceProg||0)/TRACK.length);
       if(voltasFeitas>(e.lapDone||0)){e.lapDone=voltasFeitas;
-        if(voltasFeitas<ms.laps){
-          /* simples: pulso no carro + som, sem confete */
-          e.lapFxT=.65;e.squash=-.3;e.sqV=-2.2;Sound.pop();}}
+        if(voltasFeitas<=ms.laps){
+          /* cruzou a faixa: pulso bem visível no carro (só visual,
+             não mexe em controle nem colisão) + anel na cor do
+             jogador + texto da volta + som */
+          e.lapFxT=.95;e.squash=-.34;e.sqV=-2.4;Sound.pop();
+          burst(e.x,e.y,COLORS[e.avatar.color]||'#FFCA45',12,260);}}
       if(!e.finishedAt&&e.raceProg>=ms.laps*TRACK.length){
         e.finishedAt=Host.elapsed;ms.finished++;
         announce('🏁 '+e.name+' VENCEU A CORRIDA!','','#FFCA45');
@@ -118,18 +121,39 @@ MODES.push(
     (e.racePos||'?')+'º lugar • volta '+this.lapOf(e)+'/'+this.ms.laps;},
   padSub(e){return '🏎️ '+(e.racePos||'?')+'º • volta '+this.lapOf(e)+'/'+this.ms.laps+
     (e.offroad?' • FORA DA PISTA!':'');},
+  lapPulse(e){const t=e.lapFxT||0;if(t<=0)return 1;
+    const p=clamp(1-t/.95,0,1);
+    /* duas batidas: cresce forte, volta e dá um segundo pulso menor */
+    return 1+Math.sin(p*Math.PI)*.36+Math.sin(p*Math.PI*2)*.07;},
+  drawLapRing(e){const t=e.lapFxT||0;if(t<=0)return;
+    const col=COLORS[e.avatar.color]||'#FF4F85';
+    const p=clamp(1-t/.95,0,1),fade=1-p;
+    actx.save();actx.translate(e.x,e.y);
+    actx.shadowColor=col;actx.shadowBlur=22*fade;
+    /* brilho macio embaixo do carro */
+    actx.globalAlpha=.38*fade;actx.fillStyle=col;
+    actx.beginPath();actx.ellipse(0,6,54+28*p,33+17*p,0,0,7);actx.fill();
+    /* anel expandindo na cor do jogador */
+    actx.globalAlpha=.95*fade;actx.lineWidth=4+8*fade;actx.strokeStyle=col;
+    actx.beginPath();actx.ellipse(0,4,40+74*p,26+47*p,0,0,7);actx.stroke();
+    /* anel branco interno, um pouco atrasado */
+    const p2=clamp(p*1.25-.18,0,1);
+    actx.globalAlpha=.85*(1-p2);actx.lineWidth=2+5*(1-p2);actx.strokeStyle='#FFFFFF';
+    actx.beginPath();actx.ellipse(0,4,34+60*p2,22+38*p2,0,0,7);actx.stroke();
+    actx.restore();},
   drawCar(e){const col=COLORS[e.avatar.color]||'#FF4F85',ink='#100E24';
+    this.drawLapRing(e);
     /* kart ilustrado de cima, tingido na cor do piloto (reserva desenhada) */
     const kartSpr=tintedAsset('cenas/corrida/objetos/kart.png',col);
     if(kartSpr){
       actx.save();actx.translate(e.x,e.y);actx.rotate(e.carAng);
-      {const pu=1+Math.sin(Math.min(1,(e.lapFxT||0)/.65)*Math.PI)*.28;actx.scale(pu,pu);}
+      {const pu=this.lapPulse(e);actx.scale(pu,pu);}
       actx.fillStyle='rgba(0,0,0,.34)';
       actx.beginPath();actx.ellipse(3,14,42,13,0,0,7);actx.fill();
       actx.drawImage(kartSpr,-42+11,-24,84,47);
       actx.restore();return;}
     actx.save();actx.translate(e.x,e.y);actx.rotate(e.carAng);
-    {const pu=.72*(1+Math.sin(Math.min(1,(e.lapFxT||0)/.65)*Math.PI)*.28);actx.scale(pu,pu);}
+    {const pu=.72*this.lapPulse(e);actx.scale(pu,pu);}
     actx.fillStyle='rgba(0,0,0,.34)';
     actx.beginPath();actx.ellipse(3,17,46,15,0,0,7);actx.fill();
     /* rodas */
@@ -184,5 +208,19 @@ MODES.push(
       const txt=(e.racePos||'?')+'º';
       actx.lineWidth=5;actx.strokeStyle='#100E24';
       actx.strokeText(txt,e.x+27,e.y-27);
-      actx.fillStyle='#FFCA45';actx.fillText(txt,e.x+27,e.y-27);}}
+      actx.fillStyle='#FFCA45';actx.fillText(txt,e.x+27,e.y-27);
+      /* texto da volta logo acima do carro, junto do pulso */
+      if((e.lapFxT||0)>0){
+        const p=clamp(1-e.lapFxT/.95,0,1);
+        const col=COLORS[e.avatar.color]||'#FF4F85';
+        const txt2=(e.lapDone||0)>=this.ms.laps?'🏁 CHEGOU!':
+          '🏁 VOLTA '+((e.lapDone||0)+1)+'/'+this.ms.laps;
+        actx.save();actx.translate(e.x,e.y-58-p*16);
+        const pu=.8+Math.sin(Math.min(1,p*2.2)*Math.PI*.5)*.35;
+        actx.scale(pu,pu);actx.globalAlpha=p>.72?1-(p-.72)/.28:1;
+        actx.font='700 25px Fredoka';actx.textAlign='center';
+        actx.lineWidth=7;actx.strokeStyle='#100E24';actx.strokeText(txt2,0,0);
+        actx.shadowColor=col;actx.shadowBlur=12;
+        actx.fillStyle='#FFFFFF';actx.fillText(txt2,0,0);
+        actx.restore();}}}
 });
