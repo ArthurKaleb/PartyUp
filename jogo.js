@@ -8307,15 +8307,15 @@ function pizzaTintedScene(donos){
     const [hueNovo,satNovo]=hexHsl(cores[ci]);
     const regioes=[
       {x:ci%2?992:254,y:c.top?0:360,w:34,h:360},
-      {x:c.cx-115,y:c.top?42:H-96,w:230,h:96},
-      {x:c.rect.x-8,y:c.rect.y-8,w:c.rect.w+16,h:c.rect.h+16}];
+      {x:c.cx-108,y:c.top?46:H-92,w:216,h:88},
+      {x:c.rect.x,y:c.rect.y,w:c.rect.w,h:c.rect.h}];
     for(const r of regioes){
       const img=x.getImageData(r.x,r.y,r.w,r.h),d=img.data;
       for(let i=0;i<d.length;i+=4){
         const [h,sat,l]=hexHsl('#'+[d[i],d[i+1],d[i+2]]
           .map(v=>v.toString(16).padStart(2,'0')).join(''));
         let dh=Math.abs(h-hueFixo);dh=Math.min(dh,360-dh);
-        if(sat>.32&&dh<42){
+        if(sat>.55&&dh<28){
           const [nr,ng,nb]=hslRgb(hueNovo,Math.max(sat,satNovo*.85),l);
           d[i]=nr;d[i+1]=ng;d[i+2]=nb;}}
       x.putImageData(img,r.x,r.y);}});
@@ -8833,14 +8833,7 @@ MODES.push(
         actx.save();actx.translate(c.chef.x,
           c.chef.y+Math.sin(t*2.6+ci*1.7)*2);
         if(!c.top)actx.scale(1,-1);
-        actx.drawImage(chefImg,-ww/2,-hh/2,ww,hh);actx.restore();
-        if(dono){const colChef=COLORS[dono.avatar.color]||'#FF4F85';
-          actx.fillStyle=colChef;actx.strokeStyle=ink;actx.lineWidth=2.5;
-          actx.beginPath();
-          actx.ellipse(c.chef.x,c.chef.y+(c.top?16:-16),15,7,0,0,7);
-          actx.fill();actx.stroke();
-          actx.beginPath();actx.arc(c.chef.x,c.chef.y+(c.top?24:-24),6,0,7);
-          actx.fill();actx.stroke();}}
+        actx.drawImage(chefImg,-ww/2,-hh/2,ww,hh);actx.restore();}
       if(!dono)return;
       const pz=dono.pz,col=COLORS[dono.avatar.color]||'#FF4F85';
       if(pz.counterPizza){
