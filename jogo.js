@@ -10103,9 +10103,9 @@ function drawLobbyAlive(ctx){
 
 /* Iluminacao dramatica (31/12/2026): overlay em modo sobreposicao,
    variando pelo tipo de lugar. Sem itens de primeiro plano. */
-const LUZ_TIPO={bomba:'janela',tanques:'sol',zumbi:'lua',dinossauro:'copas',
+const LUZ_TIPO={bomba:'janela',tanque:'sol',zumbi:'lua',dinossauro:'copas',
  pintor:'sol',galinhas:'sol',banco:'janela',corrida:'nuvens',
- futebol:'refletor',basquete:'sol',prisao:'grade',pizza:'janela'};
+ futebol:'refletor',basquete:'sol',prisao:'grade',pizza:'janela',obstaculos:'sol'};
 let LUZ_CACHE={};
 function luzCanvas(tipo){
   if(LUZ_CACHE[tipo])return LUZ_CACHE[tipo];
