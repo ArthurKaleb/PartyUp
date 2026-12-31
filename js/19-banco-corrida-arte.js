@@ -116,8 +116,15 @@ function bancoCarSprite(col){
     x.fillStyle='rgba(16,14,36,.25)';x.fillRect(-116,3,34,4);
     x.fillRect(62,3,54,4);});
   BANCO_CAR_SPRITE[col]=c;return c;}
-/* van de fuga saturada na cor do dono: gira o matiz dos pixels
-   vermelhos da imagem base, preservando dinheiro/vidros/sombra */
+/* van de fuga EXATAMENTE na cor do dono (pedido do Arthur,
+   31/12/2026): a carroceria base é vermelha pura (~253,0,0), então
+   cada pixel dela é decomposto em "vermelho" (R menos o menor de
+   G/B) + "branco" (o menor de G/B: brilho/reflexo). O vermelho vira
+   a cor do jogador na mesma proporção — o tom chapado da carroceria
+   sai idêntico ao hex do jogador, sombra/$ saem como a mesma cor
+   escurecida e reflexo como a mesma cor clareada. Dinheiro verde,
+   vidro azul, farol amarelo, pneu e sombra no chão não são do eixo
+   vermelho/branco e ficam intactos. */
 const BANCO_VAN_SPRITE={};
 function bancoVanSprite(col){
   if(BANCO_VAN_SPRITE[col])return BANCO_VAN_SPRITE[col];
@@ -125,17 +132,22 @@ function bancoVanSprite(col){
   if(!img)return null;
   const c=document.createElement('canvas');
   c.width=img.naturalWidth;c.height=img.naturalHeight;
-  const x=c.getContext('2d');
+  const x=c.getContext('2d');x.drawImage(img,0,0);
   const m=/^#?([0-9a-f]{6})$/i.exec(col||'');
-  let hue=0;
   if(m){const n=parseInt(m[1],16);
-    const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
-    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
-    if(d){if(mx===r)hue=((g-b)/d)%6;else if(mx===g)hue=(b-r)/d+2;
-      else hue=(r-g)/d+4;hue*=60;if(hue<0)hue+=360;}}
-  /* van base vermelha: gira o matiz inteiro pra cor do dono */
-  x.filter='hue-rotate('+hue+'deg) saturate(1.15)';
-  x.drawImage(img,0,0);
+    const cr=(n>>16)&255,cg=(n>>8)&255,cb=n&255;
+    const id=x.getImageData(0,0,c.width,c.height),px=id.data;
+    for(let i=0;i<px.length;i+=4){
+      if(!px[i+3])continue;
+      const R=px[i],G=px[i+1],B=px[i+2];
+      const mn=Math.min(G,B);
+      /* só o eixo vermelho/branco/preto: R manda e G≈B */
+      if(R<mn||Math.abs(G-B)>24)continue;
+      const red=(R-mn)/253; /* 1 = tom chapado da carroceria */
+      px[i]=Math.min(255,cr*red+mn);
+      px[i+1]=Math.min(255,cg*red+mn);
+      px[i+2]=Math.min(255,cb*red+mn);}
+    x.putImageData(id,0,0);}
   BANCO_VAN_SPRITE[col]=c;return c;}
 /* carro civil com cor dinamica: gira o matiz dos pixels saturados
    pra cor sorteada do carro, preservando vidro/pneu/sombra */
