@@ -8290,35 +8290,32 @@ function pizzaTintedScene(donos){
   if(PIZZA_TINT_CACHE.key===key)return PIZZA_TINT_CACHE.canvas;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d');x.drawImage(fundo,0,0,W,H);
-  const hexHsl=h=>{const n=parseInt(h.slice(1),16);
-    let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
-    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;
-    if(mx===mn)return[0,0,l];
-    const d=mx-mn,sat=l>.5?d/(2-mx-mn):d/(mx+mn);
-    let hue=mx===r?((g-b)/d+(g<b?6:0)):mx===g?(b-r)/d+2:(r-g)/d+4;
-    return[hue*60,sat,l];};
-  const hslRgb=(h,sat,l)=>{h=((h%360)+360)%360/360;
-    const q=l<.5?l*(1+sat):l+sat-l*sat,p=2*l-q;
-    const f=t=>{t=((t%1)+1)%1;
-      return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};
-    return[f(h+1/3)*255,f(h)*255,f(h-1/3)*255];};
+  const orig=x.getImageData(0,0,W,H),od=orig.data;
+  const img=x.getImageData(0,0,W,H),d=img.data;
+  const hsv=(r,g,b)=>{r/=255;g/=255;b/=255;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),df=mx-mn;
+    let h=0;if(df)h=mx===r?((g-b)/df+(g<b?6:0)):mx===g?(b-r)/df+2:(r-g)/df+4;
+    return[h*60,mx?df/mx:0,mx];};
+  const rgb=(h,s,v)=>{h=((h%360)+360)%360/60;
+    const c=v*s,xx=c*(1-Math.abs(h%2-1)),m=v-c;
+    const t=h<1?[c,xx,0]:h<2?[xx,c,0]:h<3?[0,c,xx]:h<4?[0,xx,c]:h<5?[xx,0,c]:[c,0,xx];
+    return[(t[0]+m)*255,(t[1]+m)*255,(t[2]+m)*255];};
   PIZZA_GEO.counters.forEach((c,ci)=>{
-    const [hueFixo]=hexHsl(c.cor);
-    const [hueNovo,satNovo]=hexHsl(cores[ci]);
-    const regioes=[
-      {x:ci%2?992:254,y:c.top?0:360,w:34,h:360},
-      {x:c.cx-108,y:c.top?46:H-92,w:216,h:88},
-      {x:c.rect.x,y:c.rect.y,w:c.rect.w,h:c.rect.h}];
-    for(const r of regioes){
-      const img=x.getImageData(r.x,r.y,r.w,r.h),d=img.data;
-      for(let i=0;i<d.length;i+=4){
-        const [h,sat,l]=hexHsl('#'+[d[i],d[i+1],d[i+2]]
-          .map(v=>v.toString(16).padStart(2,'0')).join(''));
-        let dh=Math.abs(h-hueFixo);dh=Math.min(dh,360-dh);
-        if(sat>.55&&dh<28){
-          const [nr,ng,nb]=hslRgb(hueNovo,Math.max(sat,satNovo*.85),l);
-          d[i]=nr;d[i+1]=ng;d[i+2]=nb;}}
-      x.putImageData(img,r.x,r.y);}});
+    const n=parseInt(cores[ci].slice(1),16);
+    const [hueNovo]=hsv(n>>16&255,n>>8&255,n&255);
+    const zonas=[
+      {x:c.cx-80,y:c.top?70:570,w:160,h:88,smin:.04},
+      {x:c.rect.x,y:c.rect.y,w:c.rect.w,h:c.rect.h,smin:.22},
+      {x:c.cx-120,y:c.top?40:626,w:240,h:c.top?60:94,smin:.38,toldo:1},
+      {x:ci%2?992:254,y:c.top?0:360,w:34,h:360,smin:.38}];
+    for(const r of zonas)
+      for(let yy=r.y;yy<r.y+r.h;yy++)for(let xx=r.x;xx<r.x+r.w;xx++){
+        const i=(yy*W+xx)*4;
+        const [h,sat,v]=hsv(od[i],od[i+1],od[i+2]);
+        if(sat>r.smin){const [nr,ng,nb]=rgb(hueNovo,Math.max(sat,.55),v);
+          d[i]=nr;d[i+1]=ng;d[i+2]=nb;}
+        else if(r.toldo&&sat<.12){d[i]=od[i];d[i+1]=od[i+1];d[i+2]=od[i+2];}}});
+  x.putImageData(img,0,0);
   PIZZA_TINT_CACHE={key,canvas:cv};return cv;}
 MODES.push(
 { id:'pizza',name:'HORA DA PIZZA',time:75,noExtras:true,
