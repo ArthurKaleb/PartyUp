@@ -315,7 +315,7 @@ function drawHeroVector(ctx,av,x,y,size,o){
   // sombra macia
   if(!o.noShadow){ctx.save();ctx.translate(0,r*.98);ctx.scale(1,.3);
     const sg=ctx.createRadialGradient(0,0,r*.1,0,0,r*1.02);
-    sg.addColorStop(0,'rgba(10,0,25,.42)');sg.addColorStop(1,'rgba(10,0,25,0)');
+    sg.addColorStop(0,'rgba(64,18,120,.48)');sg.addColorStop(1,'rgba(64,18,120,0)');
     ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,r*1.02,0,7);ctx.fill();ctx.restore();}
   // halo claro (separação do cenário)
   if(o.outline){ctx.save();ctx.lineJoin='round';
