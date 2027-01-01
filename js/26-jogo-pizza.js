@@ -305,6 +305,46 @@ MODES.push(
       const dCounter=this.rectDist(e.x,e.y,corner.rect);
       if(pz.carry){
         const c=pz.carry;
+        /* Com ingrediente na mão, encostar numa pizza pronta (forno
+           ou chão) ou na pizza montada da bancada troca o
+           ingrediente pela pizza e o ingrediente some, igual à
+           troca entre ingredientes. Sem isso a pessoa ficava presa:
+           pegava um ingrediente enquanto a pizza assava e, quando
+           ela ficava pronta, não conseguia tirar do forno — sem
+           botão de soltar, não tinha como esvaziar a mão. */
+        if(c.kind==='ing'){
+          let trocou=false;
+          for(const o of ms.ovens){
+            if(o.state!=='ready'||
+                dist(e.x,e.y,o.x,o.y)>=o.r+40)continue;
+            pz.carry={kind:'ready',owner:o.owner};
+            const roubou=o.owner&&o.owner!==e;
+            o.state='free';o.owner=null;trocou=true;e.squash=.18;
+            Sound.pop();
+            floater(e.x,e.y-62,roubou?
+              'ROUBOU A PIZZA! 😈 → SUA BANCADA!':
+              'TROCOU PELA PIZZA PRONTA! 🍕 → SUA BANCADA!',
+              roubou?'#FF8FA3':'#7ED957');
+            if(!e.isHost)sendTo(e.id,{k:'vib',ms:60});
+            break;}
+          if(trocou)continue;
+          if(pz.counterPizza&&dCounter<50){
+            pz.counterPizza=false;
+            pz.carry={kind:'raw',owner:e};e.squash=.18;Sound.pop();
+            floater(e.x,e.y-62,'TROCOU PELA PIZZA! → FORNO 🔥',
+              '#FFCA45');
+            if(!e.isHost)sendTo(e.id,{k:'vib',ms:45});
+            continue;}
+          for(let i=ms.floor.length-1;i>=0;i--){const it=ms.floor[i];
+            if(it.kind==='ing'||it.pickCd>0||
+                dist(e.x,e.y,it.x,it.y)>=44)continue;
+            ms.floor.splice(i,1);
+            pz.carry={kind:it.kind,ing:it.ing,owner:it.owner};
+            e.squash=.18;Sound.pop();trocou=true;
+            floater(e.x,e.y-62,'TROCOU PELA PIZZA DO CHÃO! 🍕',
+              '#FFFFFF');
+            break;}
+          if(trocou)continue;}
         /* trocar de ingrediente encostando em outro: o antigo some */
         if(c.kind==='ing'&&pz.pickCd<=0){
           let best=null,bd=64;
@@ -432,18 +472,22 @@ MODES.push(
         PIZZA_ING[o].emoji+(pz.got[i]?'✓':'')).join('+');},
   padSub(e){const pz=e.pz;if(!pz)return'';
     if(e.stun>0)return'💫 DERRUBADO! Levanta e corre!';
+    const meuForno=this.ms&&this.ms.ovens.find(o=>o.owner===e&&
+      o.state!=='free');
     if(pz.carry){
       if(pz.carry.kind==='ready')
         return'🍕 PRONTA → SUA BANCADA! ('+pz.pts+' pizza(s))';
       if(pz.carry.kind==='raw')
         return'🍕 crua → FORNO LIVRE!';
+      if(meuForno&&meuForno.state==='ready')
+        return'🍕 SUA PIZZA TÁ PRONTA! Encoste no forno pra trocar!';
+      if(pz.counterPizza)
+        return'🍕 Pizza montada! Encoste na bancada pra trocar!';
       return PIZZA_ING[pz.carry.ing].emoji+
         (this.needed(e,pz.carry.ing)?
           ' → SUA BANCADA!':
           ' não é do pedido! troca na mesa');}
     if(pz.counterPizza)return'🍕 Pizza montada na bancada — pegue e asse!';
-    const meuForno=this.ms&&this.ms.ovens.find(o=>o.owner===e&&
-      o.state!=='free');
     if(meuForno)return meuForno.state==='ready'?
       '🍕 SUA PIZZA TÁ PRONTA NO FORNO!':'🔥 Assando… espera perto do forno!';
     return'Pedido: '+pz.order.map((o,i)=>
