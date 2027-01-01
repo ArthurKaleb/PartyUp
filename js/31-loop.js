@@ -294,8 +294,12 @@ function drawEntity(e){
   // raio visual ~26px; na corrida o piloto é menor (Stickman) e na sala de
   // espera o boneco é bem maior (1.6x, pedido do Arthur 27/12/2026) — só
   // visual: física/colisão seguem com e.r. Etiqueta acompanha em layoutLabels.
-  const vr=e.r*HERO_VR*(Host.phase==='lobby'?1.6:
+  let vr=e.r*HERO_VR*(Host.phase==='lobby'?1.6:
     (Host.mode&&Host.mode.id==='corrida'?.66:1));
+  /* Corrida: ao cruzar a faixa, o piloto pulsa JUNTO com o carro
+     (mesma escala do lapPulse) e volta ao normal com ele */
+  if(Host.mode&&Host.mode.id==='corrida'&&Host.mode.lapPulse)
+    vr*=Host.mode.lapPulse(e);
   if(!e.ghost)ctx.drawImage(glowSprite((COLORS[e.avatar.color]||'#FF4F85')+'66'),
     e.x-vr*1.5,e.y+vr*.72-vr*.62,vr*3,vr*1.24);
   if(!e.ghost)drawHero(ctx,e.avatar,e.x,

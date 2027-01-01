@@ -40,6 +40,11 @@ MODES.push(
     for(const e of list){
       e.dashCd=Math.max(0,e.dashCd-dt);e.dashT=Math.max(0,e.dashT-dt);
       e.stun=Math.max(0,e.stun-dt);e.turboT=Math.max(0,(e.turboT||0)-dt);
+      /* cronometro do pulso da volta: a Corrida tem fisica propria e
+         nao chama stepPhysics (onde ele descia), entao desce aqui —
+         sem isso o brilho/anel/texto ficavam acesos pra sempre e o
+         carro nunca crescia (pulso travado no ponto zero) */
+      e.lapFxT=Math.max(0,(e.lapFxT||0)-dt);
       e.emoteCd=Math.max(0,e.emoteCd-dt);
       if(e.emote){e.emote.t+=dt;if(e.emote.t>1.5)e.emote=null;}
       const off=this.nearestIdx(e);
