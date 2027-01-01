@@ -217,7 +217,10 @@ function togglePause(){
   if(window.Trilhas)Trilhas.intensidade(Host.paused?.3:1);
   $('#host-pause').textContent=Host.paused?'CONTINUAR':'PAUSAR';
   socket.emit('host:event',{k:'banner',
-    t:Host.paused?'PAUSADO':'VOLTOU!',s:Host.paused?'O host pausou — respira!':'Valendo!'});
+    t:Host.paused?'⏸ PAUSADO':'VOLTOU!',
+    s:Host.phase==='intro'
+      ?(Host.paused?'Explicando o jogo — já começa!':'Valendo!')
+      :(Host.paused?'O host pausou — respira!':'Valendo!')});
   Sound.beep(!Host.paused);}
 $('#host-pause').onclick=()=>{Sound.resume();togglePause();};
 $('#host-quit').onclick=()=>{Sound.back();removeZombieBot();socket.emit('host:close',{});
@@ -433,10 +436,15 @@ function sendSnap(){
 /* teclado + toque do host-jogador */
 const keys={};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+  /* Espaço na explicação (Arthur, 31/12/2026): pausa/retoma a intro
+     pra ele explicar pro pessoal; fora da intro, espaço é dash como sempre. */
+  if(role==='host'&&Host.phase==='intro'&&e.key===' '){
+    e.preventDefault();if(!e.repeat)togglePause();return;}
   if(Host.hostEnt&&(e.key===' '||e.key==='Enter')){if(!e.repeat)dashPress(Host.hostEnt);e.preventDefault();}
   if(Host.hostEnt&&['1','2','3','4'].includes(e.key))showEmote(Host.hostEnt,+e.key-1);
   if(role==='host'&&(e.key==='p'||e.key==='P'))togglePause();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;
+  if(role==='host'&&Host.phase==='intro'&&e.key===' '){e.preventDefault();return;}
   if(Host.hostEnt&&(e.key===' '||e.key==='Enter'))dashRelease(Host.hostEnt);});
 function hostKeyboardInput(){
   if(!Host.hostEnt)return;

@@ -512,7 +512,7 @@ function drawIntro(){
     linhas=wrap(m.desc,796);}
   actx.font='800 25px Nunito';
   const ctrlLinhas=wrap(m.controls||'Joystick anda • botão = ombrada • emotes no celular!',796);
-  const cardH=326+linhas.length*(descFs+9)+(ctrlLinhas.length-1)*32;
+  const cardH=364+linhas.length*(descFs+9)+(ctrlLinhas.length-1)*32; // +38: dica do espaco
   ctx.save();ctx.translate(W/2,H/2);ctx.scale(scale,scale);
   ctx.fillStyle='rgba(10,30,90,.45)';ctx.beginPath();
   ctx.roundRect(-428,-cardH/2+12,872,cardH,28);ctx.fill();
@@ -546,13 +546,21 @@ function drawIntro(){
   });
   y+=78;
   const n=Math.ceil(Host.introT);
-  if(Host.introT>3.05){ctx.font='600 26px Fredoka';ctx.fillStyle='#d97706';
-    ctx.fillText('PREPAREM-SE…',0,y);}
-  else{const frac=Host.introT-Math.floor(Host.introT);
-    const pop=1+.6*easeOutBack(clamp((frac-.68)/.32,0,1),2.8);
-    ctx.save();ctx.translate(0,y-30);ctx.scale(pop,pop);
-    ctx.font='700 72px Fredoka';ctx.fillStyle='rgba(10,30,90,.35)';ctx.fillText(n+'',5,24);
-    ctx.fillStyle='#f59e0b';ctx.fillText(n+'',0,19);ctx.restore();}
+  if(Host.paused){
+    ctx.font='700 46px Fredoka';ctx.fillStyle='#dc2626';
+    ctx.fillText('⏸ PAUSADO',0,y+8);
+    ctx.font='800 21px Nunito';ctx.fillStyle='#475569';
+    ctx.fillText('Aperte ESPAÇO pra continuar',0,y+44);}
+  else{
+    if(Host.introT>3.05){ctx.font='600 26px Fredoka';ctx.fillStyle='#d97706';
+      ctx.fillText('PREPAREM-SE…',0,y);}
+    else{const frac=Host.introT-Math.floor(Host.introT);
+      const pop=1+.6*easeOutBack(clamp((frac-.68)/.32,0,1),2.8);
+      ctx.save();ctx.translate(0,y-30);ctx.scale(pop,pop);
+      ctx.font='700 72px Fredoka';ctx.fillStyle='rgba(10,30,90,.35)';ctx.fillText(n+'',5,24);
+      ctx.fillStyle='#f59e0b';ctx.fillText(n+'',0,19);ctx.restore();}
+    ctx.font='800 20px Nunito';ctx.fillStyle='#64748b';
+    ctx.fillText('ESPAÇO pausa pra explicar',0,y+48);}
   ctx.restore();
 }
 function drawBanner(){
