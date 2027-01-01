@@ -142,6 +142,9 @@ function updateBots(dt){
         if(ms.bonus!=null){const bx=40+(ms.bonus%ms.cols)*cw+cw/2,
             by=104+Math.floor(ms.bonus/ms.cols)*ch+ch/2;
           if(dist(b.x,b.y,bx,by)<330){tx=bx;ty=by;mag=1;}}
+        if(ms.powerups&&ms.powerups.length){
+          const pu=nearest(b,ms.powerups);
+          if(pu&&dist(b.x,b.y,pu.x,pu.y)<430){tx=pu.x;ty=pu.y;mag=1;}}
         if(near&&dist(b.x,b.y,near.x,near.y)<170){
           // mira no rival: leque de tinta nele e derruba a tinta dele
           tx=near.x;ty=near.y;mag=1;dashAt=170;}

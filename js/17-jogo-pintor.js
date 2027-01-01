@@ -1,29 +1,72 @@
 'use strict';
 MODES.push(
 { id:'pintor',name:'PINTE O CHÃO',time:55,
-  controls:'🕹️ Anda pintando • 🔘 leque de tinta',
+  controls:'🕹️ Anda pintando • 🔘 leque de tinta • ⭐ pega power-up',
   objective:'Pinte mais chão que todo mundo!',
-  desc:'Pinte mais chão que todo mundo!',
+  desc:'Pinte mais chão que todo mundo! Power-ups: 💥 projéteis que atordoam, 🎨 pinta 2 casas, ⚡ corre mais!',
   init(){this.ms={cols:10,rows:6,cells:new Array(60).fill(null),
       cellT:new Array(60).fill(0),cellFinal:new Array(60).fill(false),
       counts:{},finalCounts:{},phase:1,bonus:27,bonusT:8,
-      finalAnnounced:false};
-    spawnCorners(520,235);participants().forEach(e=>e.paint=0);},
+      finalAnnounced:false,powerups:[],shots:[],puT:3.5,lastPu:null};
+    spawnCorners(520,235);
+    participants().forEach(e=>{e.paint=0;e.paint2T=0;e.speedBoostT=0;e.speedMul=1;});},
   cellAt(x,y){const ms=this.ms;
     const cw=(W-80)/ms.cols,ch=(H-140)/ms.rows;
     const i=Math.floor((x-40)/cw),j=Math.floor((y-104)/ch);
     if(i<0||i>=ms.cols||j<0||j>=ms.rows)return null;
     return{i,j,idx:j*ms.cols+i,cw,ch};},
   setCell(e,i,j){const ms=this.ms;
-    if(i<0||i>=ms.cols||j<0||j>=ms.rows)return;
+    if(i<0||i>=ms.cols||j<0||j>=ms.rows)return false;
     const k=j*ms.cols+i;
     ms.cells[k]=e;ms.cellT[k]=Host.elapsed;
     // casa pintada na reta final vale o dobro (marcada de verdade)
-    ms.cellFinal[k]=Host.t<=CONFIG.pintor.finalDobro;},
+    ms.cellFinal[k]=Host.t<=CONFIG.pintor.finalDobro;return true;},
   paintAround(e,i,j,big){const offs=big?
       [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]
       :[[0,0],[1,0],[-1,0],[0,1],[0,-1]];
     for(const[di,dj]of offs)this.setCell(e,i+di,j+dj);},
+  /* Power-ups (31/12/2026, pedido dele — só neste jogo):
+     💥 ao coletar dispara projéteis pra todo lado que ATORDOAM quem
+     acertar; 🎨 pinta 2 casas por vez (a sua + a da frente) por 8s;
+     ⚡ velocidade +45% por 8s. Nasce um a cada ~7s, no máximo 2 no chão. */
+  puDef:{tiro:{icon:'💥',label:'TIRO!',col:'#FF4F85'},
+    dobro:{icon:'🎨',label:'PINTA 2x!',col:'#9B5DE5'},
+    veloz:{icon:'⚡',label:'VELOZ!',col:'#FF9F1C'}},
+  spawnPowerup(){const ms=this.ms;
+    const kinds=['tiro','dobro','veloz'].filter(k=>k!==ms.lastPu);
+    const kind=pick(kinds);ms.lastPu=kind;
+    const cw=(W-80)/ms.cols,ch=(H-140)/ms.rows;
+    let x=W/2,y=H/2;
+    for(let tries=0;tries<14;tries++){
+      const i=irand(0,ms.cols-1),j=irand(0,ms.rows-1);
+      x=40+i*cw+cw/2;y=104+j*ch+ch/2;
+      const longe=aliveList().every(e=>dist(x,y,e.x,e.y)>150)&&
+        ms.powerups.every(pu=>dist(x,y,pu.x,pu.y)>190);
+      if(longe)break;}
+    ms.powerups.push({kind,x,y});
+    burst(x,y,this.puDef[kind].col,14,240);Sound.coin();},
+  collectPowerup(e,pu){const ms=this.ms,def=this.puDef[pu.kind];
+    floater(e.x,e.y-58,def.icon+' '+def.label,def.col);
+    burst(e.x,e.y,def.col,26,360);Sound.goal();
+    if(!e.isHost)sendTo(e.id,{k:'vib',ms:60});
+    if(pu.kind==='tiro'){
+      const off=rand(0,Math.PI/8);
+      for(let n=0;n<16;n++){const a=off+n*Math.PI/8;
+        ms.shots.push({x:e.x+Math.cos(a)*36,y:e.y+Math.sin(a)*36,
+          vx:Math.cos(a)*580,vy:Math.sin(a)*580,from:e.id,
+          col:COLORS[e.avatar.color]});}
+      Sound.splat();
+    }else if(pu.kind==='dobro')e.paint2T=8;
+    else if(pu.kind==='veloz'){e.speedBoostT=8;e.speedMul=1.45;}},
+  paintStep(e,c){this.setCell(e,c.i,c.j);
+    if(!(e.paint2T>0))return;
+    /* segunda casa: a da frente, na direção que ele tá andando */
+    let dx=e.input.x,dy=e.input.y;
+    if(Math.hypot(dx,dy)<.18){dx=e.vx;dy=e.vy;}
+    if(Math.hypot(dx,dy)<18){dx=e.face;dy=0;}
+    const di=Math.abs(dx)>=Math.abs(dy)?(dx>0?1:-1):0;
+    const dj=di?0:(dy>0?1:-1);
+    if(!this.setCell(e,c.i+di,c.j+dj))this.setCell(e,c.i-di,c.j-dj);},
   onDash(e){const C=CONFIG.pintor;
     e.dashCd=C.cd;e.dashT=.18;e.squash=-.16;
     const mag=Math.hypot(e.input.x,e.input.y);
@@ -59,7 +102,32 @@ MODES.push(
     floater(victim.x,victim.y-56,
       apagadas?'DERRUBOU A TINTA!':'SPLASH!','#FFFFFF');},
   update(dt){const ms=this.ms;const ph=phaseCheck(ms,'A tinta apaga mais rápido!');
+    for(const e of participants()){
+      e.paint2T=Math.max(0,(e.paint2T||0)-dt);
+      e.speedBoostT=Math.max(0,(e.speedBoostT||0)-dt);
+      e.speedMul=e.speedBoostT>0?1.45:1;}
+    ms.puT-=dt;
+    if(ms.puT<=0){ms.puT=7;if(ms.powerups.length<2)this.spawnPowerup();}
     stepPhysics(dt,{bounds:'rect',speed:365});
+    /* coleta encostando */
+    ms.powerups=ms.powerups.filter(pu=>{
+      const e=aliveList().find(o=>dist(o.x,o.y,pu.x,pu.y)<o.r+28);
+      if(e)this.collectPowerup(e,pu);
+      return !e;});
+    /* projéteis do 💥: acertou, atordoa */
+    for(const sh of ms.shots){
+      sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;
+      if(sh.x<46||sh.x>W-46||sh.y<110||sh.y>H-42)sh.dead=true;
+      for(const e of aliveList()){
+        if(sh.dead||e.id===sh.from)continue;
+        if(dist(sh.x,sh.y,e.x,e.y)<e.r+14){
+          sh.dead=true;e.stun=Math.max(e.stun,1.4);e.squash=.4;
+          const sp=Math.hypot(sh.vx,sh.vy)||1;
+          e.vx+=sh.vx/sp*260;e.vy+=sh.vy/sp*260;
+          burst(e.x,e.y,sh.col,20,320);Sound.splat();
+          floater(e.x,e.y-56,'ATORDOADO! 💫','#FFFFFF');
+          if(!e.isHost)sendTo(e.id,{k:'vib',ms:120});}}}
+    ms.shots=ms.shots.filter(sh=>!sh.dead);
     if(Host.t<=CONFIG.pintor.finalDobro&&!ms.finalAnnounced){
       ms.finalAnnounced=true;
       announce('🔥 RETA FINAL: PONTOS EM DOBRO!',
@@ -73,8 +141,9 @@ MODES.push(
       burst(40+(ms.bonus%ms.cols)*cw+cw/2,104+Math.floor(ms.bonus/ms.cols)*ch+ch/2,'#FFCA45',16,260);
       Sound.coin();}
     for(const e of aliveList()){
+      if(e.stun>0)continue;
       const c=this.cellAt(e.x,e.y);
-      if(c){this.setCell(e,c.i,c.j);
+      if(c){this.paintStep(e,c);
         if(c.idx===ms.bonus){this.paintAround(e,c.i,c.j,true);
           floater(e.x,e.y-54,'CASA DOURADA! 3x3','#FFCA45');
           burst(e.x,e.y,'#FFCA45',26,360);Sound.goal();
@@ -90,7 +159,9 @@ MODES.push(
   metric(e){return (e.paint||0)*10+(e.paintFinal||0)*10+e.ko*2;},
   detail(e){return (e.paint||0)+' casa(s) pintada(s)'+
     ((e.paintFinal||0)?' • '+e.paintFinal+' em dobro!':'');},
-  padSub(e){return Host.t<=CONFIG.pintor.finalDobro?
+  padSub(e){if(e.paint2T>0)return '🎨 pintando 2 casas! '+Math.ceil(e.paint2T)+'s';
+    if(e.speedBoostT>0)return '⚡ veloz! '+Math.ceil(e.speedBoostT)+'s';
+    return Host.t<=CONFIG.pintor.finalDobro?
     '🔥 reta final: dobro! placar secreto!':
     (e.paint||0)+' casas • botão joga tinta!';},
   draw(){const ms=this.ms;
@@ -124,6 +195,25 @@ MODES.push(
         actx.strokeRect(x+5,y+5,cw-10,ch-10);
         actx.font='22px "Fredoka"';actx.textAlign='center';actx.fillStyle='#FFCA45';
         actx.fillText('★',x+cw/2,y+ch/2+8);}}
+    // power-ups esperando coleta: selo branco pulando, ícone + nome
+    for(const pu of ms.powerups){const def=this.puDef[pu.kind];
+      const bob=Math.sin(Host.elapsed*4+pu.x*.05)*5;
+      const pulse=1+Math.sin(Host.elapsed*5+pu.y*.05)*.07;
+      actx.save();actx.translate(pu.x,pu.y+bob);actx.scale(pulse,pulse);
+      actx.beginPath();actx.arc(0,0,27,0,7);
+      actx.fillStyle='#FFFFFF';actx.fill();
+      actx.lineWidth=6;actx.strokeStyle=def.col;actx.stroke();
+      actx.lineWidth=2.5;actx.strokeStyle='#100E24';
+      actx.beginPath();actx.arc(0,0,31,0,7);actx.stroke();
+      actx.font='27px "Fredoka"';actx.textAlign='center';
+      actx.fillText(def.icon,0,10);
+      actx.font='800 14px Nunito';
+      const tw=actx.measureText(def.label).width+16;
+      actx.fillStyle=def.col;actx.fillRect(-tw/2,34,tw,20);
+      actx.lineWidth=2.5;actx.strokeStyle='#100E24';
+      actx.strokeRect(-tw/2,34,tw,20);
+      actx.fillStyle='#FFFFFF';actx.fillText(def.label,0,49);
+      actx.restore();}
     // barrinha de contagem (secreta na reta final)
     const secreto=Host.t<=CONFIG.pintor.finalDobro&&Host.phase==='play';
     const list=participants().slice().sort((a,b)=>(b.paint||0)-(a.paint||0));
@@ -141,5 +231,25 @@ MODES.push(
           if(seg>64){actx.font='800 17px Nunito';actx.textAlign='center';
             actx.fillStyle='#100E24';
             actx.fillText(e.name+' '+(e.paint||0),bx+seg/2,82);}}
-        bx+=seg;}}}
+        bx+=seg;}}},
+  drawTop(){const ms=this.ms;if(!ms)return;
+    for(const sh of ms.shots){
+      actx.beginPath();actx.arc(sh.x,sh.y,11,0,7);
+      actx.fillStyle=sh.col;actx.fill();
+      actx.lineWidth=3.5;actx.strokeStyle='#100E24';actx.stroke();
+      actx.beginPath();actx.arc(sh.x-3.5,sh.y-3.5,3.5,0,7);
+      actx.fillStyle='rgba(255,255,255,.85)';actx.fill();}
+    for(const e of participants()){
+      const eff=e.paint2T>0?{t:e.paint2T,icon:'🎨',col:'#9B5DE5'}
+        :e.speedBoostT>0?{t:e.speedBoostT,icon:'⚡',col:'#FF9F1C'}:null;
+      if(!eff)continue;
+      actx.beginPath();
+      actx.ellipse(e.x,e.y+e.r*.82,e.r*1.05,e.r*.34,0,0,7);
+      actx.lineWidth=4;actx.strokeStyle=eff.col;actx.stroke();
+      actx.beginPath();
+      actx.arc(e.x+34,e.y-46,13,-Math.PI/2,
+        -Math.PI/2+Math.PI*2*clamp(eff.t/8,0,1));
+      actx.lineWidth=4;actx.strokeStyle=eff.col;actx.stroke();
+      actx.font='17px "Fredoka"';actx.textAlign='center';
+      actx.fillText(eff.icon,e.x+34,e.y-40);}}
 });
