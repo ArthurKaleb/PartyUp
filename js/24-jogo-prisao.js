@@ -241,9 +241,9 @@ SCENES.prisao=function(x){const rnd=sr(606);
 
 MODES.push(
 { id:'prisao',name:'FUGA DA PRISÃO',time:90,noExtras:true,
-  controls:'Joystick anda • botão = DASH pra derrubar a chave de quem carrega!',
-  objective:'Uma chave só pra todos! Coloque 2 chaves na sua porta pra escapar!',
-  desc:'Só existe UMA chave dourada no labirinto — e todo mundo quer ela! Pegue a chave, leve até a SUA porta no canto e coloque nela: precisa de DUAS chaves na sua porta pra escapar. Depositou uma? Outra chave surge no mapa e a disputa recomeça! Quem carrega não é intocável: DASH nele derruba a chave no chão pra disputar! Guarda robô patrulha o mapa todo, persegue quem entra na lanterna e encostando manda pra cela e derruba a chave; laser ligado atordoa, empurra E derruba a chave. Primeiro a fechar 2/2 vence!',
+  controls:'🕹️ Anda • 🔘 dash derruba a chave',
+  objective:'Coloque 2 chaves na sua porta pra escapar!',
+  desc:'Coloque 2 chaves na sua porta pra escapar!',
   init(){const list=participants();
     this.ms={phase:1,key:null,carrier:null,guards:[],lasers:PRISAO_GEO.lasers,
       stats:{fugas:0,pegos:0,laser:0,roubos:0}};

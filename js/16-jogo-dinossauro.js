@@ -1,9 +1,9 @@
 'use strict';
 MODES.push(
 { id:'dinossauro',name:'FUJA DO DINOSSAURO!',time:60,semTempo:true,noExtras:true,
-  controls:'Você corre pra direita sozinho! Joystick ↑↓ desvia dos obstáculos, ←→ adianta/atrasa • Botão = ombrada!',
-  objective:'Desvie dos obstáculos e não fique pra trás! Último vivo vence!',
-  desc:'O dinossauro gigante vem atrás pela clareira e o caminho não para!\\nDesvie de caixotes, pedras e troncos: bater empurra você pra boca dele.\\nQuanto mais tempo vivo, MAIS obstáculos aparecem pra desviar!',
+  controls:'🏃 Corre sozinho • 🕹️ ↑↓ desvia, ←→ ritmo • 🔘 ombrada',
+  objective:'Desvie e não fique pra trás: último vivo vence!',
+  desc:'Desvie e não fique pra trás: último vivo vence!',
   init(){const C=CONFIG.dinossauro,n=participants().length;
     this.ms={phase:1,scroll:0,vel:C.vel0,obstacles:[],nextIn:1.7,
       legPhase:0,biteT:0,chewT:0,lunge:0,roared:false,obsId:0,

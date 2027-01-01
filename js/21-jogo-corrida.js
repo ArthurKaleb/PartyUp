@@ -1,9 +1,9 @@
 'use strict';
 MODES.push(
 { id:'corrida',name:'CORRIDA DE CARROS',time:75,noExtras:true,
-  controls:'Joystick dirige • botão = TURBO!',
-  objective:'Complete 5 voltas no circuito!',
-  desc:'Circuito técnico estilo kart: reta de largada, curvas variadas e seção interna!\\nPista fina com zebra em volta — fora dela a grama segura o carro. Botão é TURBO pra reta, e empurrar o rival pra fora da zebra vale!',
+  controls:'🕹️ Dirige • 🔘 turbo',
+  objective:'Complete 5 voltas primeiro!',
+  desc:'Complete 5 voltas primeiro!',
   init(){const list=participants();
     this.ms={phase:1,laps:5,finished:0};
     list.forEach((e,i)=>{const back=4+Math.floor(i/2)*8,lane=(i%2?24:-24);

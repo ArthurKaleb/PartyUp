@@ -50,9 +50,9 @@ SCENES.basquete=function(x){const rnd=sr(1111),G=BASQ;
   vignette(x,.14);};
 MODES.push(
 { id:'basquete',name:'BASQUETE',time:70,
-  controls:'Joystick anda • SEGURE e solte pra arremessar!',
-  objective:'Enceste da faixa mais longe pra valer mais!',
-  desc:'3 bolas na quadra de rua! Encoste pra pegar, SEGURE o botão pra\ncarregar a força e solte na marca verde do medidor. Faixa amarela\nvale x1, verde x2 e vermelha x3. Sem bola, a ombrada ROUBA a bola\ndo rival. Empatou no fim? CESTA DE OURO!',
+  controls:'🕹️ Anda • encoste pra pegar • 🔘 segure e solte',
+  objective:'Enceste de longe pra valer mais: x1, x2, x3!',
+  desc:'Enceste de longe pra valer mais: x1, x2, x3!',
   init(){const list=participants();
     this.ms={phase:1,netT:0,sudden:false,over:false,
       balls:[{x:545,y:345},{x:640,y:378},{x:735,y:345}].map(p=>({

@@ -164,9 +164,9 @@ function pizzaTintedScene(donos){
   PIZZA_TINT_CACHE={key,canvas:cv};return cv;}
 MODES.push(
 { id:'pizza',name:'HORA DA PIZZA',time:75,noExtras:true,
-  controls:'Joystick anda • encoste pra pegar/entregar • encoste em outro ingrediente pra trocar',
-  objective:'Monte, asse e entregue mais pizzas que todo mundo!',
-  desc:'O chef pede 2 ingredientes no balão da SUA bancada colorida. Pegue nas mesas do centro (um por vez, encostando) e entregue na bancada — ingrediente errado é recusado — encoste em outro ingrediente pra trocar, o antigo some!\\nCompletou o pedido, a pizza crua aparece na bancada: leve a um FORNO livre, espere assar e entregue a pizza pronta pro chef = 1 ponto. Pizza pronta no chão pode ser roubada!',
+  controls:'🕹️ Anda • encoste pra pegar e entregar',
+  objective:'Monte, asse e entregue mais pizzas!',
+  desc:'Monte, asse e entregue mais pizzas!',
   newOrder(){const pool=Object.keys(PIZZA_ING);
     const a=pick(pool);let b=pick(pool);
     while(b===a)b=pick(pool);return[a,b];},

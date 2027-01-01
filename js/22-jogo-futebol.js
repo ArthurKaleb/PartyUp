@@ -1,9 +1,9 @@
 'use strict';
 MODES.push(
 { id:'futebol',name:'FUTEBOL',time:65,
-  controls:'Joystick anda • clique pra CHUTAR!',
+  controls:'🕹️ Anda • 🔘 chuta (sem bola: ombrada)',
   objective:'Faça mais gols que o outro time!',
-  desc:'2 contra 2 (ou 1 contra 1)! A bola é um pouquinho magnética: ela acompanha quem conduz, então dá pra guiar em curva. Clique no botão pra chutar na hora, força padrão média, na direção que você aponta. Sem bola, o clique vira ombrada pra roubar. Empatou? GOL DE OURO!',
+  desc:'Faça mais gols que o outro time!',
   init(){const list=participants();
     this.ms={phase:1,score:[0,0],ball:{x:W/2,y:H/2+6,vx:0,vy:0,r:17,spin:0},
       freeze:0,golden:false,over:false,lastTouch:null,magnetCd:0};

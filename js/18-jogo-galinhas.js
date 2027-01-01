@@ -1,9 +1,9 @@
 'use strict';
 MODES.push(
 { id:'galinhas',name:'PEGA AS GALINHAS!',time:60,
-  controls:'Joystick anda • encoste pra pegar • botão = ombrada!',
-  objective:'Pegue galinhas e leve pro seu cercado!',
-  desc:'O bando é LIMITADO e já tá todo no terreiro (2 DOURADAS valem 3!).\nEncoste pra pegar (até 3 na cabeça, cada uma deixa você mais lento) e leve pro SEU cercado no canto. Elas fogem rápido e mudam de direção — encurrale ou atordoe com ombrada de perto!\nAcabaram as soltas? Roube do cercado alheio (1 por vez) e derrube as do amigo!',
+  controls:'🕹️ Anda • encoste pra pegar • 🔘 ombrada',
+  objective:'Leve galinhas pro seu cercado: dourada vale 3!',
+  desc:'Leve galinhas pro seu cercado: dourada vale 3!',
   init(){const C=CONFIG.galinhas,list=participants(),n=list.length;
     /* 4 cercados GRANDES nos cantos da arena (322x196), um por jogador.
        Ordem dos cantos: cima-esquerda, baixo-direita (2 jogadores ficam

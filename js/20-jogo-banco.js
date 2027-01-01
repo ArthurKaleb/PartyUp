@@ -1,9 +1,9 @@
 'use strict';
 MODES.push(
 { id:'banco',name:'ASSALTO AO BANCO',time:60,noExtras:true,
-  controls:'Joystick anda • encoste pra pegar e depositar • botão = ombrada!',
+  controls:'🕹️ Anda • encoste pra pegar/depositar • 🔘 ombrada',
   objective:'Roube o banco e deposite na sua van!',
-  desc:'Entre no BANCO (direita), pegue pilhas de dinheiro e barras de OURO (valem 3) — até 3 na cabeça, e cada uma pesa!\\nAtravesse a RUA e deposite na SUA van colorida (esquerda). Carro do trânsito que encosta atordoa e derruba TUDO no chão pra galera roubar — ombrada também derruba!',
+  desc:'Roube o banco e deposite na sua van!',
   init(){const C=CONFIG.banco,G=BANCO_GEO,list=participants(),n=list.length;
     this.ms={phase:1,phasePrev:1,loot:[],cars:[],police:[],
       spawnT:0,goldT:rand(11,15),sirenT:0,warned10:false,

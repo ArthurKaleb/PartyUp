@@ -1,9 +1,9 @@
 'use strict';
 MODES.push(
 { id:'pintor',name:'PINTE O CHÃO',time:55,
-  controls:'Joystick anda pintando • botão = leque de tinta!',
-  objective:'Pinte mais casas que todo mundo!',
-  desc:'Andar pinta da sua cor, mas a tinta APAGA com o tempo!\nBotão joga um leque de tinta à frente; acertar um rival\nderruba a tinta dele. Casa dourada pinta 3x3. Nos 10s\nfinais vale o dobro — e o placar fica secreto!',
+  controls:'🕹️ Anda pintando • 🔘 leque de tinta',
+  objective:'Pinte mais chão que todo mundo!',
+  desc:'Pinte mais chão que todo mundo!',
   init(){this.ms={cols:10,rows:6,cells:new Array(60).fill(null),
       cellT:new Array(60).fill(0),cellFinal:new Array(60).fill(false),
       counts:{},finalCounts:{},phase:1,bonus:27,bonusT:8,

@@ -10,9 +10,9 @@
    Gravidade Maluca, com caixas no lugar das serras. */
 MODES.push(
 { id:'obstaculos',name:'CORRIDA DE OBSTÁCULOS',time:60,semTempo:true,noExtras:true,
-  controls:'Você corre pra direita sozinho! Botão = INVERTER a gravidade (chão ↔ teto) • Joystick ←→ adianta/atrasa!',
-  objective:'Inverta a gravidade e desvie: caixa bloqueia e leva pra trás, quem sair da esquerda perde!',
-  desc:'Quatro trilhas de caverna empilhadas, uma pra cada herói, e a pista\nnão para! Botão inverte a gravidade: corra no chão ou de cabeça pra\nbaixo no teto pra escapar das caixas. Invertendo junto do vizinho,\nvocês TROMBAM na viga entre as trilhas!',
+  controls:'🏃 Corre sozinho • 🔘 inverte a gravidade • 🕹️ ←→ ritmo',
+  objective:'Desvie das caixas: quem sair da esquerda perde!',
+  desc:'Desvie das caixas: quem sair da esquerda perde!',
   cfg:{vel0:330,velMax:560,grav:2300,flipCd:.28,caixa:53,heroi:56},
   /* proporções medidas na referência do Arthur (28/12/2026, foto das
      4 trilhas): trilha livre 155, viga 28, personagem 70 de altura,

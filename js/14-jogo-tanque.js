@@ -1,9 +1,9 @@
 'use strict';
 MODES.push(
 { id:'tanque',name:'GUERRA DE TANQUES',time:70,
-  controls:'Joystick mira e anda • botão = ATIRAR!',
-  objective:'Atire nos tanques inimigos! 4 vidas por herói.',
-  desc:'Tanque de verdade: esteira, torre e canhão! Tiro ricocheteia 1x\nna parede, blocos dos cantos quebram com 3 tiros e na FASE 2\nos blocos orbitam. Escudo ao nascer — cuidado com o próprio tiro!',
+  controls:'🕹️ Anda e mira • 🔘 atira',
+  objective:'Destrua os outros tanques: 4 vidas cada um!',
+  desc:'Destrua os outros tanques: 4 vidas cada um!',
   init(){const C=CONFIG.tanque;
     this.ms={shots:[],marks:[],flashes:[],phase:1,blocks:[
       {x:W/2,y:H/2,r:56,hp:0},

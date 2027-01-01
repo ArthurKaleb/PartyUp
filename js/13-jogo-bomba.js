@@ -1,9 +1,9 @@
 'use strict';
 MODES.push(
 { id:'bomba',name:'PEGA-PEGA EXPLOSIVO',time:60,
-  controls:'Joystick anda • encoste pra passar a bomba!',
-  objective:'Passe a bomba antes que ela exploda!',
-  desc:'Portador corre mais e a ombrada dele alcança longe — mas não dá\npra devolver pra quem te passou! Paredes formando um forte com\nportas pra fintar e TNT que explode. Sobraram 2? DUELO FINAL!',
+  controls:'🕹️ Anda • encoste pra passar • 🔘 ombrada',
+  objective:'Não fique com a bomba quando ela explodir!',
+  desc:'Não fique com a bomba quando ela explodir!',
   init(){this.ms={fuse:8,fuseMax:8,passCd:0,respawn:0,phase:1,booms:0,
       lastPasser:null,noReturnT:0,duel:false,beepT:0,
       /* paredes formando um forte retangular com 4 portas (92px) e

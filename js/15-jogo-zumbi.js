@@ -1,9 +1,9 @@
 'use strict';
 MODES.push(
 { id:'zumbi',name:'PEGA-PEGA ZUMBI',time:60,noExtras:true,
-  controls:'Humano: botão = ombrada • Zumbi: botão = SALTAR!',
-  objective:'Fuja do zumbi! Último humano vivo vence!',
-  desc:'Um bot zumbi surge da terra no meio do cemitério e sai caçando!\nQuem for pego vira zumbi também e ajuda na caça. Use as lajes e\nlápides pra desviar: o último humano vivo é o vencedor!',
+  controls:'🕹️ Anda • 🔘 ombrada (zumbi: salta)',
+  objective:'Fuja do zumbi: último humano vivo vence!',
+  desc:'Fuja do zumbi: último humano vivo vence!',
   init(){/* layout copiado da referencia do Luciano (27/12/2026): 3 lajes
       grandes inclinadas + lapides menores assimetricas + cruz de pedra,
       centro livre pra correr; rot = inclinacao do sprite e da colisao */
