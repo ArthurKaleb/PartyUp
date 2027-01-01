@@ -185,11 +185,15 @@ function luzCanvas(tipo){
   vg.addColorStop(1,'rgba(42,20,88,.55)');
   x.fillStyle=vg;x.fillRect(0,0,W,H);
   LUZ_CACHE[tipo]=cv;return cv;}
+/* forca do overlay por jogo: a cozinha (Pizza) e clara e estourava
+   com .55 — metade da forca so nela (31/12/2026) */
+const LUZ_ALPHA={pizza:.28};
 function drawLuz(){
   if(!Host.mode||Host.phase==='lobby')return;
   const tipo=LUZ_TIPO[Host.mode.id];if(!tipo)return;
   const ctx=actx;ctx.save();
-  ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.55;
+  ctx.globalCompositeOperation='overlay';
+  ctx.globalAlpha=LUZ_ALPHA[Host.mode.id]!=null?LUZ_ALPHA[Host.mode.id]:.55;
   ctx.drawImage(luzCanvas(tipo),0,0);
   ctx.restore();}
 
