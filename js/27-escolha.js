@@ -3,7 +3,7 @@
 const MODE_ACCENT={bomba:'#FF4F85',tanque:'#52d273',
   zumbi:'#2ed573',dinossauro:'#35B6D9',pintor:'#2ee66b',galinhas:'#FFB03D',
   banco:'#2ED573',corrida:'#FF6B35',futebol:'#00C2FF',basquete:'#FF7A1A',prisao:'#FFCA45',
-  obstaculos:'#FF8A1E',pizza:'#FF7A1A',avioes:'#29A8E8',tenis:'#7ED321',pirata:'#FFCA45',katana:'#FF5964',castelo:'#FFCA45'};
+  obstaculos:'#FF8A1E',pizza:'#FF7A1A',avioes:'#29A8E8',tenis:'#7ED321',pirata:'#FFCA45',katana:'#FF5964',castelo:'#FFCA45',patos:'#FFD32A'};
 let pickEditing=false,pickShortcut=null;
 function modeById(id){return MODES.find(m=>m.id===id);}
 function buildPick(){
@@ -516,6 +516,18 @@ else if(id==='tanque'){
       circ(cx-30,cy+26,13,col,3);circ(cx+30,cy+26,13,col,3);}
     x.font='30px "Fredoka"';x.fillText('👑',160,80);
     hero(0,128,112,42,.15);hero(1,196,70,42,-.15);
+  }else if(id==='patos'){
+    bg('#7a4a63','#4a2c44');
+    rect(30,132,260,14,'#a06a35',3);rect(70,84,180,13,'#a06a35',3);
+    rect(180,44,110,12,'#a06a35',3);
+    const pato=(cx,cy,col,dir)=>{ell(cx,cy,26,20,col,3);
+      circ(cx+dir*20,cy-16,14,col,3);
+      ell(cx+dir*36,cy-13,10,6,'#ff9f1a',2);};
+    pato(96,112,'#FFD32A',1);pato(238,64,'#FF5964',-1);
+    pato(150,164,'#42DDB0',1);
+    x.font='26px "Fredoka"';x.fillText('🔫',132,104);
+    x.fillText('💣',206,52);
+    bang(268,120,'#FFCA45',26);
   }
 }
 

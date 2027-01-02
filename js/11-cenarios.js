@@ -29,7 +29,8 @@ function resetRound(){participants().forEach(e=>{e.alive=true;e.ghost=false;e.me
   e.avAng=0;e.avBank=0;e.avPts=0;e.avEntregas=0;e.avMosca=0;e.avAlvo=null;
   e.tnHits=0;e.tnSwingT=0;e.piPts=0;e.piEntregas=0;e.piAchados=0;e.piDica='';e.piAlvo=null;e.ktHp=6;e.ktKos=0;e.ktItem=null;e.ktShuriken=0;e.ktRespawnT=0;
   e.ktFlameT=0;e.ktVelT=0;e.ktEscudo=false;e.ktCombo=0;e.ktSwingT=0;
-  e.csHp=5;e.csCoroas=0;e.csItem=null;e.csCarregando=null;e.csRespawnT=0;});
+  e.csHp=5;e.csCoroas=0;e.csItem=null;e.csCarregando=null;e.csRespawnT=0;
+  e.ptWins=0;e.ptArma=null;e.ptMorto=false;e.ptVy=0;});
   Host.particles=[];Host.floaters=[];Host.projectiles=[];Host.pickups=[];Host.elapsed=0;Host.banner=null;}
 function drawFloor(a,b){actx.fillStyle=a;actx.fillRect(0,0,W,H);
   actx.fillStyle=b;const s=64;
@@ -1036,7 +1037,17 @@ castelo(x){const rnd=sr(999);
   x.beginPath();x.arc(W/2,H/2,118,0,7);x.fill();
   x.strokeStyle='#8d99ae';x.lineWidth=6;
   x.beginPath();x.arc(W/2,H/2,118,0,7);x.stroke();
-  vignette(x,.14);}
+  vignette(x,.14);},
+
+/* reserva desenhada do armazém (só se o fundo.webp faltar) */
+patos(x){x.fillStyle=sgrad(x,0,0,0,H,[[0,'#7a4a63'],[1,'#4a2c44']]);
+  x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,214,150,.5)';
+  for(let i=0;i<4;i++)x.fillRect(120+i*300,110,180,190);
+  x.strokeStyle='rgba(40,20,40,.6)';x.lineWidth=6;
+  for(let i=0;i<4;i++)x.strokeRect(120+i*300,110,180,190);
+  x.fillStyle='#5e3c1a';x.fillRect(0,H-58,W,58);
+  vignette(x,.18);}
 };
 /* Assets trocáveis por arquivo (pasta cenas/<jogo>/): se a imagem existir
    no repositório ela é usada; se não, cai no desenho em código (fallback).
@@ -1142,7 +1153,11 @@ function precarregarCenas(){if(cenasPrecarregadas)return;cenasPrecarregadas=true
 'cenas/katana/objetos/shuriken.png',
 'cenas/castelo/objetos/castelo.png',
 'cenas/castelo/objetos/coroa.png',
-'cenas/castelo/objetos/catapulta.png'];
+'cenas/castelo/objetos/catapulta.png',
+'cenas/patos/objetos/pato.png',
+'cenas/patos/objetos/pistola.png',
+'cenas/patos/objetos/espingarda.png',
+'cenas/patos/objetos/granada.png'];
   [...fundos,...objs].forEach(p=>assetImg(p));}
 function drawScene(id){
   const fundo=assetImg('cenas/'+id+'/fundo.webp');
