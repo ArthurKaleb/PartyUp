@@ -62,6 +62,7 @@ mudou — foi só mudança de arquivo. Bugs conhecidos continuam como estavam
 | `js/34-jogo-avioes.js` | Entrega nas Nuvens (carrega depois do 26, antes do grid) |
 | `js/35-jogo-tenis.js` | Tênis 2 contra 2 (idem) |
 | `js/36-jogo-pirata.js` | Caça ao Tesouro (idem) |
+| `js/37-jogo-katana.js` | Batalha de Katanas (idem) |
 | `js/27-escolha.js` | Grid ESCOLHA OS JOGOS e miniaturas |
 | `js/28-extras.js` | Eventos malucos |
 | `js/29-bots.js` | Cérebro comum dos bots (`updateBots`; o `botThink` de cada jogo fica no arquivo do jogo) |

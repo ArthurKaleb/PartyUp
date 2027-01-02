@@ -16,7 +16,7 @@ volta com o mesmo herói.
 4. Faltou gente? Na sala de espera dá pra colocar **bots** (− BOTS +);
    eles só completam a sala até 4 jogadores e saem se um humano lotar.
 
-## Minijogos (16)
+## Minijogos (17)
 
 - **Pega-Pega Explosivo** — passe a bomba antes do pavio acabar
 - **Guerra de Tanques** — tiro ricocheteia na parede, blocos orbitam
@@ -47,6 +47,8 @@ volta com o mesmo herói.
   joystick mira e o botão rebate na hora certa
 - **Caça ao Tesouro** — cave seguindo a dica (frio/morno/quente/
   fervendo), ache o baú e leve pro seu navio sem ser derrubado
+- **Batalha de Katanas** — luta no dojô: corte, giro no 3º golpe e
+  power-ups (bomba, shuriken, katana flamejante, escudo, cura)
 
 Quem cai vira fantasminha tomateiro. No fim de cada jogo só o vencedor
 aparece, grande e centralizado.
@@ -54,7 +56,7 @@ aparece, grande e centralizado.
 ## Arquivos
 
 - `index.html` + `estilo.css` — telas e visual
-- `js/` — lógica dos 16 jogos em módulos numerados, bots, HUD e efeitos
+- `js/` — lógica dos 17 jogos em módulos numerados, bots, HUD e efeitos
 - `rede.js` — conexão host ↔ celulares (WebRTC com fallback MQTT)
 - `peerjs.js` / `qrcode.js` — bibliotecas de conexão e QR Code
 - `Sons/` — trilhas de áudio + `Sons/trilhas.js` (mapa trilha → tela/jogo)
@@ -78,7 +80,7 @@ Sons/*.mp3                   trilhas de áudio
 
 Jogos: `bomba`, `tanque`, `zumbi`, `dinossauro`, `pintor`,
 `galinhas`, `banco`, `corrida`, `futebol`, `basquete`, `prisao`,
-`obstaculos`, `pizza`, `avioes`, `tenis`, `pirata`.
+`obstaculos`, `pizza`, `avioes`, `tenis`, `pirata`, `katana`.
 
 Em código ficam só: fundo de losangos da tela inicial, personagens
 personalizáveis (forma, cor, rosto e chapéu), HUD/textos/botões e

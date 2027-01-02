@@ -264,6 +264,8 @@ function updateBots(dt){
             if(livrePerto.moving&&!livrePerto.stunT&&dCh<125&&(b.botSkill||.85)>.8)dashAt=125;}
           else{tx=W/2+Math.sin(b.phase)*180;ty=H/2+Math.cos(b.phase)*110;
             mag=.7;}}
+      }else if(m.id==='katana'){
+        continue; /* botThink do modo luta */
       }else if(m.id==='pirata'){
         continue; /* botThink do modo cava e rouba */
       }else if(m.id==='tenis'){

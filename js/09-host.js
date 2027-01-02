@@ -20,7 +20,7 @@ const MAX_PLAYERS=4;
 /* Ajustes centrais (Fase 1 do plano de melhorias): recargas do botão
    e pontuação/ritmo de cada jogo. */
 const CONFIG={
-  dashCd:{ombrada:1.35,tanque:.85,tomate:1.0,salto:3.6,pintor:1.05,turbo:2.2,chute:.55,avioes:1.15,tenis:.55,pirata:1.15},
+  dashCd:{ombrada:1.35,tanque:.85,tomate:1.0,salto:3.6,pintor:1.05,turbo:2.2,chute:.55,avioes:1.15,tenis:.55,pirata:1.15,katana:.42},
   zumbi:{ptsPorSegundoHumano:2,bonusSobreviver:90,ptsInfeccao:20,
     saltoAviso:.45,saltoForca:660,saltoAr:.42,nevoaHumano:300,
     nevoaZumbi:185,nevoaAlpha:.34,gracaInicial:3.2,gracaInfeccao:1.2,
@@ -420,6 +420,8 @@ function dashInfo(e){
     if(m.id==='avioes')return{label:'📦 SOLTAR!',cd:CONFIG.dashCd.avioes};
     if(m.id==='tenis')return{label:'🎾 REBATER!',cd:CONFIG.dashCd.tenis};
     if(m.id==='pirata')return{label:'⛏️ CAVAR!',cd:CONFIG.dashCd.pirata};
+    if(m.id==='katana')return{label:e.ktItem==='bomba'?'💣 BOMBA!':
+      e.ktShuriken>0?'🌀 SHURIKEN!':'⚔️ CORTAR!',cd:CONFIG.dashCd.katana};
   }
   return{label:'💪 OMBRADA!',cd:CONFIG.dashCd.ombrada};
 }
