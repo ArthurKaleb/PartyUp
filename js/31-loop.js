@@ -229,9 +229,7 @@ function drawArena(){
   if(!winnerScreen){
     const list=[...Host.entities.values()].sort((a,b)=>(a.ghost?0:1)-(b.ghost?0:1)||a.y-b.y);
     layoutLabels(list);
-    for(const e of list)
-      if(!(Host.mode&&Host.mode.id==='patos'&&!e.ghost))drawEntity(e);
-    /* patos: o personagem é o pato desenhado pelo modo, sem herói */
+    for(const e of list)drawEntity(e);
     drawZombieFog();
     if(Host.mode&&Host.mode.drawTop&&Host.phase!=='lobby')Host.mode.drawTop();
     drawLuz();
