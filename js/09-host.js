@@ -20,7 +20,7 @@ const MAX_PLAYERS=4;
 /* Ajustes centrais (Fase 1 do plano de melhorias): recargas do botão
    e pontuação/ritmo de cada jogo. */
 const CONFIG={
-  dashCd:{ombrada:1.35,tanque:.85,tomate:1.0,salto:3.6,pintor:1.05,turbo:2.2,chute:.55},
+  dashCd:{ombrada:1.35,tanque:.85,tomate:1.0,salto:3.6,pintor:1.05,turbo:2.2,chute:.55,avioes:1.15,tenis:.55,pirata:1.15},
   zumbi:{ptsPorSegundoHumano:2,bonusSobreviver:90,ptsInfeccao:20,
     saltoAviso:.45,saltoForca:660,saltoAr:.42,nevoaHumano:300,
     nevoaZumbi:185,nevoaAlpha:.34,gracaInicial:3.2,gracaInfeccao:1.2,
@@ -42,6 +42,10 @@ const CONFIG={
     semDevolucao:1,portadorVel:1.18,portadorDash:1.35,dueloInsetX:175,dueloInsetY:125},
   tanque:{vidas:4,escudoNascimento:1.5,tiroVel:740,tiroVelPorFase:80,
     blocoHp:3,miraComprimento:190,ricocheteComprimento:95},
+  /* Entrega nas Nuvens (aviões): voo sempre pra frente, caixa de
+     paraquedas com queda de 1,45s levando velocidade + vento. */
+  avioes:{vel:312,curva:2.8,queda:1.45,cd:1.15},
+  tenis:{grav:1500},
   /* Galinhas (26/12/2026, estilo Stickman Party): estoque FIXO desde o
      início, sem reposição — 12/16/20 pra 2/3/4 jogadores, com 2
      douradas já no bando inicial. Fuga de mais longe, com arrancada e
@@ -413,6 +417,9 @@ function dashInfo(e){
     if(m.id==='obstaculos')return{label:'🔃 INVERTER!',cd:.28};
     if(m.id==='pizza')return{label:'🍕',cd:.35};
     if(m.id==='prisao')return{label:'💪 DASH!',cd:1.6};
+    if(m.id==='avioes')return{label:'📦 SOLTAR!',cd:CONFIG.dashCd.avioes};
+    if(m.id==='tenis')return{label:'🎾 REBATER!',cd:CONFIG.dashCd.tenis};
+    if(m.id==='pirata')return{label:'⛏️ CAVAR!',cd:CONFIG.dashCd.pirata};
   }
   return{label:'💪 OMBRADA!',cd:CONFIG.dashCd.ombrada};
 }

@@ -18,6 +18,7 @@ const PartyShader=(()=>{
     /* cozinha clara: bloom/brilho bem mais fraco pra nao estourar
        os brancos (31/12/2026) */
     pizza:   {sat:1.02,con:1.02,warm:.005,vig:.30,bloom:.12,aber:.4,heat:0, cool:0},
+    avioes:  {sat:1.07,con:1.03,warm:.01, vig:.32,bloom:.28,aber:.5,heat:0, cool:.03},
     padrao:  {sat:1.05,con:1.03,warm:.015,vig:.34,bloom:.35,aber:.6,heat:0, cool:0}};
   const ESCALA=[0,.55,1,1.7]; // multiplicador por intensidade 1/2/3
   let intensidade=3; // padrao forte (escolha do Arthur)

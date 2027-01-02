@@ -143,7 +143,7 @@ function drawLobbyAlive(ctx){
    variando pelo tipo de lugar. Sem itens de primeiro plano. */
 const LUZ_TIPO={bomba:'janela',tanque:'sol',zumbi:'lua',dinossauro:'copas',
  pintor:'sol',galinhas:'sol',banco:'janela',corrida:'nuvens',
- futebol:'refletor',basquete:'sol',prisao:'grade',pizza:'janela',obstaculos:'sol'};
+ futebol:'refletor',basquete:'sol',prisao:'grade',pizza:'janela',obstaculos:'sol',avioes:'nuvens',tenis:'sol',pirata:'sol'};
 let LUZ_CACHE={};
 function luzCanvas(tipo){
   if(LUZ_CACHE[tipo])return LUZ_CACHE[tipo];
@@ -187,7 +187,7 @@ function luzCanvas(tipo){
   LUZ_CACHE[tipo]=cv;return cv;}
 /* forca do overlay por jogo: a cozinha (Pizza) e clara e estourava
    com .55 — metade da forca so nela (31/12/2026) */
-const LUZ_ALPHA={pizza:.28};
+const LUZ_ALPHA={pizza:.28,avioes:.4,tenis:.45,pirata:.42}; /* ceu claro: sombra de nuvem suave */
 function drawLuz(){
   if(!Host.mode||Host.phase==='lobby')return;
   const tipo=LUZ_TIPO[Host.mode.id];if(!tipo)return;
@@ -295,7 +295,8 @@ function drawEntity(e){
   // espera o boneco é bem maior (1.6x, pedido do Arthur 27/12/2026) — só
   // visual: física/colisão seguem com e.r. Etiqueta acompanha em layoutLabels.
   let vr=e.r*HERO_VR*(Host.phase==='lobby'?1.6:
-    (Host.mode&&Host.mode.id==='corrida'?.66:1));
+    (Host.mode&&Host.mode.id==='corrida'?.66:
+     Host.mode&&Host.mode.id==='avioes'?.62:1));
   /* Corrida: ao cruzar a faixa, o piloto pulsa JUNTO com o carro
      (mesma escala do lapPulse) e volta ao normal com ele */
   if(Host.mode&&Host.mode.id==='corrida'&&Host.mode.lapPulse)

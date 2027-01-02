@@ -59,6 +59,9 @@ mudou — foi só mudança de arquivo. Bugs conhecidos continuam como estavam
 | `js/24-jogo-prisao.js` | Fuga da Prisão (geometria, guardas, cenário reserva e modo) |
 | `js/25-jogo-obstaculos.js` | Corrida de Obstáculos |
 | `js/26-jogo-pizza.js` | Hora da Pizza |
+| `js/34-jogo-avioes.js` | Entrega nas Nuvens (carrega depois do 26, antes do grid) |
+| `js/35-jogo-tenis.js` | Tênis 2 contra 2 (idem) |
+| `js/36-jogo-pirata.js` | Caça ao Tesouro (idem) |
 | `js/27-escolha.js` | Grid ESCOLHA OS JOGOS e miniaturas |
 | `js/28-extras.js` | Eventos malucos |
 | `js/29-bots.js` | Cérebro comum dos bots (`updateBots`; o `botThink` de cada jogo fica no arquivo do jogo) |

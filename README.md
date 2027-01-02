@@ -16,7 +16,7 @@ volta com o mesmo herói.
 4. Faltou gente? Na sala de espera dá pra colocar **bots** (− BOTS +);
    eles só completam a sala até 4 jogadores e saem se um humano lotar.
 
-## Minijogos (9)
+## Minijogos (16)
 
 - **Pega-Pega Explosivo** — passe a bomba antes do pavio acabar
 - **Guerra de Tanques** — tiro ricocheteia na parede, blocos orbitam
@@ -41,6 +41,12 @@ volta com o mesmo herói.
   gravidade (chão ↔ teto) pra desviar das caixas; último vivo vence
 - **Hora da Pizza** — monte o pedido do chef, asse no forno e entregue
   na sua bancada
+- **Entrega nas Nuvens** — o avião nunca para: curve e solte a caixa
+  de paraquedas calculando velocidade e vento pra pousar na ilha-alvo
+- **Tênis 2 contra 2** — duplas, cada time no seu lado da rede;
+  joystick mira e o botão rebate na hora certa
+- **Caça ao Tesouro** — cave seguindo a dica (frio/morno/quente/
+  fervendo), ache o baú e leve pro seu navio sem ser derrubado
 
 Quem cai vira fantasminha tomateiro. No fim de cada jogo só o vencedor
 aparece, grande e centralizado.
@@ -48,7 +54,7 @@ aparece, grande e centralizado.
 ## Arquivos
 
 - `index.html` + `estilo.css` — telas e visual
-- `jogo.js` — lógica dos 13 jogos, bots, HUD e efeitos
+- `js/` — lógica dos 16 jogos em módulos numerados, bots, HUD e efeitos
 - `rede.js` — conexão host ↔ celulares (WebRTC com fallback MQTT)
 - `peerjs.js` / `qrcode.js` — bibliotecas de conexão e QR Code
 - `Sons/` — trilhas de áudio + `Sons/trilhas.js` (mapa trilha → tela/jogo)
@@ -71,7 +77,8 @@ Sons/*.mp3                   trilhas de áudio
 ```
 
 Jogos: `bomba`, `tanque`, `zumbi`, `dinossauro`, `pintor`,
-`galinhas`, `banco`, `corrida`, `futebol`.
+`galinhas`, `banco`, `corrida`, `futebol`, `basquete`, `prisao`,
+`obstaculos`, `pizza`, `avioes`, `tenis`, `pirata`.
 
 Em código ficam só: fundo de losangos da tela inicial, personagens
 personalizáveis (forma, cor, rosto e chapéu), HUD/textos/botões e

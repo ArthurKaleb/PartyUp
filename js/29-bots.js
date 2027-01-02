@@ -264,6 +264,14 @@ function updateBots(dt){
             if(livrePerto.moving&&!livrePerto.stunT&&dCh<125&&(b.botSkill||.85)>.8)dashAt=125;}
           else{tx=W/2+Math.sin(b.phase)*180;ty=H/2+Math.cos(b.phase)*110;
             mag=.7;}}
+      }else if(m.id==='pirata'){
+        continue; /* botThink do modo cava e rouba */
+      }else if(m.id==='tenis'){
+        continue; /* botThink do modo cobre a quadra */
+      }else if(m.id==='avioes'){
+        /* botThink do modo pilota no mode.update; sem este ramo o
+           generico perseguia o vizinho e soltava caixa sozinho */
+        continue;
       }else if(m.id==='obstaculos'){
         /* botThink do modo roda no mode.update (input + inversão);
            sem este ramo o genérico perseguia o vizinho da trilha ao

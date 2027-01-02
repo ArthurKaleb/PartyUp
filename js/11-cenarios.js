@@ -25,7 +25,9 @@ function resetRound(){participants().forEach(e=>{e.alive=true;e.ghost=false;e.me
   e.speedMul=1;e.pen=null;e.galPlan=null;e.galPlanT=0;
   e.van=null;e.bankPts=0;e.bankGold=0;e.bankDrops=0;e.bankHitCd=0;e.bankPlan=null;e.bankPlanT=0;e.bankGreed=3;e.bankStuckT=0;e.bankSideT=0;e.bankSideX=0;e.bankSideY=0;
   e.carAng=0;e.carSpd=0;e.trackIdx=0;e.raceProg=0;e.racePos=0;
-  e.turboT=0;e.pushX=e.pushY=0;e.offroad=false;e.team=0;e.touches=0;});
+  e.turboT=0;e.pushX=e.pushY=0;e.offroad=false;e.team=0;e.touches=0;
+  e.avAng=0;e.avBank=0;e.avPts=0;e.avEntregas=0;e.avMosca=0;e.avAlvo=null;
+  e.tnHits=0;e.tnSwingT=0;e.piPts=0;e.piEntregas=0;e.piAchados=0;e.piDica='';e.piAlvo=null;});
   Host.particles=[];Host.floaters=[];Host.projectiles=[];Host.pickups=[];Host.elapsed=0;Host.banner=null;}
 function drawFloor(a,b){actx.fillStyle=a;actx.fillRect(0,0,W,H);
   actx.fillStyle=b;const s=64;
@@ -966,6 +968,48 @@ pintor(x){const rnd=sr(333);
   paintBucket(x,86,116,.95,'#FF4F85');paintBucket(x,140,108,.8,'#00C2FF');
   paintBucket(x,W-86,116,.95,'#FFCA45');paintBucket(x,W-140,108,.8,'#42DDB0');
   paintBucket(x,86,H-52,.9,'#7757F5');paintBucket(x,W-86,H-52,.9,'#FF7A1A');
+  vignette(x,.14);},
+
+/* reserva desenhada do céu (só se o fundo.webp faltar) */
+avioes(x){const rnd=sr(777);
+  x.fillStyle=sgrad(x,0,0,0,H,[[0,'#3db9f2'],[1,'#7fd4f7']]);x.fillRect(0,0,W,H);
+  patches(x,rnd,10,'#ffffff',.10);
+  for(let i=0;i<26;i++){const px=rnd()*W,py=H-70+rnd()*60;
+    x.fillStyle=i%2?'#57c84e':'#3fae4a';
+    x.beginPath();x.ellipse(px,py,60+rnd()*70,22+rnd()*16,0,0,7);x.fill();}
+  x.fillStyle='#ffffff';
+  const nuvem=(cx,cy,r)=>{for(const[ox,oy,rr]of[[-.6,.15,.6],[0,-.2,.8],[.6,.1,.65],[0,.3,.7]]){
+    x.beginPath();x.arc(cx+ox*r,cy+oy*r,rr*r,0,7);x.fill();}};
+  for(let px=30;px<W;px+=95){nuvem(px,26,52);nuvem(px+40,H-20,58);}
+  for(let py=70;py<H-40;py+=95){nuvem(18,py,50);nuvem(W-18,py+40,54);}
+  vignette(x,.14);},
+
+/* reserva desenhada da quadra (só se o fundo.webp faltar) */
+tenis(x){x.fillStyle='#3f9e4d';x.fillRect(0,0,W,H);
+  x.fillStyle='#2f9be8';x.fillRect(108,84,W-216,H-168);
+  x.strokeStyle='#ffffff';x.lineWidth=6;
+  x.strokeRect(108,84,W-216,H-168);
+  x.beginPath();
+  x.moveTo(108,157);x.lineTo(W-108,157);
+  x.moveTo(108,H-157);x.lineTo(W-108,H-157);
+  x.moveTo(322,157);x.lineTo(322,H-157);
+  x.moveTo(W-322,157);x.lineTo(W-322,H-157);
+  x.moveTo(322,H/2);x.lineTo(W-322,H/2);x.stroke();
+  x.fillStyle='rgba(16,14,36,.55)';x.fillRect(W/2-5,60,10,H-120);
+  x.fillStyle='#ffffff';x.fillRect(W/2-7,60,14,10);x.fillRect(W/2-7,H-70,14,10);
+  vignette(x,.14);},
+
+/* reserva desenhada da ilha (só se o fundo.webp faltar) */
+pirata(x){const rnd=sr(4242);
+  x.fillStyle=sgrad(x,0,0,0,H,[[0,'#25c2d8'],[1,'#1593b8']]);x.fillRect(0,0,W,H);
+  x.fillStyle='#f2d492';
+  x.beginPath();x.ellipse(W/2,H/2,W/2-56,H/2-46,0,0,7);x.fill();
+  x.fillStyle='#63c74d';
+  x.beginPath();x.ellipse(W/2,H/2,W/2-150,H/2-118,0,0,7);x.fill();
+  patches(x,rnd,12,'#ffffff',.08);
+  for(const[px,py]of[[118,138],[W-118,138],[118,H-118],[W-118,H-118]]){
+    x.fillStyle='#a06a35';x.fillRect(px-46,py-16,92,32);
+    x.strokeStyle='#6e4a22';x.lineWidth=4;x.strokeRect(px-46,py-16,92,32);}
   vignette(x,.14);}
 };
 /* Assets trocáveis por arquivo (pasta cenas/<jogo>/): se a imagem existir
@@ -1055,7 +1099,18 @@ function precarregarCenas(){if(cenasPrecarregadas)return;cenasPrecarregadas=true
 'cenas/tanque/objetos/bloco.png',
 'cenas/tanque/objetos/tanque.png',
 'cenas/zumbi/objetos/bracos-zumbi.png',
-'cenas/zumbi/objetos/vela.png'];
+'cenas/zumbi/objetos/vela.png',
+'cenas/avioes/objetos/aviao.png',
+'cenas/avioes/objetos/nuvem.png',
+'cenas/avioes/objetos/zepelim.png',
+'cenas/avioes/objetos/ilha.png',
+'cenas/avioes/objetos/caixa.png',
+'cenas/tenis/objetos/raquete-azul.png',
+'cenas/tenis/objetos/raquete-vermelha.png',
+'cenas/tenis/objetos/bola.png',
+'cenas/pirata/objetos/navio.png',
+'cenas/pirata/objetos/bau.png',
+'cenas/pirata/objetos/palmeira.png'];
   [...fundos,...objs].forEach(p=>assetImg(p));}
 function drawScene(id){
   const fundo=assetImg('cenas/'+id+'/fundo.webp');
