@@ -47,7 +47,7 @@ MODES.push(
     /* caixa de saque diagonal: lado oposto ao do sacador */
     const tx=W/2+dir*rand(120,215);
     const ty=H/2+(s.y<H/2?rand(38,150):-rand(38,150));
-    const T=1.06;
+    const T=1.16;
     b.vx=(tx-b.x)/T;b.vy=(ty-b.y)/T;b.vz=CONFIG.tenis.grav*T/2;
     b.bounces=0;b.isServe=true;b.lastTeam=s.team;ms.state='jogo';
     s.tnSwingT=.3;s.squash=-.2;Sound.kick(.45);
@@ -172,9 +172,9 @@ MODES.push(
         tx=px+bola.vx*.22;ty=py+bola.vy*.22;
         const adv=participants().filter(e=>e.team!==b.team);
         const advY=adv.length?adv.reduce((s,e)=>s+e.y,0)/adv.length:H/2;
-        if(b.dashCd<=0&&dist(b.x,b.y,bola.x,bola.y)<76&&bola.z<106&&
+        if(b.dashCd<=0&&dist(b.x,b.y,bola.x,bola.y)<84&&bola.z<106&&
            !(bola.isServe&&bola.bounces===0)&&
-           (dist(b.x,b.y,bola.x,bola.y)<50||Math.random()<dt*14*skill)){
+           (dist(b.x,b.y,bola.x,bola.y)<50||Math.random()<dt*20*skill)){
           b.input={x:dir*rand(-.45,.85),
             y:clamp(((advY<H/2?560:160)-bola.y)/365,-1,1)};
           tryDash(b);return;}

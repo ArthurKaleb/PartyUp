@@ -27,7 +27,9 @@ function resetRound(){participants().forEach(e=>{e.alive=true;e.ghost=false;e.me
   e.carAng=0;e.carSpd=0;e.trackIdx=0;e.raceProg=0;e.racePos=0;
   e.turboT=0;e.pushX=e.pushY=0;e.offroad=false;e.team=0;e.touches=0;
   e.avAng=0;e.avBank=0;e.avPts=0;e.avEntregas=0;e.avMosca=0;e.avAlvo=null;
-  e.tnHits=0;e.tnSwingT=0;e.piPts=0;e.piEntregas=0;e.piAchados=0;e.piDica='';e.piAlvo=null;e.ktHp=6;e.ktKos=0;e.ktItem=null;e.ktShuriken=0;e.ktRespawnT=0;});
+  e.tnHits=0;e.tnSwingT=0;e.piPts=0;e.piEntregas=0;e.piAchados=0;e.piDica='';e.piAlvo=null;e.ktHp=6;e.ktKos=0;e.ktItem=null;e.ktShuriken=0;e.ktRespawnT=0;
+  e.ktFlameT=0;e.ktVelT=0;e.ktEscudo=false;e.ktCombo=0;e.ktSwingT=0;
+  e.csHp=5;e.csCoroas=0;e.csItem=null;e.csCarregando=null;e.csRespawnT=0;});
   Host.particles=[];Host.floaters=[];Host.projectiles=[];Host.pickups=[];Host.elapsed=0;Host.banner=null;}
 function drawFloor(a,b){actx.fillStyle=a;actx.fillRect(0,0,W,H);
   actx.fillStyle=b;const s=64;
@@ -1022,7 +1024,19 @@ katana(x){const rnd=sr(888);
   x.strokeStyle='#b33939';x.lineWidth=9;
   x.beginPath();x.arc(W/2,H/2,196,0,7);x.stroke();
   patches(x,rnd,10,'#ffb7d5',.16);
-  vignette(x,.16);}
+  vignette(x,.16);},
+
+/* reserva desenhada do campo (só se o fundo.webp faltar) */
+castelo(x){const rnd=sr(999);
+  x.fillStyle='#63c74d';x.fillRect(0,0,W,H);
+  patches(x,rnd,14,'#ffffff',.07);
+  x.fillStyle='#d9b878';
+  x.fillRect(W/2-52,0,104,H);x.fillRect(0,H/2-46,W,92);
+  x.fillStyle='#b8c4ce';
+  x.beginPath();x.arc(W/2,H/2,118,0,7);x.fill();
+  x.strokeStyle='#8d99ae';x.lineWidth=6;
+  x.beginPath();x.arc(W/2,H/2,118,0,7);x.stroke();
+  vignette(x,.14);}
 };
 /* Assets trocáveis por arquivo (pasta cenas/<jogo>/): se a imagem existir
    no repositório ela é usada; se não, cai no desenho em código (fallback).
@@ -1125,7 +1139,10 @@ function precarregarCenas(){if(cenasPrecarregadas)return;cenasPrecarregadas=true
 'cenas/pirata/objetos/palmeira.png',
 'cenas/katana/objetos/katana.png',
 'cenas/katana/objetos/bomba.png',
-'cenas/katana/objetos/shuriken.png'];
+'cenas/katana/objetos/shuriken.png',
+'cenas/castelo/objetos/castelo.png',
+'cenas/castelo/objetos/coroa.png',
+'cenas/castelo/objetos/catapulta.png'];
   [...fundos,...objs].forEach(p=>assetImg(p));}
 function drawScene(id){
   const fundo=assetImg('cenas/'+id+'/fundo.webp');

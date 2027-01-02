@@ -143,7 +143,7 @@ function drawLobbyAlive(ctx){
    variando pelo tipo de lugar. Sem itens de primeiro plano. */
 const LUZ_TIPO={bomba:'janela',tanque:'sol',zumbi:'lua',dinossauro:'copas',
  pintor:'sol',galinhas:'sol',banco:'janela',corrida:'nuvens',
- futebol:'refletor',basquete:'sol',prisao:'grade',pizza:'janela',obstaculos:'sol',avioes:'nuvens',tenis:'sol',pirata:'sol',katana:'janela'};
+ futebol:'refletor',basquete:'sol',prisao:'grade',pizza:'janela',obstaculos:'sol',avioes:'nuvens',tenis:'sol',pirata:'sol',katana:'janela',castelo:'sol'};
 let LUZ_CACHE={};
 function luzCanvas(tipo){
   if(LUZ_CACHE[tipo])return LUZ_CACHE[tipo];
@@ -187,7 +187,7 @@ function luzCanvas(tipo){
   LUZ_CACHE[tipo]=cv;return cv;}
 /* forca do overlay por jogo: a cozinha (Pizza) e clara e estourava
    com .55 — metade da forca so nela (31/12/2026) */
-const LUZ_ALPHA={pizza:.28,avioes:.4,tenis:.45,pirata:.42,katana:.34}; /* ceu claro: sombra de nuvem suave */
+const LUZ_ALPHA={pizza:.28,avioes:.4,tenis:.45,pirata:.42,katana:.34,castelo:.42}; /* ceu claro: sombra de nuvem suave */
 function drawLuz(){
   if(!Host.mode||Host.phase==='lobby')return;
   const tipo=LUZ_TIPO[Host.mode.id];if(!tipo)return;

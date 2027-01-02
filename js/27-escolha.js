@@ -3,7 +3,7 @@
 const MODE_ACCENT={bomba:'#FF4F85',tanque:'#52d273',
   zumbi:'#2ed573',dinossauro:'#35B6D9',pintor:'#2ee66b',galinhas:'#FFB03D',
   banco:'#2ED573',corrida:'#FF6B35',futebol:'#00C2FF',basquete:'#FF7A1A',prisao:'#FFCA45',
-  obstaculos:'#FF8A1E',pizza:'#FF7A1A',avioes:'#29A8E8',tenis:'#7ED321',pirata:'#FFCA45',katana:'#FF5964'};
+  obstaculos:'#FF8A1E',pizza:'#FF7A1A',avioes:'#29A8E8',tenis:'#7ED321',pirata:'#FFCA45',katana:'#FF5964',castelo:'#FFCA45'};
 let pickEditing=false,pickShortcut=null;
 function modeById(id){return MODES.find(m=>m.id===id);}
 function buildPick(){
@@ -505,6 +505,17 @@ else if(id==='tanque'){
     x.strokeStyle='#FFFFFF';x.lineWidth=7;x.lineCap='round';
     x.beginPath();x.arc(128,84,34,-.6,.9);x.stroke();
     x.beginPath();x.arc(192,76,34,2.2,3.7);x.stroke();
+  }else if(id==='castelo'){
+    bg('#63c74d','#3f9e4d');
+    rect(138,0,44,180,'#d9b878');rect(0,68,320,44,'#d9b878');
+    circ(160,90,44,'#b8c4ce',4);
+    for(const[cx,cy,col]of[[52,44,'#FF5964'],[268,44,'#00C2FF'],
+        [52,140,'#42DDB0'],[268,140,'#FFCA45']]){
+      rect(cx-30,cy-26,60,52,col,4);
+      circ(cx-30,cy-26,13,col,3);circ(cx+30,cy-26,13,col,3);
+      circ(cx-30,cy+26,13,col,3);circ(cx+30,cy+26,13,col,3);}
+    x.font='30px "Fredoka"';x.fillText('👑',160,80);
+    hero(0,128,112,42,.15);hero(1,196,70,42,-.15);
   }
 }
 
